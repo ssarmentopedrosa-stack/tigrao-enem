@@ -21,7 +21,7 @@ export type Question = {
 
 export type Raw = { meta: { total: number; porAno: Record<string, number>; [k: string]: unknown }; questions: Question[] };
 export type TopicInfo = { name: string; emoji: string; badge: string; cor: string; corClara: string; texto: string };
-export type MateriaId = "fisica" | "biologia" | "quimica" | "geografia" | "natureza";
+export type MateriaId = "fisica" | "biologia" | "quimica" | "geografia" | "matematica" | "historia" | "filosofia" | "sociologia" | "portugues" | "arte" | "educacao_fisica" | "ingles" | "espanhol" | "natureza";
 export type MateriaInfo = {
   id: MateriaId;
   nome: string;
@@ -103,6 +103,107 @@ export const MATERIAS: MateriaInfo[] = [
       t("Cartografia e Geotecnologias", "🗺️", "Olho de Satélite", "noite"),
     ],
     fraseAcerto: "Isso! Geografia de quem vai passar!", fraseOtimo: "Mandou muito bem! Você tá no mapa do ENEM! 🌎", nivel3: "Explorador do Mundo",
+  },
+  {
+    id: "matematica", nome: "Matemática", emoji: "📐", key: "tigrao-enem-matematica-v1", subtitulo: "Matemática, questões oficiais", area: "Matemática e suas Tecnologias",
+    topicos: [
+      t("Razão, Proporção e Grandezas", "⚖️", "Mestre da Proporção", "azul"),
+      t("Porcentagem e Matemática Financeira", "💰", "Fera dos Juros", "laranja"),
+      t("Estatística e Probabilidade", "🎲", "Senhor das Chances", "teal"),
+      t("Álgebra e Funções", "📈", "Domador de Funções", "roxo"),
+      t("Geometria Plana", "📐", "Arquiteto do Plano", "vermelho"),
+      t("Geometria Espacial", "🧊", "Construtor de Sólidos", "noite"),
+    ],
+    fraseAcerto: "Isso! Matemática de quem vai passar!", fraseOtimo: "Mandou muito bem! Conta certa rumo ao ENEM! 📐", nivel3: "Gênio dos Números",
+  },
+  {
+    id: "historia", nome: "História", emoji: "🏛️", key: "tigrao-enem-historia-v1", subtitulo: "História, questões oficiais", area: "Ciências Humanas",
+    topicos: [
+      t("Antiguidade e Idade Média", "🏛️", "Sábio da Antiguidade", "roxo"),
+      t("Idade Moderna, Iluminismo e Revoluções", "⚔️", "Filho das Luzes", "azul"),
+      t("Mundo Contemporâneo: Guerras e Guerra Fria", "🌍", "Analista do Século XX", "noite"),
+      t("África, América e Povos Originários", "🪶", "Guardião das Raízes", "laranja"),
+      t("Brasil Colônia", "⛵", "Desbravador Colonial", "teal"),
+      t("Brasil Império", "👑", "Conselheiro do Império", "vermelho"),
+      t("Brasil República: da República Velha à Era Vargas", "🗳️", "Cidadão da República", "azul"),
+      t("Brasil: Ditadura e Redemocratização", "✊", "Defensor da Democracia", "vermelho"),
+      t("Cultura, Memória e Cidadania", "🎭", "Guardião da Memória", "teal"),
+    ],
+    fraseAcerto: "Isso! História de quem vai passar!", fraseOtimo: "Mandou muito bem! Você tá fazendo história no ENEM! 🏛️", nivel3: "Mestre do Tempo",
+  },
+  {
+    id: "filosofia", nome: "Filosofia", emoji: "🦉", key: "tigrao-enem-filosofia-v1", subtitulo: "Filosofia, questões oficiais", area: "Ciências Humanas",
+    topicos: [
+      t("Filosofia Antiga", "🏺", "Discípulo de Sócrates", "roxo"),
+      t("Filosofia Medieval", "📜", "Escolástico", "noite"),
+      t("Filosofia Moderna: Razão e Conhecimento", "💡", "Pensador Racional", "azul"),
+      t("Ética e Moral", "⚖️", "Guardião da Ética", "teal"),
+      t("Filosofia Política", "🏛️", "Cidadão da Pólis", "vermelho"),
+      t("Filosofia Contemporânea", "🧠", "Pensador Contemporâneo", "laranja"),
+    ],
+    fraseAcerto: "Isso! Filosofia de quem vai passar!", fraseOtimo: "Mandou muito bem! Sócrates aprovaria! 🦉", nivel3: "Filósofo do ENEM",
+  },
+  {
+    id: "sociologia", nome: "Sociologia", emoji: "👥", key: "tigrao-enem-sociologia-v1", subtitulo: "Sociologia, questões oficiais", area: "Ciências Humanas",
+    topicos: [
+      t("Cultura, Identidade e Diversidade", "🎭", "Mestre da Diversidade", "roxo"),
+      t("Trabalho e Sociedade", "🏭", "Analista do Trabalho", "laranja"),
+      t("Política, Estado e Cidadania", "🗳️", "Cidadão Ativo", "azul"),
+      t("Movimentos Sociais e Desigualdades", "✊", "Voz Coletiva", "vermelho"),
+      t("Globalização, Mídia e Tecnologia", "📱", "Leitor da Rede", "teal"),
+    ],
+    fraseAcerto: "Isso! Sociologia de quem vai passar!", fraseOtimo: "Mandou muito bem! Você entende a sociedade! 👥", nivel3: "Sociólogo do ENEM",
+  },
+  {
+    id: "portugues", nome: "Português e Literatura", emoji: "📚", key: "tigrao-enem-portugues-v1", subtitulo: "Português e Literatura, questões oficiais", area: "Linguagens e Códigos",
+    topicos: [
+      t("Interpretação e Gêneros Textuais", "📖", "Leitor de Elite", "azul"),
+      t("Literatura", "🖋️", "Alma de Poeta", "roxo"),
+      t("Variação Linguística", "🗣️", "Voz do Brasil", "laranja"),
+      t("Linguagem, Mídia e Tecnologia", "📱", "Fera da Mídia", "teal"),
+      t("Funções da Linguagem e Figuras", "🎭", "Mestre das Figuras", "vermelho"),
+      t("Gramática e Norma-Padrão", "✏️", "Guardião da Norma", "noite"),
+    ],
+    fraseAcerto: "Isso! Português de quem vai passar!", fraseOtimo: "Mandou muito bem! Leitura afiada rumo ao ENEM! 📚", nivel3: "Mestre das Letras",
+  },
+  {
+    id: "arte", nome: "Arte", emoji: "🎨", key: "tigrao-enem-arte-v1", subtitulo: "Arte, questões oficiais", area: "Linguagens e Códigos",
+    topicos: [
+      t("Artes Visuais", "🖼️", "Olhar de Artista", "roxo"),
+      t("Música", "🎵", "Ouvido Absoluto", "laranja"),
+      t("Teatro e Dança", "🎭", "Estrela da Cena", "vermelho"),
+    ],
+    fraseAcerto: "Isso! Arte de quem vai passar!", fraseOtimo: "Mandou muito bem! Uma obra-prima rumo ao ENEM! 🎨", nivel3: "Mestre das Artes",
+  },
+  {
+    id: "educacao_fisica", nome: "Educação Física", emoji: "🏃", key: "tigrao-enem-educacao_fisica-v1", subtitulo: "Educação Física, questões oficiais", area: "Linguagens e Códigos",
+    topicos: [
+      t("Esporte e Sociedade", "⚽", "Craque da Sociedade", "azul"),
+      t("Saúde e Qualidade de Vida", "💪", "Corpo em Dia", "teal"),
+      t("Danças, Lutas, Jogos e Brincadeiras", "🥋", "Mestre do Movimento", "laranja"),
+      t("Corpo, Mídia e Padrões de Beleza", "🪞", "Olhar Crítico", "roxo"),
+    ],
+    fraseAcerto: "Isso! Educação Física de quem vai passar!", fraseOtimo: "Mandou muito bem! Fôlego de campeão rumo ao ENEM! 🏃", nivel3: "Atleta do ENEM",
+  },
+  {
+    id: "ingles", nome: "Inglês", emoji: "🇬🇧", key: "tigrao-enem-ingles-v1", subtitulo: "Inglês, questões oficiais", area: "Linguagens e Códigos",
+    topicos: [
+      t("Interpretação e Gêneros Textuais", "📰", "Reader Pro", "azul"),
+      t("Literatura e Canção", "🎤", "Poet Mode", "roxo"),
+      t("Cultura e Sociedade", "🌍", "Global Citizen", "teal"),
+      t("Vocabulário e Expressões", "🔤", "Word Hunter", "laranja"),
+    ],
+    fraseAcerto: "Nice! Inglês de quem vai passar!", fraseOtimo: "Awesome! Mandou muito bem rumo ao ENEM! 🇬🇧", nivel3: "Fluent Tiger",
+  },
+  {
+    id: "espanhol", nome: "Espanhol", emoji: "🇪🇸", key: "tigrao-enem-espanhol-v1", subtitulo: "Espanhol, questões oficiais", area: "Linguagens e Códigos",
+    topicos: [
+      t("Interpretação e Gêneros Textuais", "📰", "Lector Experto", "azul"),
+      t("Literatura e Canção", "🎸", "Alma Poética", "roxo"),
+      t("Cultura e Sociedade", "🌎", "Ciudadano del Mundo", "teal"),
+      t("Vocabulário e Expressões", "🔤", "Cazador de Palabras", "laranja"),
+    ],
+    fraseAcerto: "¡Eso! Espanhol de quem vai passar!", fraseOtimo: "¡Muy bien! Mandou muito bem rumo ao ENEM! 🇪🇸", nivel3: "Tigre Bilingüe",
   },
   {
     id: "natureza", nome: "Ciências da Natureza", emoji: "🔬", key: "tigrao-enem-natureza-v1", subtitulo: "Física + Biologia + Química, questões oficiais",

@@ -1,4 +1,4 @@
-// Testa as matérias novas (Biologia, Química, Geografia, Ciências da Natureza) e a preservação do progresso de Física.
+// Testa as matérias novas (Biologia, Química, Geografia, Matemática, História, Filosofia, Sociologia, Ciências da Natureza) e a preservação do progresso de Física.
 // Uso: npm run build && node scripts/materias.mjs [pasta-de-prints]
 import { chromium } from "playwright-core";
 import { preview } from "vite";
@@ -7,7 +7,7 @@ import { readFileSync, mkdirSync } from "node:fs";
 const OUT = (process.argv[2] ?? new URL("../prints/materias/", import.meta.url).pathname).replace(/\/?$/, "/");
 mkdirSync(OUT, { recursive: true });
 const ler = (f) => JSON.parse(readFileSync(new URL("../src/" + f, import.meta.url))).questions;
-const BANCO = { fisica: ler("questoes.json"), biologia: ler("materias/biologia.json"), quimica: ler("materias/quimica.json"), geografia: ler("materias/geografia.json") };
+const BANCO = { fisica: ler("questoes.json"), biologia: ler("materias/biologia.json"), quimica: ler("materias/quimica.json"), geografia: ler("materias/geografia.json"), matematica: ler("materias/matematica.json"), historia: ler("materias/historia.json"), filosofia: ler("materias/filosofia.json"), sociologia: ler("materias/sociologia.json"), portugues: ler("materias/portugues.json"), arte: ler("materias/arte.json"), educacao_fisica: ler("materias/educacao_fisica.json"), ingles: ler("materias/ingles.json"), espanhol: ler("materias/espanhol.json") };
 BANCO.natureza = [...BANCO.fisica, ...BANCO.biologia, ...BANCO.quimica];
 const PORT = 4191;
 const server = await preview({ root: new URL("..", import.meta.url).pathname, preview: { port: PORT, host: "127.0.0.1" } });
@@ -49,7 +49,7 @@ check(await page.getByText("420 XP").first().isVisible(), "XP de Física preserv
 const xpFis = (await st("fisica")).xp;
 
 // 2) cada matéria: escolha, home, prática com figura, mini-simulado completo
-for (const m of ["biologia", "quimica", "geografia", "natureza"]) {
+for (const m of ["biologia", "quimica", "geografia", "matematica", "historia", "filosofia", "sociologia", "portugues", "arte", "educacao_fisica", "ingles", "espanhol", "natureza"]) {
   await page.getByTestId("trocar-materia").click(); await wait(500);
   check(await page.getByTestId("materia-" + m).isVisible(), `${m}: tela de escolha aparece`);
   if (m === "biologia") { check((await page.getByTestId("materia-fisica").innerText()).includes("420 XP"), "card de Física mostra o XP salvo"); await page.screenshot({ path: OUT + "00_escolha.png" }); }
@@ -73,7 +73,7 @@ for (const m of ["biologia", "quimica", "geografia", "natureza"]) {
     if (k === 0) { await page.screenshot({ path: OUT + `${m}_3_corrigida.png`, fullPage: true }); check((await page.getByText(/Revisada pelo Prof/).count()) === 0, `${m}: sem selo de revisada`); }
     if (k === 1 && q.explanation && q.answer !== "A") {
       await page.screenshot({ path: OUT + `${m}_3b_errou_resolucao.png`, fullPage: true });
-      check(await page.getByText("Resolução ainda não revisada pelo professor").isVisible(), `${m}: errou → resolução com aviso de não revisada`);
+      check(await page.getByText(/Resolução ainda não revisada pelo professor|Aguardando revisão do professor/).first().isVisible(), `${m}: errou → resolução com aviso de não revisada`);
       check((await page.getByTestId("reacao-tigrao").getAttribute("data-reacao")) === "erro" && (await page.getByTestId("fala-tigrao").innerText()).length > 15, `${m}: Tigrão reage ao erro com fala de treinador`);
       const rt = page.getByTestId("resolucao-topicos");
       check((await rt.getByTestId("sec-como").count()) === 1 && (await rt.locator("li").count()) >= 2 && (await rt.getByTestId("sec-resposta").innerText()).includes("Resposta: " + q.answer), `${m}: resolução em tópicos (${await rt.locator("li").count()} bullets, ${(await rt.getByTestId("sec-outras").count()) ? "com" : "sem"} 'por que as outras')`);
