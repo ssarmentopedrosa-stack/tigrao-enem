@@ -1,4 +1,4 @@
-import { MATERIA, QUESTIONS, TOPICS, byTopic, subtemaNome, type Question } from "./data";
+import { MATERIA, MATERIAS, QUESTIONS, TOPICS, byTopic, subtemaNome, type Question } from "./data";
 
 /** Níveis medem dedicação no app (XP), não nota do ENEM. */
 export let LEVELS = [
@@ -225,24 +225,91 @@ export function normalize(raw: Partial<State> & Record<string, unknown>): State 
   return s;
 }
 
+/* ---------- progresso GLOBAL (vale para todas as matérias) ----------
+ * XP total, dias seguidos, meta do dia e dia de folga ficam numa chave única.
+ * Cada matéria continua guardando o próprio XP (mostrado como "XP nesta matéria"),
+ * domínio, revisões e simulados. Na 1ª vez, a chave global é montada somando o
+ * que já existe em cada matéria (nada é apagado). */
+export const GLOBAL_KEY = "tigrao-enem-global-v1";
+export type Global = { v: 1; xp: number; streak: State["streak"]; daily: State["daily"]; folga: State["folga"]; criadoEm: string };
+let G: Global | null = null;
+/** XP da matéria ativa já somado no global (para somar só a diferença ao salvar). */
+let xpBase = 0;
+
+function lerJSON(k: string): Record<string, unknown> | null {
+  try { const o = JSON.parse(localStorage.getItem(k) ?? "null"); return o && typeof o === "object" ? o : null; } catch { return null; }
+}
+/** Monta o global a partir do progresso salvo em cada matéria (migração; não altera as chaves das matérias). */
+export function migrarGlobal(lerChave: (k: string) => Record<string, unknown> | null = lerJSON): Global {
+  const g: Global = { v: 1, xp: 0, streak: { count: 0, best: 0, lastDate: null }, daily: { date: today(), count: 0, goalPaid: false }, folga: { semana: weekId(), usadaEm: null, avisar: false }, criadoEm: new Date().toISOString() };
+  let maisRecente = "";
+  for (const m of MATERIAS) {
+    const o = lerChave(m.key) as Partial<State> | null;
+    if (!o) continue;
+    if (typeof o.xp === "number" && Number.isFinite(o.xp)) g.xp += Math.max(0, o.xp);
+    const st = o.streak;
+    if (st) {
+      g.streak.best = Math.max(g.streak.best, st.best ?? 0, st.count ?? 0);
+      const ld = st.lastDate ?? "";
+      if (ld > maisRecente || (ld === maisRecente && ld && (st.count ?? 0) > g.streak.count)) {
+        maisRecente = ld;
+        g.streak.count = st.count ?? 0;
+        g.streak.lastDate = st.lastDate ?? null;
+        if (o.folga) g.folga = { ...g.folga, ...o.folga };
+      }
+    }
+    if (o.daily?.date === today()) {
+      g.daily.count += o.daily.count ?? 0;
+      g.daily.goalPaid = g.daily.goalPaid || Boolean(o.daily.goalPaid);
+    }
+  }
+  return g;
+}
+function carregarGlobal(): Global {
+  const o = lerJSON(GLOBAL_KEY) as Global | null;
+  if (o && o.v === 1 && typeof o.xp === "number" && o.streak && o.daily && o.folga) return o;
+  const g = migrarGlobal();
+  try { localStorage.setItem(GLOBAL_KEY, JSON.stringify(g)); } catch { /* sem armazenamento */ }
+  return g;
+}
+/** XP total (todas as matérias) visto por este estado da matéria ativa. */
+export const xpTotal = (s: State) => Math.max(0, (G?.xp ?? xpBase) + (s.xp - xpBase));
+export const xpMateria = (s: State) => s.xp;
+
 export function load(): State {
+  G = carregarGlobal();
+  let s: State;
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return emptyState();
-    const obj = JSON.parse(raw);
-    if (obj && obj.schema !== 2 && !localStorage.getItem(KEY + "-backup-v1")) localStorage.setItem(KEY + "-backup-v1", raw); // cópia de segurança antes de migrar
-    return normalize(obj);
+    if (!raw) s = emptyState();
+    else {
+      const obj = JSON.parse(raw);
+      if (obj && obj.schema !== 2 && !localStorage.getItem(KEY + "-backup-v1")) localStorage.setItem(KEY + "-backup-v1", raw); // cópia de segurança antes de migrar
+      s = obj;
+    }
   } catch {
-    return emptyState();
+    s = emptyState();
   }
+  xpBase = typeof s.xp === "number" ? s.xp : 0;
+  // sequência, meta do dia e folga vêm do global (normalize zera o que venceu)
+  return normalize({ ...s, streak: { ...G.streak }, daily: { ...G.daily }, folga: { ...G.folga } } as State & Record<string, unknown>);
 }
 export const save = (s: State) => {
   try {
     localStorage.setItem(KEY, JSON.stringify(s));
+    if (G) {
+      G = { ...G, xp: xpTotal(s), streak: s.streak, daily: s.daily, folga: s.folga };
+      xpBase = s.xp;
+      localStorage.setItem(GLOBAL_KEY, JSON.stringify(G));
+    }
   } catch {
     /* modo privado sem armazenamento */
   }
 };
+/** Para a tela de escolha de matéria (sem matéria carregada). */
+export function resumoGlobal(): Global {
+  return lerJSON(GLOBAL_KEY) as Global | null ?? migrarGlobal();
+}
 
 export function levelOf(xp: number) {
   let i = 0;
@@ -290,7 +357,7 @@ export type Origem = "pratica" | "simulado" | "revisao";
 export function registerAnswer(prev: State, q: Question, correct: boolean, origem: Origem, dicasUsadas = 0): [State, Gain] {
   const s: State = normalize(structuredClone(prev));
   const xpBefore = s.xp;
-  const lvlBefore = levelOf(s.xp).index;
+  const lvlBefore = levelOf(xpTotal(prev)).index;
   const domAntes = nivelDominio(dominioTema(s, q.area));
   const a = s.answers[q.id];
   const t = today();
@@ -343,23 +410,23 @@ export function registerAnswer(prev: State, q: Question, correct: boolean, orige
   s.xp += gained;
   const ms = payMissions(s);
   const newBadges = checkBadges(s);
-  const lvlAfter = levelOf(s.xp).index;
+  const lvlAfter = levelOf(xpTotal(s)).index;
   const domDepois = nivelDominio(dominioTema(s, q.area));
   const dominioUp = correct && origem !== "simulado" && domDepois > domAntes ? { tema: q.area, nivel: NIVEIS_DOMINIO[domDepois].nome } : null;
-  return [s, { xp: s.xp - xpBefore, newBadges, levelUp: lvlAfter > lvlBefore ? levelOf(s.xp).cur.title : null, metaBatida, missoes: ms, recuperou, surpresa, sequencia, dominioUp }];
+  return [s, { xp: s.xp - xpBefore, newBadges, levelUp: lvlAfter > lvlBefore ? levelOf(xpTotal(s)).cur.title : null, metaBatida, missoes: ms, recuperou, surpresa, sequencia, dominioUp }];
 }
 
 export function registerSimulado(prev: State, kind: SimKind, score: number, total: number, seconds: number): [State, Gain] {
   const s: State = normalize(structuredClone(prev));
   const xpBefore = s.xp;
-  const lvlBefore = levelOf(s.xp).index;
+  const lvlBefore = levelOf(xpTotal(prev)).index;
   s.simulados.push({ date: new Date().toISOString(), score, total, seconds, kind });
   s.week.simulados += 1;
   if (score === total) s.xp += XP.gabaritou;
   const ms = payMissions(s);
   const newBadges = checkBadges(s);
-  const lvlAfter = levelOf(s.xp).index;
-  return [s, { xp: s.xp - xpBefore, newBadges, levelUp: lvlAfter > lvlBefore ? levelOf(s.xp).cur.title : null, metaBatida: false, missoes: ms, recuperou: false }];
+  const lvlAfter = levelOf(xpTotal(s)).index;
+  return [s, { xp: s.xp - xpBefore, newBadges, levelUp: lvlAfter > lvlBefore ? levelOf(xpTotal(s)).cur.title : null, metaBatida: false, missoes: ms, recuperou: false }];
 }
 
 /** Cobertura por tema: vistas e certas na última tentativa. */
@@ -500,13 +567,13 @@ configurarJogo();
 export function registerPomodoro(prev: State): [State, Gain] {
   const s: State = normalize(structuredClone(prev));
   const xpBefore = s.xp;
-  const lvlBefore = levelOf(s.xp).index;
+  const lvlBefore = levelOf(xpTotal(prev)).index;
   s.pomodoro.hoje += 1;
   s.pomodoro.total += 1;
   s.week.pomoMaxDia = Math.max(s.week.pomoMaxDia ?? 0, s.pomodoro.hoje);
   s.xp += XP.pomodoro;
   const ms = payMissions(s);
   const newBadges = checkBadges(s);
-  const lvlAfter = levelOf(s.xp).index;
-  return [s, { xp: s.xp - xpBefore, newBadges, levelUp: lvlAfter > lvlBefore ? levelOf(s.xp).cur.title : null, metaBatida: false, missoes: ms, recuperou: false }];
+  const lvlAfter = levelOf(xpTotal(s)).index;
+  return [s, { xp: s.xp - xpBefore, newBadges, levelUp: lvlAfter > lvlBefore ? levelOf(xpTotal(s)).cur.title : null, metaBatida: false, missoes: ms, recuperou: false }];
 }

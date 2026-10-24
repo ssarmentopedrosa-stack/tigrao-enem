@@ -7,7 +7,7 @@ import { SOM_PADRAO, setModoProva, setSomPrefs, tocar, useSom, vibracaoSuportada
 import { LETTERS, MATERIA, QUESTIONS, TOPICS, dicas, figuraAlt, plural, topicInfo, type Option, type Question } from "./data";
 import {
   ALL_BADGES, CHANCE_SURPRESA, DOMINIO, LEVELS, META_DIARIA, NIVEIS_DOMINIO, SIMULADOS, XP, badgeLabel, dominioSub, dominioTema, dueReviews, folgaDisponivel,
-  levelOf, load, missoes, nivelDominio, practiceSet, proximoPasso, registerAnswer, registerPomodoro, registerSimulado, POMO_LIMITES, type PomoCfg, reviewSet, save, scheduledReviews, simuladoDisponivel,
+  levelOf, xpTotal, load, missoes, nivelDominio, practiceSet, proximoPasso, registerAnswer, registerPomodoro, registerSimulado, POMO_LIMITES, type PomoCfg, reviewSet, save, scheduledReviews, simuladoDisponivel,
   simuladoSet, smartSet, subtemas, temaMaisFraco, topicStats, type Gain, type SimKind, type State,
 } from "./game";
 import { estruturar } from "./resolucao";
@@ -139,7 +139,7 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
       {screen.name === "conquistas" && <Conquistas state={state} onBack={home} />}
       {screen.name === "ajustes" && <Ajustes state={state} setState={setState} onBack={home} />}
       {screen.name === "quiz" && (
-        <QuizView key={screen.questions.map((q) => q.id).join()} {...screen} state={state} setState={setState} onExit={() => { limparRetomada(); home(); }}
+        <QuizView key={screen.questions.map((q) => q.id).join()} {...screen} state={state} setState={setState} onExit={(manter?: boolean) => { if (!manter) limparRetomada(); home(); }}
           onFinish={(r) => { limparRetomada(); setScreen({ name: "resultado", mode: screen.mode, topic: screen.topic, ...r }); }} />
       )}
       {screen.name === "resultado" && (
@@ -191,21 +191,22 @@ function TigraoAnimado({ clip, poster, alt, className, imgClassName = "" }: { cl
 
 /* ---------- peças visuais ---------- */
 function TopBar({ state }: { state: State }) {
-  const lv = levelOf(state.xp);
+  const total = xpTotal(state);
+  const lv = levelOf(total);
   return (
     <div className="flex items-center gap-3 rounded-3xl bg-papel p-3 shadow-sm ring-1 ring-borda">
       <img src={T + "avatar.webp"} alt="Tigrão" className="h-12 w-12 rounded-full object-cover ring-2 ring-laranja" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between text-xs font-bold text-noite">
           <span className="truncate">{lv.cur.emoji} {lv.cur.title}</span>
-          <span>{state.xp} XP</span>
+          <span data-testid="xp-total" title="XP total, somando todas as matérias">{total} XP</span>
         </div>
         <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-ceu">
           <div className="h-full rounded-full bg-gradient-to-r from-azul to-laranja transition-all" style={{ width: `${lv.pct}%` }} />
         </div>
-        <div className="mt-0.5 text-[0.6875rem] text-tinta/70">{lv.next ? `Faltam ${lv.next.min - state.xp} XP para ${lv.next.title}` : "Nível máximo: Mestre do ENEM! 🏆"}</div>
+        <div className="mt-0.5 text-[0.6875rem] text-tinta/70">{lv.next ? `Faltam ${lv.next.min - total} XP para ${lv.next.title}` : "Nível máximo: Mestre do ENEM! 🏆"} · <span data-testid="xp-materia">{state.xp} XP em {MATERIA.nome}</span></div>
       </div>
-      <div className="flex flex-col items-center rounded-2xl bg-laranja-claro px-2.5 py-1 text-laranja-escuro" title={plural(state.streak.count, "dia seguido", "dias seguidos")}>
+      <div className="flex flex-col items-center rounded-2xl bg-laranja-claro px-2.5 py-1 text-laranja-escuro" title={plural(state.streak.count, "dia seguido", "dias seguidos") + " (todas as matérias)"} data-testid="streak">
         <Flame className="h-5 w-5" fill="currentColor" />
         <span className="text-sm font-black leading-none">{state.streak.count}</span>
       </div>
@@ -633,8 +634,8 @@ function Figuras({ q, only, indices, pular }: { q: Question; only?: "alternativa
     <div className="-mx-2 mt-3 space-y-2">
       {list.map(({ f, alt }) => (
         <button key={f.src} onClick={() => { setGrande(false); setZoom({ src: f.src, alt, w: f.width }); }} className="relative block w-full overflow-hidden rounded-xl bg-white ring-1 ring-borda" aria-label={"Ampliar: " + alt} data-testid="figura">
-          <img src={f.src} alt={alt} width={f.width} height={f.height} loading="lazy" className="block h-auto max-h-[75vh] w-full object-contain" />
-          <span className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-full bg-noite/85 px-2 py-0.5 text-[0.625rem] font-bold text-white"><ZoomIn className="h-3 w-3" /> toque pra ampliar</span>
+          <img src={f.src} alt={alt} width={f.width} height={f.height} loading="lazy" className="mx-auto block h-auto max-h-[75vh] w-full object-contain" />
+          <span className="flex items-center justify-end gap-1 border-t border-borda bg-ceu/60 px-2 py-0.5 text-[0.625rem] font-bold text-noite" data-testid="selo-ampliar"><ZoomIn className="h-3 w-3" /> toque pra ampliar</span>
         </button>
       ))}
       {zoom && (
@@ -654,7 +655,7 @@ function Figuras({ q, only, indices, pular }: { q: Question; only?: "alternativa
   );
 }
 
-function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: string; onOk: () => void; onCancel: () => void }) {
+function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: string; onOk: () => void; onCancel: () => void; extra?: { label: string; onClick: () => void } }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-noite/60 p-4 sm:items-center" role="dialog" aria-modal="true">
       <div className="anim-pop w-full max-w-sm rounded-3xl bg-papel p-5 shadow-xl">
@@ -665,8 +666,9 @@ function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: st
         <p className="mt-3 text-sm text-tinta">{p.texto}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button onClick={p.onCancel} className="rounded-full bg-azul py-3 font-bold text-white">{p.cancelar ?? "Continuar"}</button>
-          <button onClick={p.onOk} className="rounded-full bg-desligado py-3 font-bold text-tinta ring-1 ring-borda">{p.ok}</button>
+          <button onClick={p.onOk} className="rounded-full bg-desligado py-3 font-bold text-tinta ring-1 ring-borda" data-testid="confirmar-ok">{p.ok}</button>
         </div>
+        {p.extra && <button onClick={p.extra.onClick} className="mt-2 w-full rounded-full bg-laranja-claro py-3 font-bold text-laranja-escuro ring-1 ring-laranja/40" data-testid="confirmar-extra">{p.extra.label}</button>}
       </div>
     </div>
   );
@@ -675,7 +677,7 @@ function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: st
 const fonteQuestao = (q: Question) => `Fonte: ENEM ${q.year} (Inep) · caderno ${q.booklet} · questão ${q.number}${q.textoDoPdf ? " · texto transcrito da prova oficial" : ""}`;
 
 function QuizView(p: Quiz & {
-  state: State; setState: (s: State) => void; onExit: () => void;
+  state: State; setState: (s: State) => void; onExit: (manterRetomada?: boolean) => void;
   onFinish: (r: { items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[] }) => void;
 }) {
   const { questions, mode } = p;
@@ -796,7 +798,7 @@ function QuizView(p: Quiz & {
       <div className="pt-10 text-center">
         <img src={T + "acena.webp"} className="mx-auto h-40 w-40 rounded-3xl object-cover" alt="" />
         <p className="mt-4 font-bold">Nada pra revisar hoje. Bora praticar!</p>
-        <button onClick={p.onExit} className="mt-4 rounded-full bg-azul px-6 py-3 font-bold text-white">Voltar</button>
+        <button onClick={() => p.onExit()} className="mt-4 rounded-full bg-azul px-6 py-3 font-bold text-white">Voltar</button>
       </div>
     );
   }
@@ -828,7 +830,14 @@ function QuizView(p: Quiz & {
     setI(i + 1); setChosen(null); setRevealed(false); setGain(null); setNDicas(0);
     window.scrollTo(0, 0);
   };
-  const tentarSair = () => (emAndamento ? setSair(true) : p.onExit());
+  const tentarSair = () => (emAndamento || sim ? setSair(true) : p.onExit());
+  /** Simulado: sai guardando a tentativa para retomar depois (o relógio do simulado continua contando). */
+  const pausarSimulado = () => {
+    const respostas = [...items.map((it) => it.chosen), ...(chosen ? [chosen] : [])];
+    salvarRetomada({ mode, topic: p.topic, ids: questions.map((qq) => qq.id), revisao: p.revisao, respostas: respostas.slice(0, questions.length - 1), nDicas: 0, xp: acc.current.xp, inicio: start.current });
+    finished.current = true;
+    p.onExit(true);
+  };
   const sairAgora = () => {
     if (!sim && (items.length || revealed)) {
       const all = revealed ? [...items, { q, chosen }] : items;
@@ -845,8 +854,9 @@ function QuizView(p: Quiz & {
   return (
     <div>
       {sair && (
-        <Confirmar titulo="Sair agora?" ok="Sair"
-          texto={sim ? "Se sair, este simulado não vai contar (nenhuma resposta dele é salva)." : "Suas respostas até aqui já estão salvas. Você vai ver o resumo da sessão."}
+        <Confirmar titulo={sim ? "Sair do simulado?" : "Sair agora?"} ok={sim ? "Desistir" : "Sair"} cancelar={sim ? "Continuar prova" : undefined}
+          texto={sim ? "Você pode pausar e retomar depois pela tela inicial (o relógio do simulado continua contando). Se desistir, este simulado não conta e as respostas dele são descartadas." : "Suas respostas até aqui já estão salvas. Você vai ver o resumo da sessão."}
+          extra={sim ? { label: "Pausar e retomar depois", onClick: () => { setSair(false); pausarSimulado(); } } : undefined}
           onCancel={() => setSair(false)} onOk={() => { setSair(false); sairAgora(); }} />
       )}
       <div className="mb-3 flex items-center gap-2">
@@ -929,8 +939,13 @@ function QuizView(p: Quiz & {
             <button key={o.letter} onClick={() => choose(o.letter)} disabled={revealed} aria-label={`Alternativa ${o.letter}`}
               className={`${cls} flex w-full items-start gap-3 rounded-2xl p-3 text-left ring-2 transition active:scale-[.98] ${q.options ? "" : "justify-center"}`}>
               <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl font-black ${revealed && isAns ? "bg-teal text-white" : revealed && isChosen ? "bg-vermelho text-white" : isChosen ? "bg-azul text-white" : "bg-ceu text-noite"}`}>
-                {revealed && isAns ? <Check className="h-5 w-5" /> : revealed && isChosen ? <X className="h-5 w-5" /> : o.letter}
+                {o.letter}
               </span>
+              {revealed && (isAns || isChosen) && (
+                <span className={`-ml-2 mt-1.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white ${isAns ? "bg-teal" : "bg-vermelho"}`} aria-label={isAns ? "resposta certa" : "sua resposta, errada"} data-testid={isAns ? "marca-certa" : "marca-errada"}>
+                  {isAns ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+                </span>
+              )}
               {(o.text || o.img) && (
                 <span className="pt-1 text-[0.875rem] leading-5">
                   {o.text}
@@ -1181,7 +1196,7 @@ function Resultado(p: {
       <div className="grid grid-cols-3 gap-2 text-center">
         <Stat v={`+${p.xp}`} l="XP ganhos" cor="text-azul" />
         <Stat v={`${p.state.streak.count}🔥`} l={p.state.streak.count === 1 ? "dia seguido" : "dias seguidos"} cor="text-laranja-escuro" />
-        <Stat v={levelOf(p.state.xp).cur.emoji} l={levelOf(p.state.xp).cur.title} cor="text-teal" />
+        <Stat v={levelOf(xpTotal(p.state)).cur.emoji} l={levelOf(xpTotal(p.state)).cur.title} cor="text-teal" />
       </div>
 
       {sim && (
@@ -1276,7 +1291,8 @@ function Stat({ v, l, cor }: { v: string; l: string; cor: string }) {
 
 /* ---------- CONQUISTAS ---------- */
 function Conquistas({ state, onBack }: { state: State; onBack: () => void }) {
-  const lv = levelOf(state.xp);
+  const total = xpTotal(state);
+  const lv = levelOf(total);
   const melhor = state.simulados.reduce((m, r) => Math.max(m, r.total ? Math.round((r.score / r.total) * 100) : 0), 0);
   const todas = ALL_BADGES();
   return (
@@ -1287,7 +1303,7 @@ function Conquistas({ state, onBack }: { state: State; onBack: () => void }) {
         <div>
           <div className="text-xs font-bold uppercase text-white/80">Sua jornada de treino</div>
           <div className="font-titulo text-2xl font-extrabold leading-7">{lv.cur.emoji} {lv.cur.title}</div>
-          <div className="text-xs text-white/90">{state.xp} XP · recorde de {plural(state.streak.best, "dia", "dias")} 🔥{state.simulados.length ? ` · melhor simulado ${melhor}%` : ""}</div>
+          <div className="text-xs text-white/90">{total} XP no total ({state.xp} em {MATERIA.nome}) · recorde de {plural(state.streak.best, "dia", "dias")} 🔥{state.simulados.length ? ` · melhor simulado ${melhor}%` : ""}</div>
         </div>
       </div>
 
@@ -1295,7 +1311,7 @@ function Conquistas({ state, onBack }: { state: State; onBack: () => void }) {
         <div className="mb-2 font-titulo text-lg font-extrabold text-noite">Níveis</div>
         <ol className="space-y-1.5" data-testid="niveis">
           {LEVELS.map((l, k) => {
-            const done = state.xp >= l.min;
+            const done = total >= l.min;
             return (
               <li key={l.title} className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${k === lv.index ? "bg-azul text-white" : done ? "bg-teal-claro text-tinta" : "bg-desligado text-tinta"}`}>
                 <span className="text-lg">{done ? l.emoji : "🔒"}</span><span className="flex-1 font-bold">{l.title}</span><span className="text-xs font-semibold">{l.min} XP</span>
