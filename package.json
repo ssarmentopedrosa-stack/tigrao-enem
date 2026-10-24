@@ -13,7 +13,8 @@
     "test:materias": "node scripts/materias.mjs",
     "test:bugs": "node scripts/bugs.mjs",
     "test:pomodoro": "node scripts/pomodoro.mjs",
-    "check:lixo": "python3 scripts/checa_lixo.py"
+    "check:lixo": "python3 scripts/checa_lixo.py",
+    "test:ajustes": "node scripts/ajustes.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.0",
