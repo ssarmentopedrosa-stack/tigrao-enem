@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, BookOpen, Brain, CalendarCheck, Check, ChevronRight, Clock, Download, ExternalLink, Flame, Gauge, Lightbulb, RotateCcw,
-  ArrowDown, Pause, Play, Settings, Sparkles, Target, Timer, Trophy, Upload, Vibrate, Volume1, Volume2, VolumeX, X, Zap, ZoomIn,
+  ArrowDown, Bell, CalendarPlus, Pause, Play, Settings, Sparkles, Target, Timer, Trophy, Upload, Vibrate, Volume1, Volume2, VolumeX, X, Zap, ZoomIn,
 } from "lucide-react";
-import { SOM_PADRAO, setModoProva, setSomPrefs, tocar, useSom, vibracaoSuportada, vibrar, type Som } from "./som";
+import { baixarIcs, setLembrete, useLembreteWeb } from "./calendario";
+import { SOM_PADRAO, setModoProva, setSomPrefs, haptico, tocar, useSom, vibracaoSuportada, vibrar, type Som } from "./som";
 import { LETTERS, MATERIA, QUESTIONS, TOPICS, dicas, figuraAlt, plural, topicInfo, type Option, type Question } from "./data";
 import {
   ALL_BADGES, CHANCE_SURPRESA, DOMINIO, LEVELS, META_DIARIA, NIVEIS_DOMINIO, SIMULADOS, XP, badgeLabel, dominioSub, dominioTema, dueReviews, folgaDisponivel,
@@ -83,7 +84,7 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
         stateRef.current = ns;
         setState(ns); setPomoGanho(g);
         setScreen({ name: "descanso" });
-        tocar("meta"); vibrar([80, 60, 80]);
+        tocar("meta"); haptico("celebra");
       } else { tocar("simInicio"); vibrar(60); }
     };
     tick();
@@ -617,7 +618,7 @@ function Dominio({ state, onBack, onPick, onRevisao, onSimulado }: { state: Stat
     try { localStorage.setItem(k, JSON.stringify(agora)); } catch { /* sem armazenamento */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => { if (subidas.length) tocar("nivel"); }, [subidas]);
+  useEffect(() => { if (subidas.length) { tocar("nivel"); haptico("celebra"); } }, [subidas]);
   return (
     <div className="space-y-3">
       <Header title="Meu domínio" onBack={onBack} />
@@ -898,7 +899,7 @@ function QuizView(p: Quiz & {
       tocar("simFim");
     }
     const missaoOk = mode === "missao" && all.length === questions.length && concluirMissao();
-    if (missaoOk) { liberar(ctxEngaj(acc.current.state)); tocar("meta"); }
+    if (missaoOk) { liberar(ctxEngaj(acc.current.state)); tocar("meta"); haptico("celebra"); }
     p.onFinish({ items: all, xp: acc.current.xp, badges: acc.current.badges, levelUp: acc.current.levelUp, missoes: acc.current.missoes, seconds, dominioUps: acc.current.dominioUps, missaoOk });
   };
 
@@ -962,7 +963,7 @@ function QuizView(p: Quiz & {
       if (g.dominioUp) avisar(`🏅 ${g.dominioUp.tema}: agora você está em ${g.dominioUp.nivel}!`, "dominio");
       for (const a of liberar(ctxEngaj(ns))) avisar(`${a.emoji} Novo acessório: ${a.nome}! Veja no Armário.`, "acessorio");
       if (g.dominioUp || g.levelUp) setTimeout(() => tocar("nivel"), s1 === "meta" ? 900 : 520);
-      vibrar(ok ? (mc ? [35, 40, 35] : 35) : [50, 70, 50]);
+      if (ok) haptico(g.dominioUp ? "celebra" : mc ? (mc.nivel >= 2 ? "comboForte" : "combo") : "acerto");
     }
   };
   const avancar = (resp: string | null) => {
@@ -1552,14 +1553,47 @@ function AjustesSom() {
       )}
       <div className="mt-4 flex items-center gap-3 border-t border-borda pt-3">
         <Vibrate className="h-5 w-5 text-azul" />
-        <div className="flex-1 text-sm font-bold">Vibrar no acerto e no erro
+        <div className="flex-1 text-sm font-bold">Vibrar no acerto e nas comemorações
           <div className="text-[0.6875rem] font-semibold text-tinta/75">
             {!vibraOk ? "Este aparelho/navegador não vibra (ex.: iPhone)." : reduced ? "Desligada enquanto o sistema pede menos movimento." : som.vibrar ? "Ligada" : "Desligada"}
           </div>
         </div>
-        <Chave ligado={som.vibrar} rotulo="Vibração" testid="chave-vibrar" onChange={(v) => { setSomPrefs({ vibrar: v }); if (v) vibrar(35); }} />
+        <Chave ligado={som.vibrar} rotulo="Vibração" testid="chave-vibrar" onChange={(v) => { setSomPrefs({ vibrar: v }); if (v) setTimeout(() => haptico("acerto"), 0); }} />
       </div>
       <p className="mt-3 text-[0.6875rem] leading-4 text-tinta/75">Sons gerados no próprio aparelho, sem baixar nada. Nos simulados só tocam o início e o fim, pra não entregar o gabarito. Vale para todas as matérias.</p>
+    </div>
+  );
+}
+
+function AjustesLembrete() {
+  const lb = useLembreteWeb();
+  const [feito, setFeito] = useState(false);
+  return (
+    <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda" data-testid="ajustes-lembrete">
+      <div className="mb-2 font-titulo text-lg font-extrabold text-noite">Lembrete diário</div>
+      <div className="flex items-center gap-3">
+        <Bell className="h-5 w-5 text-azul" />
+        <div className="flex-1 text-sm font-bold">Lembrar de estudar
+          <div className="text-[0.6875rem] font-semibold text-tinta/75">{lb.ligado ? `Todo dia às ${lb.hora}, pelo calendário do celular` : "Desligado"}</div>
+        </div>
+        <Chave ligado={lb.ligado} rotulo="Lembrete diário" testid="chave-lembrete" onChange={(v) => { setLembrete({ ligado: v }); setFeito(false); }} />
+      </div>
+      {lb.ligado && (
+        <>
+          <label className="mt-3 flex items-center gap-3 text-sm font-bold">
+            <Clock className="h-5 w-5 text-azul" />
+            <span className="flex-1">Horário</span>
+            <input type="time" value={lb.hora} data-testid="hora-lembrete" onChange={(e) => { if (e.target.value) { setLembrete({ hora: e.target.value }); setFeito(false); } }}
+              className="rounded-xl bg-ceu px-3 py-1.5 font-black text-noite" />
+          </label>
+          <button onClick={() => { baixarIcs(lb.hora); setFeito(true); }} data-testid="baixar-ics"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-laranja px-4 py-3 font-black text-white shadow active:scale-[.98]">
+            <CalendarPlus className="h-5 w-5" /> Adicionar lembrete ao calendário
+          </button>
+          {feito && <p className="mt-2 text-[0.75rem] font-bold text-noite" role="status">Pronto! Abra o arquivo baixado e toque em “Adicionar” no seu calendário.</p>}
+        </>
+      )}
+      <p className="mt-3 text-[0.6875rem] leading-4 text-tinta/75">O site não manda notificações: cria um evento que se repete todo dia, com alerta, no calendário do seu celular (Google Agenda, Calendário do iPhone). Mudou o horário? Baixe de novo e apague o antigo. Nada é enviado pra lugar nenhum.</p>
     </div>
   );
 }
@@ -1594,6 +1628,7 @@ function Ajustes({ state, setState, onBack }: { state: State; setState: (s: Stat
       )}
 
       <AjustesSom />
+      <AjustesLembrete />
       <div className="rounded-3xl bg-papel p-4 text-[0.8125rem] leading-5 text-tinta shadow-sm ring-1 ring-borda" data-testid="sobre-app">
         <div className="mb-1 font-titulo text-lg font-extrabold text-noite">Sobre o app</div>
         <p>As questões são das provas oficiais do ENEM, publicadas pelo Inep, com o gabarito oficial.</p>
