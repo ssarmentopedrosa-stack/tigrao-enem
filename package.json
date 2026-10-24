@@ -14,7 +14,8 @@
     "test:bugs": "node scripts/bugs.mjs",
     "test:pomodoro": "node scripts/pomodoro.mjs",
     "check:lixo": "python3 scripts/checa_lixo.py",
-    "test:ajustes": "node scripts/ajustes.mjs"
+    "test:ajustes": "node scripts/ajustes.mjs",
+    "test:engaj": "node scripts/engaj.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.0",
