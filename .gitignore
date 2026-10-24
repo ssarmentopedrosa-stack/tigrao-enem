@@ -4,3 +4,8 @@ dist
 prints
 *.tsbuildinfo
 __pycache__/
+# Android: binários recriados por scripts/android-preparar.sh
+android/app/src/main/res/mipmap-*/*.png
+android/app/src/main/res/drawable*/*.png
+android/gradle/wrapper/gradle-wrapper.jar
+assets/*.png
