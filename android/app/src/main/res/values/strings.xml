@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tigrão ENEM</string>
+    <string name="title_activity_main">Tigrão ENEM</string>
+    <string name="package_name">br.arretado.tigraoenem</string>
+    <string name="custom_url_scheme">br.arretado.tigraoenem</string>
+</resources>
