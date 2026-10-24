@@ -5,8 +5,10 @@ import App from "./App";
 import { FISICA_RAW, MATERIAS, juntarNatureza, materiaInfo, setMateria, type MateriaId, type Raw } from "./data";
 import { configurarJogo, resumoGlobal, addDays, today } from "./game";
 import { instalarSom } from "./som";
+import { instalarNativo } from "./nativo";
 
 instalarSom();
+void instalarNativo();
 import contagem from "./materias/contagem.json";
 
 const ESCOLHA = "tigrao-enem-materia";
