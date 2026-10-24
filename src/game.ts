@@ -66,6 +66,8 @@ export type State = {
   simulados: SimuladoResult[];
   review: Record<string, ReviewItem>;
   revisaoAcertosTotal: number;
+  /** questões que você errou e depois acertou na revisão ("erro superado") */
+  superados: string[];
   recent: string[];
   log: LogItem[];
   week: Week;
@@ -100,6 +102,7 @@ export const emptyState = (): State => ({
   simulados: [],
   review: {},
   revisaoAcertosTotal: 0,
+  superados: [],
   recent: [],
   log: [],
   week: { id: weekId(), answered: 0, days: [], simulados: 0, revisaoAcertos: 0, paid: [], focus: TOPICS[0].name, focusAcertos: 0 },
@@ -207,6 +210,7 @@ export function normalize(raw: Partial<State> & Record<string, unknown>): State 
   }
   s.simulados = (s.simulados ?? []).map((r) => ({ ...r, kind: r.kind ?? "mini" }));
   s.review = s.review ?? {};
+  if (!Array.isArray(raw.superados)) s.superados = Object.entries(s.review).filter(([, r]) => r.box >= 1).map(([id]) => id);
   s.recent = s.recent ?? [];
   if (s.daily?.date !== today()) s.daily = { date: today(), count: 0, goalPaid: false };
   s.streak = { ...base.streak, ...(s.streak ?? {}) };
@@ -350,6 +354,7 @@ export type Gain = {
   /** bônus surpresa (XP) */ surpresa?: number;
   /** sequência que avançou com esta resposta (1ª questão do dia) */ sequencia?: number;
   /** tema que subiu de nível de domínio */ dominioUp?: { tema: string; nivel: string } | null;
+  /** erro antigo acertado na revisão pela 1ª vez */ superado?: boolean;
 };
 export type Origem = "pratica" | "simulado" | "revisao";
 
@@ -370,11 +375,12 @@ export function registerAnswer(prev: State, q: Question, correct: boolean, orige
 
   // revisão espaçada dos erros
   const r = s.review[q.id];
-  let recuperou = false;
+  let recuperou = false, superado = false;
   if (!correct) {
     s.review[q.id] = { box: 0, due: origem === "revisao" ? addDays(1) : t };
   } else if (r && r.due <= t) {
     recuperou = true;
+    if (!s.superados.includes(q.id)) { s.superados.push(q.id); superado = true; }
     s.revisaoAcertosTotal += 1;
     s.week.revisaoAcertos += 1;
     const box = r.box + 1;
@@ -413,7 +419,7 @@ export function registerAnswer(prev: State, q: Question, correct: boolean, orige
   const lvlAfter = levelOf(xpTotal(s)).index;
   const domDepois = nivelDominio(dominioTema(s, q.area));
   const dominioUp = correct && origem !== "simulado" && domDepois > domAntes ? { tema: q.area, nivel: NIVEIS_DOMINIO[domDepois].nome } : null;
-  return [s, { xp: s.xp - xpBefore, newBadges, levelUp: lvlAfter > lvlBefore ? levelOf(xpTotal(s)).cur.title : null, metaBatida, missoes: ms, recuperou, surpresa, sequencia, dominioUp }];
+  return [s, { xp: s.xp - xpBefore, newBadges, levelUp: lvlAfter > lvlBefore ? levelOf(xpTotal(s)).cur.title : null, metaBatida, missoes: ms, recuperou, surpresa, sequencia, dominioUp, superado }];
 }
 
 export function registerSimulado(prev: State, kind: SimKind, score: number, total: number, seconds: number): [State, Gain] {
@@ -543,6 +549,21 @@ export function smartSet(s: State, n = 10): { questions: Question[]; revisao: Se
   novas.forEach((q) => usados.add(q.id));
   const resto = practiceSet(s, null, n, usados);
   const questions = shuffle([...rev, ...fracas, ...novas, ...resto].slice(0, n));
+  return { questions, revisao: new Set(rev.map((q) => q.id)), foco };
+}
+
+/** Missão de hoje (10): até 4 erros pra revisar + 3 do ponto fraco + inéditas. Completa a meta do dia. */
+export function missaoSet(s: State): { questions: Question[]; revisao: Set<string>; foco: string } {
+  const foco = temaMaisFraco(s);
+  const rev = shuffle(dueReviews(s)).slice(0, 4);
+  const usados = new Set(rev.map((q) => q.id));
+  const fracas = practiceSet(s, foco, 3, usados);
+  fracas.forEach((q) => usados.add(q.id));
+  const recent = new Set(s.recent);
+  const novas = shuffle(QUESTIONS.filter((q) => !s.answers[q.id] && !recent.has(q.id) && !usados.has(q.id))).slice(0, 10 - rev.length - fracas.length);
+  novas.forEach((q) => usados.add(q.id));
+  const resto = practiceSet(s, null, 10, usados);
+  const questions = shuffle([...rev, ...fracas, ...novas, ...resto].slice(0, 10));
   return { questions, revisao: new Set(rev.map((q) => q.id)), foco };
 }
 
