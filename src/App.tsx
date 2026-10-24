@@ -1594,6 +1594,13 @@ function Ajustes({ state, setState, onBack }: { state: State; setState: (s: Stat
       )}
 
       <AjustesSom />
+      <div className="rounded-3xl bg-papel p-4 text-[0.8125rem] leading-5 text-tinta shadow-sm ring-1 ring-borda" data-testid="sobre-app">
+        <div className="mb-1 font-titulo text-lg font-extrabold text-noite">Sobre o app</div>
+        <p>As questões são das provas oficiais do ENEM, publicadas pelo Inep, com o gabarito oficial.</p>
+        <p className="mt-1">O Tigrão ENEM é independente e não tem vínculo com o Inep nem com o MEC.</p>
+        <p className="mt-1">É gratuito e sem anúncios. Classificação indicativa: Livre. Seu progresso fica só neste aparelho.</p>
+        <p className="mt-1"><a className="font-bold text-azul underline" href="https://tigrao-enem.vercel.app/privacidade" target="_blank" rel="noopener">Política de privacidade</a> · Contato: <a className="font-bold text-azul underline" href="mailto:profsilasped@gmail.com">profsilasped@gmail.com</a></p>
+      </div>
       <AjustesPomodoro state={state} setState={setState} />
 
       <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
