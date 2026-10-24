@@ -133,7 +133,7 @@ for (const m of ["biologia", "quimica", "geografia", "matematica", "historia", "
     await comp.click(); await wait(1200);
     check((await page.getByTestId("contador").innerText()) === "1/45", `${m}: simulado completo com 45 questões`);
     await page.getByRole("button", { name: "Sair" }).click(); await wait(200);
-    if (await page.getByRole("dialog").count()) await page.getByRole("dialog").getByRole("button", { name: "Sair" }).click();
+    if (await page.getByRole("dialog").count()) await page.getByRole("dialog").getByRole("button", { name: /^(Sair|Desistir)$/ }).click();
     await wait(400);
   } else check(false, `${m}: simulado completo indisponível`);
 }

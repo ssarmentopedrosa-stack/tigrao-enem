@@ -7,15 +7,18 @@ import { SOM_PADRAO, setModoProva, setSomPrefs, tocar, useSom, vibracaoSuportada
 import { LETTERS, MATERIA, QUESTIONS, TOPICS, dicas, figuraAlt, plural, topicInfo, type Option, type Question } from "./data";
 import {
   ALL_BADGES, CHANCE_SURPRESA, DOMINIO, LEVELS, META_DIARIA, NIVEIS_DOMINIO, SIMULADOS, XP, badgeLabel, dominioSub, dominioTema, dueReviews, folgaDisponivel,
-  levelOf, load, missoes, nivelDominio, practiceSet, proximoPasso, registerAnswer, registerPomodoro, registerSimulado, POMO_LIMITES, type PomoCfg, reviewSet, save, scheduledReviews, simuladoDisponivel,
-  simuladoSet, smartSet, subtemas, temaMaisFraco, topicStats, type Gain, type SimKind, type State,
+  levelOf, xpTotal, load, missoes, nivelDominio, practiceSet, proximoPasso, registerAnswer, registerPomodoro, registerSimulado, POMO_LIMITES, type PomoCfg, reviewSet, save, scheduledReviews, simuladoDisponivel,
+  simuladoSet, smartSet, missaoSet, subtemas, temaMaisFraco, topicStats, type Gain, type SimKind, type State,
 } from "./game";
 import { estruturar } from "./resolucao";
 import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada } from "./retomar";
 import { avancar, continuar, iniciarFoco, lerPomo, mmss, pausar, restante, salvarPomo, type Pomo } from "./pomodoro";
 import { baixarArquivo, exportCode, importCode } from "./backup";
+import {
+  ACESSORIOS, NIVEIS_SUPERADO, POS_CLASSE, concluirMissao, equipar, extras, liberar, marcoCombo, registrarRecordes, registrarSuperado, useExtras, type Ctx,
+} from "./engaj";
 
-type Mode = "pratica" | "inteligente" | "rapido" | "revisao" | SimKind;
+type Mode = "pratica" | "inteligente" | "rapido" | "missao" | "revisao" | SimKind;
 const isSim = (m: Mode): m is SimKind => m === "mini" || m === "completo";
 type Quiz = { mode: Mode; topic: string | null; questions: Question[]; revisao: string[]; retomada?: Retomada };
 type Screen =
@@ -24,9 +27,10 @@ type Screen =
   | { name: "dominio" }
   | { name: "conquistas" }
   | { name: "ajustes" }
+  | { name: "armario" }
   | { name: "descanso" }
   | ({ name: "quiz" } & Quiz)
-  | { name: "resultado"; mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[] };
+  | { name: "resultado"; mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[]; missaoOk?: boolean };
 type Item = { q: Question; chosen: string | null };
 
 const T = "./tigrao/";
@@ -103,6 +107,10 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
     const r = smartSet(state);
     go({ mode: "inteligente", topic: r.foco, questions: r.questions, revisao: [...r.revisao] });
   };
+  const startMissao = () => {
+    const r = missaoSet(state);
+    go({ mode: "missao", topic: r.foco, questions: r.questions, revisao: [...r.revisao] });
+  };
   const startRapido = () => {
     const r = smartSet(state, 5);
     go({ mode: "rapido", topic: r.foco, questions: r.questions, revisao: [...r.revisao] });
@@ -132,20 +140,21 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
       {screen.name === "home" && (
         <Home state={state} onTemas={() => setScreen({ name: "temas" })} onSimulado={startSimulado} onRevisao={startRevisao} onMix={() => startPratica(null)}
           onInteligente={startInteligente} onRapido={startRapido} setState={setState} onConquistas={() => setScreen({ name: "conquistas" })} onDominio={() => setScreen({ name: "dominio" })}
-          onAjustes={() => setScreen({ name: "ajustes" })} onTrocar={onTrocar} onPomodoro={comecarFoco} />
+          onAjustes={() => setScreen({ name: "ajustes" })} onTrocar={onTrocar} onPomodoro={comecarFoco} onMissao={startMissao} onArmario={() => setScreen({ name: "armario" })} />
       )}
       {screen.name === "temas" && <Temas state={state} onBack={home} onPick={startPratica} />}
       {screen.name === "dominio" && <Dominio state={state} onBack={home} onPick={startPratica} onRevisao={startRevisao} onSimulado={() => startSimulado("mini")} />}
       {screen.name === "conquistas" && <Conquistas state={state} onBack={home} />}
       {screen.name === "ajustes" && <Ajustes state={state} setState={setState} onBack={home} />}
       {screen.name === "quiz" && (
-        <QuizView key={screen.questions.map((q) => q.id).join()} {...screen} state={state} setState={setState} onExit={() => { limparRetomada(); home(); }}
+        <QuizView key={screen.questions.map((q) => q.id).join()} {...screen} state={state} setState={setState} onExit={(manter?: boolean) => { if (!manter) limparRetomada(); home(); }}
           onFinish={(r) => { limparRetomada(); setScreen({ name: "resultado", mode: screen.mode, topic: screen.topic, ...r }); }} />
       )}
       {screen.name === "resultado" && (
         <Resultado {...screen} state={state} onHome={home}
-          onAgain={() => (isSim(screen.mode) ? startSimulado(screen.mode) : screen.mode === "revisao" ? startRevisao() : screen.mode === "inteligente" ? startInteligente() : screen.mode === "rapido" ? startRapido() : startPratica(screen.topic))} />
+          onAgain={() => (isSim(screen.mode) ? startSimulado(screen.mode) : screen.mode === "revisao" ? startRevisao() : screen.mode === "inteligente" ? startInteligente() : screen.mode === "rapido" ? startRapido() : screen.mode === "missao" ? startMissao() : startPratica(screen.topic))} />
       )}
+      {screen.name === "armario" && <Armario state={state} onBack={home} />}
       {screen.name === "descanso" && pomo && <Descanso pomo={pomo} agora={agora} ganho={pomoGanho} cfg={state.prefs.pomo} onFoco={comecarFoco} onParar={pararPomo} />}
       {pomo && <PomoBarra pomo={pomo} agora={agora} emQuiz={screen.name === "quiz"} emDescanso={screen.name === "descanso"}
         onPausar={() => setPomo(pausar(pomo, Date.now()))} onContinuar={() => setPomo(continuar(pomo, Date.now()))} onParar={pararPomo}
@@ -169,6 +178,17 @@ function useReducedMotion() {
   }, []);
   return r;
 }
+/** Acessório equipado no Tigrão (só visual), por cima do mascote. */
+function Vestido({ children, className = "", fonte = "1rem" }: { children: React.ReactNode; className?: string; fonte?: string }) {
+  const e = useExtras();
+  const a = ACESSORIOS.find((x) => x.id === e.equipado && e.liberados.includes(x.id));
+  return (
+    <span className={`relative inline-block shrink-0 ${className}`} style={{ fontSize: fonte }}>
+      {children}
+      {a && <span aria-hidden="true" data-testid="acessorio" data-acessorio={a.id} className={`pointer-events-none absolute leading-none drop-shadow ${POS_CLASSE[a.pos]}`}>{a.emoji}</span>}
+    </span>
+  );
+}
 function TigraoAnimado({ clip, poster, alt, className, imgClassName = "" }: { clip: Clip; poster: string; alt: string; className: string; imgClassName?: string }) {
   const reduced = useReducedMotion();
   const [falhou, setFalhou] = useState(false);
@@ -189,23 +209,71 @@ function TigraoAnimado({ clip, poster, alt, className, imgClassName = "" }: { cl
   );
 }
 
+/* ---------- engajamento: avisos, armário ---------- */
+const ctxEngaj = (s: State): Ctx => {
+  const e = extras();
+  return { xp: xpTotal(s), nivel: levelOf(xpTotal(s)).index, streakBest: s.streak.best, superados: e.superados, combo: e.recordes.combo, missoes: e.missoesFeitas, medalhas: s.badges.length };
+};
+const COR_TOAST: Record<string, string> = {
+  combo1: "bg-laranja-claro text-laranja-escuro ring-laranja", combo2: "bg-laranja text-white ring-ouro-claro", combo3: "bg-noite text-ouro-claro ring-laranja text-base",
+  recorde: "bg-ouro-claro text-noite ring-laranja", superado: "bg-teal-claro text-noite ring-teal", dominio: "bg-ouro-claro text-noite ring-laranja", acessorio: "bg-azul-claro text-noite ring-azul",
+};
+function Toasts({ lista }: { lista: { id: number; txt: string; tipo: string }[] }) {
+  return (
+    <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4" role="status" aria-live="polite" data-testid="toasts">
+      {lista.map((x) => (
+        <div key={x.id} data-testid={"toast-" + x.tipo.replace(/\d$/, "")} className={`anim-pop max-w-sm rounded-full px-4 py-2 text-center text-sm font-extrabold shadow-lg ring-2 ${COR_TOAST[x.tipo] ?? "bg-papel text-noite ring-borda"}`}>{x.txt}</div>
+      ))}
+    </div>
+  );
+}
+function Armario({ state, onBack }: { state: State; onBack: () => void }) {
+  const e = useExtras();
+  useEffect(() => { liberar(ctxEngaj(state)); }, [state]);
+  return (
+    <div className="space-y-4">
+      <Header title="Armário do Tigrão" onBack={onBack} />
+      <div className="flex items-center gap-4 rounded-3xl bg-noite p-4 text-white shadow-md">
+        <Vestido fonte="1.1rem"><img src={T + "acena.webp"} alt="Tigrão com o acessório escolhido" className="block h-32 w-32 rounded-3xl object-cover ring-4 ring-white/70" /></Vestido>
+        <div className="text-[0.8125rem] font-semibold leading-5">Libere acessórios estudando. É só visual: escolha um e o Tigrão usa em todo lugar. 🐾</div>
+      </div>
+      <ul className="grid grid-cols-2 gap-3" data-testid="armario">
+        {ACESSORIOS.map((a) => {
+          const livre = e.liberados.includes(a.id), usando = e.equipado === a.id;
+          return (
+            <li key={a.id}>
+              <button disabled={!livre} onClick={() => equipar(usando ? null : a.id)} data-testid={"acess-" + a.id} aria-pressed={usando}
+                className={`flex h-full w-full flex-col items-center gap-1 rounded-3xl p-3 text-center shadow-sm ring-2 ${usando ? "bg-azul-claro ring-azul" : livre ? "bg-papel ring-borda" : "bg-desligado ring-transparent"}`}>
+                <span className={`text-4xl ${livre ? "" : "opacity-40 grayscale"}`} aria-hidden>{a.emoji}</span>
+                <span className="font-titulo text-sm font-extrabold text-noite">{a.nome}</span>
+                <span className="text-[0.6875rem] font-semibold text-tinta/80">{usando ? "✅ Usando · toque pra tirar" : livre ? "Toque pra usar" : `🔒 ${a.req}`}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 /* ---------- peças visuais ---------- */
 function TopBar({ state }: { state: State }) {
-  const lv = levelOf(state.xp);
+  const total = xpTotal(state);
+  const lv = levelOf(total);
   return (
     <div className="flex items-center gap-3 rounded-3xl bg-papel p-3 shadow-sm ring-1 ring-borda">
       <img src={T + "avatar.webp"} alt="Tigrão" className="h-12 w-12 rounded-full object-cover ring-2 ring-laranja" />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between text-xs font-bold text-noite">
           <span className="truncate">{lv.cur.emoji} {lv.cur.title}</span>
-          <span>{state.xp} XP</span>
+          <span data-testid="xp-total" title="XP total, somando todas as matérias">{total} XP</span>
         </div>
         <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-ceu">
           <div className="h-full rounded-full bg-gradient-to-r from-azul to-laranja transition-all" style={{ width: `${lv.pct}%` }} />
         </div>
-        <div className="mt-0.5 text-[0.6875rem] text-tinta/70">{lv.next ? `Faltam ${lv.next.min - state.xp} XP para ${lv.next.title}` : "Nível máximo: Mestre do ENEM! 🏆"}</div>
+        <div className="mt-0.5 text-[0.6875rem] text-tinta/70">{lv.next ? `Faltam ${lv.next.min - total} XP para ${lv.next.title}` : "Nível máximo: Mestre do ENEM! 🏆"} · <span data-testid="xp-materia">{state.xp} XP em {MATERIA.nome}</span></div>
       </div>
-      <div className="flex flex-col items-center rounded-2xl bg-laranja-claro px-2.5 py-1 text-laranja-escuro" title={plural(state.streak.count, "dia seguido", "dias seguidos")}>
+      <div className="flex flex-col items-center rounded-2xl bg-laranja-claro px-2.5 py-1 text-laranja-escuro" title={plural(state.streak.count, "dia seguido", "dias seguidos") + " (todas as matérias)"} data-testid="streak">
         <Flame className="h-5 w-5" fill="currentColor" />
         <span className="text-sm font-black leading-none">{state.streak.count}</span>
       </div>
@@ -285,9 +353,11 @@ function falaHome(state: State, due: number) {
 
 function Home(p: {
   state: State; onTemas: () => void; onSimulado: (k: SimKind) => void; onRevisao: () => void; onMix: () => void; onInteligente: () => void;
-  onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onPomodoro: () => void;
+  onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onPomodoro: () => void; onMissao: () => void; onArmario: () => void;
 }) {
   const { state } = p;
+  const ex = useExtras();
+  const missaoOk = ex.missaoHoje === new Date().toLocaleDateString("sv-SE");
   const [avisoFolga] = useState(state.folga.avisar ? state.folga.usadaEm : null);
   useEffect(() => {
     if (state.folga.avisar) p.setState({ ...state, folga: { ...state.folga, avisar: false } });
@@ -307,7 +377,7 @@ function Home(p: {
         <div className="estrelas absolute inset-0" />
         <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-laranja/30" />
         <div className="relative flex items-end gap-3">
-          <TigraoAnimado clip="anim_abertura" poster="acena.webp" alt="Tigrão, o cão astronauta, acenando" className="h-36 w-36 shrink-0 rounded-3xl object-cover ring-4 ring-white/70" imgClassName="anim-float" />
+          <Vestido><TigraoAnimado clip="anim_abertura" poster="acena.webp" alt="Tigrão, o cão astronauta, acenando" className="block h-36 w-36 shrink-0 rounded-3xl object-cover ring-4 ring-white/70" imgClassName="anim-float" /></Vestido>
           <div className="pb-1">
             <div className="font-titulo text-[1.625rem] font-extrabold leading-7">Tigrão ENEM</div>
             <div className="text-xs font-semibold text-white/85">{MATERIA.emoji} {MATERIA.subtitulo}</div>
@@ -319,6 +389,29 @@ function Home(p: {
             <Balao className="mt-2">{falaHome(state, due)}</Balao>
           </div>
         </div>
+      </div>
+
+      <button onClick={p.onMissao} data-testid="missao-hoje" data-feita={missaoOk ? "sim" : "nao"}
+        className={`relative flex w-full items-center gap-3 overflow-hidden rounded-[28px] p-4 text-left shadow-lg active:scale-[.98] ${missaoOk ? "bg-teal-claro text-noite ring-2 ring-teal" : "bg-gradient-to-r from-roxo to-azul text-white ring-4 ring-azul/30"}`}>
+        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl ${missaoOk ? "bg-white" : "bg-white/25"}`} aria-hidden>{missaoOk ? "✅" : "🎯"}</span>
+        <span className="flex-1">
+          <span className="block font-titulo text-2xl font-extrabold leading-7">Missão de hoje</span>
+          {missaoOk ? (
+            <span className="text-[0.8125rem] font-bold">Cumprida! Quer mais 10? Bora de novo.</span>
+          ) : (
+            <>
+              <span className="text-[0.8125rem] font-bold">10 questões · fecha a meta do dia</span>
+              <span className={`block text-[0.6875rem] font-semibold ${missaoOk ? "" : "text-white/90"}`}>{due ? `${Math.min(due, 4)} de revisão + ` : ""}ponto fraco ({fraco}) + inéditas</span>
+            </>
+          )}
+        </span>
+        <ChevronRight className="h-7 w-7" />
+      </button>
+
+      <div className="flex flex-wrap gap-1.5 text-[0.6875rem] font-bold text-noite" data-testid="recordes">
+        <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda" data-testid="contador-superados">💪 {plural(ex.superados, "erro superado", "erros superados")}</span>
+        <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda">🏆 Recorde: {ex.recordes.combo} seguidas</span>
+        <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda">📅 Melhor dia: {plural(ex.recordes.dia, "questão", "questões")}</span>
       </div>
 
       <button onClick={p.onRapido} data-testid="treino-rapido"
@@ -419,6 +512,12 @@ function Home(p: {
             <span className="text-[0.6875rem] text-tinta/75">fonte · backup · sobre</span></span>
         </button>
       </div>
+      <button onClick={p.onArmario} data-testid="abrir-armario" className="flex w-full items-center gap-2 rounded-3xl bg-papel p-3 text-left shadow-sm ring-1 ring-borda">
+        <span className="text-2xl" aria-hidden>🧥</span>
+        <span className="flex-1"><span className="block font-titulo text-base font-extrabold leading-5 text-noite">Armário do Tigrão</span>
+          <span className="text-[0.6875rem] text-tinta/75">{ex.liberados.length}/{ACESSORIOS.length} acessórios liberados</span></span>
+        <ChevronRight className="h-5 w-5 text-tinta/60" />
+      </button>
       <p className="px-2 text-center text-[0.6875rem] leading-4 text-tinta/70">
         {notaResolucoes()}
       </p>
@@ -508,9 +607,32 @@ function Dominio({ state, onBack, onPick, onRevisao, onSimulado }: { state: Stat
   const [aberto, setAberto] = useState<string | null>(null);
   const passo = proximoPasso(state);
   const acao = () => (passo.acao === "revisao" ? onRevisao() : passo.acao === "simulado" ? onSimulado() : onPick(passo.tema ?? fraco));
+  const [subidas, setSubidas] = useState<{ tema: string; nivel: string; emoji: string }[]>([]);
+  useEffect(() => {
+    const k = `tigrao-enem-${MATERIA.id}-dominio-visto`;
+    let visto: Record<string, number> | null = null;
+    try { visto = JSON.parse(localStorage.getItem(k) ?? "null"); } catch { /* ignora */ }
+    const agora = Object.fromEntries(TOPICS.map((t) => { const d = dominioTema(state, t.name); return [t.name, d.pct === null ? -1 : nivelDominio(d)]; }));
+    if (visto) setSubidas(TOPICS.filter((t) => agora[t.name] > (visto![t.name] ?? -1) && agora[t.name] > 0).map((t) => ({ tema: t.name, nivel: NIVEIS_DOMINIO[agora[t.name]].nome, emoji: NIVEIS_DOMINIO[agora[t.name]].emoji })));
+    try { localStorage.setItem(k, JSON.stringify(agora)); } catch { /* sem armazenamento */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { if (subidas.length) tocar("nivel"); }, [subidas]);
   return (
     <div className="space-y-3">
       <Header title="Meu domínio" onBack={onBack} />
+      {subidas.length > 0 && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-noite/60 p-6" role="dialog" aria-modal="true" aria-labelledby="dom-titulo" data-testid="dominio-celebra">
+          <div className="anim-pop relative w-full max-w-sm overflow-hidden rounded-3xl bg-papel p-5 text-center shadow-xl">
+            <Confete n={22} />
+            <div id="dom-titulo" className="relative font-titulo text-2xl font-extrabold text-noite">Subiu de nível! 🏅</div>
+            <ul className="relative mt-2 space-y-1 text-sm font-bold text-tinta">
+              {subidas.map((s) => <li key={s.tema}>{s.emoji} {s.tema}: agora você está em <b>{s.nivel}</b></li>)}
+            </ul>
+            <button autoFocus onClick={() => setSubidas([])} className="relative mt-4 rounded-full bg-azul px-5 py-2 font-extrabold text-white">Bora!</button>
+          </div>
+        </div>
+      )}
       <div className="flex items-center gap-3 rounded-3xl bg-noite p-3 text-white shadow-md" data-testid="proximo-passo">
         <img src={T + "busto.webp"} alt="" className="h-16 w-16 shrink-0 rounded-2xl object-cover ring-2 ring-white/60" />
         <div className="min-w-0 flex-1">
@@ -633,8 +755,8 @@ function Figuras({ q, only, indices, pular }: { q: Question; only?: "alternativa
     <div className="-mx-2 mt-3 space-y-2">
       {list.map(({ f, alt }) => (
         <button key={f.src} onClick={() => { setGrande(false); setZoom({ src: f.src, alt, w: f.width }); }} className="relative block w-full overflow-hidden rounded-xl bg-white ring-1 ring-borda" aria-label={"Ampliar: " + alt} data-testid="figura">
-          <img src={f.src} alt={alt} width={f.width} height={f.height} loading="lazy" className="block h-auto max-h-[75vh] w-full object-contain" />
-          <span className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-full bg-noite/85 px-2 py-0.5 text-[0.625rem] font-bold text-white"><ZoomIn className="h-3 w-3" /> toque pra ampliar</span>
+          <img src={f.src} alt={alt} width={f.width} height={f.height} loading="lazy" className="mx-auto block h-auto max-h-[75vh] w-full object-contain" />
+          <span className="flex items-center justify-end gap-1 border-t border-borda bg-ceu/60 px-2 py-0.5 text-[0.625rem] font-bold text-noite" data-testid="selo-ampliar"><ZoomIn className="h-3 w-3" /> toque pra ampliar</span>
         </button>
       ))}
       {zoom && (
@@ -654,7 +776,7 @@ function Figuras({ q, only, indices, pular }: { q: Question; only?: "alternativa
   );
 }
 
-function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: string; onOk: () => void; onCancel: () => void }) {
+function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: string; onOk: () => void; onCancel: () => void; extra?: { label: string; onClick: () => void } }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-noite/60 p-4 sm:items-center" role="dialog" aria-modal="true">
       <div className="anim-pop w-full max-w-sm rounded-3xl bg-papel p-5 shadow-xl">
@@ -665,8 +787,9 @@ function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: st
         <p className="mt-3 text-sm text-tinta">{p.texto}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button onClick={p.onCancel} className="rounded-full bg-azul py-3 font-bold text-white">{p.cancelar ?? "Continuar"}</button>
-          <button onClick={p.onOk} className="rounded-full bg-desligado py-3 font-bold text-tinta ring-1 ring-borda">{p.ok}</button>
+          <button onClick={p.onOk} className="rounded-full bg-desligado py-3 font-bold text-tinta ring-1 ring-borda" data-testid="confirmar-ok">{p.ok}</button>
         </div>
+        {p.extra && <button onClick={p.extra.onClick} className="mt-2 w-full rounded-full bg-laranja-claro py-3 font-bold text-laranja-escuro ring-1 ring-laranja/40" data-testid="confirmar-extra">{p.extra.label}</button>}
       </div>
     </div>
   );
@@ -675,8 +798,8 @@ function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: st
 const fonteQuestao = (q: Question) => `Fonte: ENEM ${q.year} (Inep) · caderno ${q.booklet} · questão ${q.number}${q.textoDoPdf ? " · texto transcrito da prova oficial" : ""}`;
 
 function QuizView(p: Quiz & {
-  state: State; setState: (s: State) => void; onExit: () => void;
-  onFinish: (r: { items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[] }) => void;
+  state: State; setState: (s: State) => void; onExit: (manterRetomada?: boolean) => void;
+  onFinish: (r: { items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[]; missaoOk?: boolean }) => void;
 }) {
   const { questions, mode } = p;
   const sim = isSim(mode);
@@ -689,6 +812,13 @@ function QuizView(p: Quiz & {
   const [gain, setGain] = useState<Gain | null>(null);
   const [nDicas, setNDicas] = useState(0);
   const [sair, setSair] = useState(false);
+  const [toasts, setToasts] = useState<{ id: number; txt: string; tipo: string }[]>([]);
+  const [marco, setMarco] = useState<ReturnType<typeof marcoCombo>>(null);
+  const avisar = (txt: string, tipo: string) => {
+    const id = Date.now() + Math.random();
+    setToasts((l) => [...l.slice(-2), { id, txt, tipo }]);
+    setTimeout(() => setToasts((l) => l.filter((x) => x.id !== id)), 3200);
+  };
   const acc = useRef({ xp: ret?.xp ?? 0, badges: [] as string[], levelUp: null as string | null, missoes: [] as string[], dominioUps: [] as string[], state: p.state, combo: 0 });
   const altsRef = useRef<HTMLDivElement>(null);
   const [altsVisiveis, setAltsVisiveis] = useState(true);
@@ -767,7 +897,9 @@ function QuizView(p: Quiz & {
       setModoProva(false);
       tocar("simFim");
     }
-    p.onFinish({ items: all, xp: acc.current.xp, badges: acc.current.badges, levelUp: acc.current.levelUp, missoes: acc.current.missoes, seconds, dominioUps: acc.current.dominioUps });
+    const missaoOk = mode === "missao" && all.length === questions.length && concluirMissao();
+    if (missaoOk) { liberar(ctxEngaj(acc.current.state)); tocar("meta"); }
+    p.onFinish({ items: all, xp: acc.current.xp, badges: acc.current.badges, levelUp: acc.current.levelUp, missoes: acc.current.missoes, seconds, dominioUps: acc.current.dominioUps, missaoOk });
   };
 
   useEffect(() => {
@@ -796,7 +928,7 @@ function QuizView(p: Quiz & {
       <div className="pt-10 text-center">
         <img src={T + "acena.webp"} className="mx-auto h-40 w-40 rounded-3xl object-cover" alt="" />
         <p className="mt-4 font-bold">Nada pra revisar hoje. Bora praticar!</p>
-        <button onClick={p.onExit} className="mt-4 rounded-full bg-azul px-6 py-3 font-bold text-white">Voltar</button>
+        <button onClick={() => p.onExit()} className="mt-4 rounded-full bg-azul px-6 py-3 font-bold text-white">Voltar</button>
       </div>
     );
   }
@@ -817,18 +949,37 @@ function QuizView(p: Quiz & {
       let s1 = somDe[tipoReacao(ok, g)];
       if (s1 === "acerto" && acc.current.combo >= 3 && acc.current.combo % 3 === 0) s1 = "combo"; // 3, 6, 9 acertos seguidos na sessão
       tocar(s1);
+      const mc = ok ? marcoCombo(acc.current.combo) : null;
+      setMarco(mc);
+      if (mc) { avisar(mc.texto, "combo" + mc.nivel); if (mc.nivel === 3) setTimeout(() => tocar("nivel"), 450); }
+      const recs = registrarRecordes(acc.current.combo, ns.daily.count);
+      for (const r of recs) avisar(r.tipo === "combo" ? `Novo recorde! 🏆 ${r.valor} seguidas` : `Novo recorde! 📅 ${r.valor} questões num dia`, "recorde");
+      if (recs.length) setTimeout(() => tocar("meta"), 700);
+      if (g.superado) {
+        const nv = registrarSuperado();
+        avisar(nv ? `${nv.emoji} ${nv.nome}!` : "💪 Erro superado!", "superado");
+      }
+      if (g.dominioUp) avisar(`🏅 ${g.dominioUp.tema}: agora você está em ${g.dominioUp.nivel}!`, "dominio");
+      for (const a of liberar(ctxEngaj(ns))) avisar(`${a.emoji} Novo acessório: ${a.nome}! Veja no Armário.`, "acessorio");
       if (g.dominioUp || g.levelUp) setTimeout(() => tocar("nivel"), s1 === "meta" ? 900 : 520);
-      vibrar(ok ? 35 : [50, 70, 50]);
+      vibrar(ok ? (mc ? [35, 40, 35] : 35) : [50, 70, 50]);
     }
   };
   const avancar = (resp: string | null) => {
     const all = [...items, { q, chosen: resp }];
     setItems(all);
     if (ultima) return finish(all);
-    setI(i + 1); setChosen(null); setRevealed(false); setGain(null); setNDicas(0);
+    setI(i + 1); setChosen(null); setRevealed(false); setGain(null); setNDicas(0); setMarco(null);
     window.scrollTo(0, 0);
   };
-  const tentarSair = () => (emAndamento ? setSair(true) : p.onExit());
+  const tentarSair = () => (emAndamento || sim ? setSair(true) : p.onExit());
+  /** Simulado: sai guardando a tentativa para retomar depois (o relógio do simulado continua contando). */
+  const pausarSimulado = () => {
+    const respostas = [...items.map((it) => it.chosen), ...(chosen ? [chosen] : [])];
+    salvarRetomada({ mode, topic: p.topic, ids: questions.map((qq) => qq.id), revisao: p.revisao, respostas: respostas.slice(0, questions.length - 1), nDicas: 0, xp: acc.current.xp, inicio: start.current });
+    finished.current = true;
+    p.onExit(true);
+  };
   const sairAgora = () => {
     if (!sim && (items.length || revealed)) {
       const all = revealed ? [...items, { q, chosen }] : items;
@@ -838,15 +989,17 @@ function QuizView(p: Quiz & {
   };
   const correct = chosen === q.answer;
   const t = topicInfo(q.area);
-  const titulo = sim ? SIMULADOS[mode].nome : mode === "revisao" ? "Revisão de erros" : mode === "inteligente" ? "Treino inteligente" : mode === "rapido" ? "Treino rápido de 5" : p.topic ?? "Mistão do dia";
+  const titulo = sim ? SIMULADOS[mode].nome : mode === "revisao" ? "Revisão de erros" : mode === "inteligente" ? "Treino inteligente" : mode === "rapido" ? "Treino rápido de 5" : mode === "missao" ? "Missão de hoje" : p.topic ?? "Mistão do dia";
   const letras: Option[] = q.options ?? LETTERS.map((l) => ({ letter: l, text: "" }));
   const ds = sim ? [] : dicas(q);
 
   return (
     <div>
+      <Toasts lista={toasts} />
       {sair && (
-        <Confirmar titulo="Sair agora?" ok="Sair"
-          texto={sim ? "Se sair, este simulado não vai contar (nenhuma resposta dele é salva)." : "Suas respostas até aqui já estão salvas. Você vai ver o resumo da sessão."}
+        <Confirmar titulo={sim ? "Sair do simulado?" : "Sair agora?"} ok={sim ? "Desistir" : "Sair"} cancelar={sim ? "Continuar prova" : undefined}
+          texto={sim ? "Você pode pausar e retomar depois pela tela inicial (o relógio do simulado continua contando). Se desistir, este simulado não conta e as respostas dele são descartadas." : "Suas respostas até aqui já estão salvas. Você vai ver o resumo da sessão."}
+          extra={sim ? { label: "Pausar e retomar depois", onClick: () => { setSair(false); pausarSimulado(); } } : undefined}
           onCancel={() => setSair(false)} onOk={() => { setSair(false); sairAgora(); }} />
       )}
       <div className="mb-3 flex items-center gap-2">
@@ -929,8 +1082,13 @@ function QuizView(p: Quiz & {
             <button key={o.letter} onClick={() => choose(o.letter)} disabled={revealed} aria-label={`Alternativa ${o.letter}`}
               className={`${cls} flex w-full items-start gap-3 rounded-2xl p-3 text-left ring-2 transition active:scale-[.98] ${q.options ? "" : "justify-center"}`}>
               <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl font-black ${revealed && isAns ? "bg-teal text-white" : revealed && isChosen ? "bg-vermelho text-white" : isChosen ? "bg-azul text-white" : "bg-ceu text-noite"}`}>
-                {revealed && isAns ? <Check className="h-5 w-5" /> : revealed && isChosen ? <X className="h-5 w-5" /> : o.letter}
+                {o.letter}
               </span>
+              {revealed && (isAns || isChosen) && (
+                <span className={`-ml-2 mt-1.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white ${isAns ? "bg-teal" : "bg-vermelho"}`} aria-label={isAns ? "resposta certa" : "sua resposta, errada"} data-testid={isAns ? "marca-certa" : "marca-errada"}>
+                  {isAns ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+                </span>
+              )}
               {(o.text || o.img) && (
                 <span className="pt-1 text-[0.875rem] leading-5">
                   {o.text}
@@ -944,7 +1102,7 @@ function QuizView(p: Quiz & {
 
       {revealed && (
         <div ref={feedbackRef} className="anim-pop mt-4 scroll-mt-3 space-y-3">
-          <ReacaoTigrao q={q} correct={correct} gain={gain} sorte={frase.sorte} titulo={correct ? frase.ok : frase.erro} nDicas={nDicas} />
+          <ReacaoTigrao q={q} correct={correct} gain={gain} sorte={frase.sorte} titulo={correct ? frase.ok : frase.erro} nDicas={nDicas} marco={marco} />
           <Resolucao q={q} />
         </div>
       )}
@@ -1080,7 +1238,7 @@ function falaTigrao(tipo: Reacao, q: Question, g: Gain | null, sorte: number): {
       return { fala: um([`Arretado! Mandou bem em ${q.area}.`, c ? `Isso aí! Você pegou a ideia: ${c}.` : "Isso aí! Raciocínio no ponto.", "Massa! Leu com calma e acertou. Na prova é assim."]) };
   }
 }
-function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas }: { q: Question; correct: boolean; gain: Gain | null; sorte: number; titulo: string; nDicas: number }) {
+function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Question; correct: boolean; gain: Gain | null; sorte: number; titulo: string; nDicas: number; marco?: ReturnType<typeof marcoCombo> }) {
   const tipo = tipoReacao(correct, gain);
   const v = VISUAL[tipo];
   const f = falaTigrao(tipo, q, gain, sorte);
@@ -1091,11 +1249,11 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas }: { q: Question
       {correct && <Confete n={festa ? 26 : 14} />}
       <div className="relative flex items-center gap-3">
         <div className="relative shrink-0">
-          {v.clip ? (
-            <TigraoAnimado clip={v.clip} poster={v.img} alt={v.alt} className={cls + (tipo === "erro" ? " w-28" : "")} imgClassName={v.anim} />
+          <Vestido fonte="0.75rem">{v.clip ? (
+            <TigraoAnimado clip={v.clip} poster={v.img} alt={v.alt} className={"block " + cls + (tipo === "erro" ? " w-28" : "")} imgClassName={v.anim} />
           ) : (
-            <img src={T + v.img} alt={v.alt} className={`${cls} ${v.anim}`} data-expressao={tipo} />
-          )}
+            <img src={T + v.img} alt={v.alt} className={`block ${cls} ${v.anim}`} data-expressao={tipo} />
+          )}</Vestido>
           <span className="anim-estrela absolute -right-2 -top-2 text-2xl">{v.emoji}</span>
         </div>
         <div className="min-w-0">
@@ -1110,6 +1268,8 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas }: { q: Question
         🐾 {f.fala}
       </div>
       <div className="relative mt-2 flex flex-wrap gap-1.5 text-[0.75rem] font-extrabold">
+        {marco && <span className={`anim-pop rounded-full px-2.5 py-1 ${marco.nivel === 3 ? "bg-noite text-ouro-claro ring-2 ring-laranja text-sm" : marco.nivel === 2 ? "bg-laranja text-white ring-2 ring-ouro-claro" : "bg-laranja-claro text-laranja-escuro"}`} data-testid="combo" data-nivel={marco.nivel}>{marco.texto}</span>}
+        {gain?.superado && <span className="anim-sobe rounded-full bg-white px-2.5 py-1 text-noite ring-2 ring-teal" data-testid="chip-superado">💪 Erro superado!</span>}
         {gain?.recuperou && <span className="anim-sobe rounded-full bg-white px-2.5 py-1 text-teal ring-2 ring-teal" data-testid="chip-recuperou">🔁 Erro recuperado! +{XP.revisao} XP de revisão</span>}
         {!!gain?.surpresa && <span className="anim-sobe rounded-full bg-ouro-claro px-2.5 py-1 text-noite ring-2 ring-laranja" data-testid="bonus-surpresa">🎁 Bônus surpresa: +{gain.surpresa} XP</span>}
         {!!gain?.sequencia && gain.sequencia >= 2 && <span className="anim-sobe rounded-full bg-laranja-claro px-2.5 py-1 text-laranja-escuro">🔥 {gain.sequencia} dias seguidos</span>}
@@ -1141,7 +1301,7 @@ function Confete({ n = 14 }: { n?: number }) {
 
 /* ---------- RESULTADO ---------- */
 function Resultado(p: {
-  mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps?: string[];
+  mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps?: string[]; missaoOk?: boolean;
   state: State; onHome: () => void; onAgain: () => void;
 }) {
   const sim = isSim(p.mode);
@@ -1160,7 +1320,7 @@ function Resultado(p: {
     const its = p.items.filter((it) => it.q.area === t.name);
     return { t, n: its.length, ok: its.filter((it) => it.chosen === it.q.answer).length };
   }).filter((x) => x.n > 0);
-  const tituloModo = sim ? `Resultado do ${SIMULADOS[p.mode as SimKind].nome}` : p.mode === "revisao" ? "Revisão concluída" : p.mode === "inteligente" ? "Treino inteligente" : p.mode === "rapido" ? "Treino rápido de 5" : p.topic ?? "Mistão do dia";
+  const tituloModo = sim ? `Resultado do ${SIMULADOS[p.mode as SimKind].nome}` : p.mode === "revisao" ? "Revisão concluída" : p.mode === "inteligente" ? "Treino inteligente" : p.mode === "rapido" ? "Treino rápido de 5" : p.mode === "missao" ? "Missão de hoje" : p.topic ?? "Mistão do dia";
   const faixa = faixaPct(pct);
   return (
     <div className="space-y-4">
@@ -1178,10 +1338,17 @@ function Resultado(p: {
         <Balao className="sem-rabo relative mx-auto mt-3 w-fit">{msg}</Balao>
       </div>
 
+      {p.missaoOk && (
+        <div role="status" className="anim-pop relative overflow-hidden rounded-3xl bg-teal-claro p-4 text-center text-noite ring-2 ring-teal" data-testid="missao-concluida">
+          <Confete n={20} />
+          <div className="relative font-titulo text-xl font-extrabold">🎯 Missão de hoje cumprida!</div>
+          <div className="relative text-[0.8125rem] font-semibold">{p.state.daily.count >= META_DIARIA ? "Meta do dia batida" : "Dia contado"} e sequência em {plural(p.state.streak.count, "dia", "dias")} 🔥. Amanhã tem outra.</div>
+        </div>
+      )}
       <div className="grid grid-cols-3 gap-2 text-center">
         <Stat v={`+${p.xp}`} l="XP ganhos" cor="text-azul" />
         <Stat v={`${p.state.streak.count}🔥`} l={p.state.streak.count === 1 ? "dia seguido" : "dias seguidos"} cor="text-laranja-escuro" />
-        <Stat v={levelOf(p.state.xp).cur.emoji} l={levelOf(p.state.xp).cur.title} cor="text-teal" />
+        <Stat v={levelOf(xpTotal(p.state)).cur.emoji} l={levelOf(xpTotal(p.state)).cur.title} cor="text-teal" />
       </div>
 
       {sim && (
@@ -1275,8 +1442,26 @@ function Stat({ v, l, cor }: { v: string; l: string; cor: string }) {
 }
 
 /* ---------- CONQUISTAS ---------- */
+function ErrosSuperados() {
+  const e = useExtras();
+  return (
+    <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda" data-testid="erros-superados">
+      <div className="font-titulo text-lg font-extrabold text-noite">💪 Erros superados: {e.superados}</div>
+      <p className="mb-2 text-[0.75rem] text-tinta/80">Errou, revisou e acertou depois? Esse erro foi superado. Os erros voltam na revisão em 1, 3 e 7 dias.</p>
+      <ol className="flex flex-wrap gap-1.5">
+        {NIVEIS_SUPERADO.map((n) => (
+          <li key={n.min} className={`rounded-full px-2.5 py-1 text-[0.75rem] font-bold ${e.superados >= n.min ? "bg-teal-claro text-noite" : "bg-desligado text-tinta/70"}`} data-ok={e.superados >= n.min}>
+            {e.superados >= n.min ? n.emoji : "🔒"} {n.nome} ({n.min})
+          </li>
+        ))}
+      </ol>
+      <div className="mt-2 text-[0.75rem] text-tinta/80">🏆 Recordes: {e.recordes.combo} seguidas · {plural(e.recordes.dia, "questão", "questões")} num dia</div>
+    </div>
+  );
+}
 function Conquistas({ state, onBack }: { state: State; onBack: () => void }) {
-  const lv = levelOf(state.xp);
+  const total = xpTotal(state);
+  const lv = levelOf(total);
   const melhor = state.simulados.reduce((m, r) => Math.max(m, r.total ? Math.round((r.score / r.total) * 100) : 0), 0);
   const todas = ALL_BADGES();
   return (
@@ -1287,15 +1472,16 @@ function Conquistas({ state, onBack }: { state: State; onBack: () => void }) {
         <div>
           <div className="text-xs font-bold uppercase text-white/80">Sua jornada de treino</div>
           <div className="font-titulo text-2xl font-extrabold leading-7">{lv.cur.emoji} {lv.cur.title}</div>
-          <div className="text-xs text-white/90">{state.xp} XP · recorde de {plural(state.streak.best, "dia", "dias")} 🔥{state.simulados.length ? ` · melhor simulado ${melhor}%` : ""}</div>
+          <div className="text-xs text-white/90">{total} XP no total ({state.xp} em {MATERIA.nome}) · recorde de {plural(state.streak.best, "dia", "dias")} 🔥{state.simulados.length ? ` · melhor simulado ${melhor}%` : ""}</div>
         </div>
       </div>
 
+      <ErrosSuperados />
       <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
         <div className="mb-2 font-titulo text-lg font-extrabold text-noite">Níveis</div>
         <ol className="space-y-1.5" data-testid="niveis">
           {LEVELS.map((l, k) => {
-            const done = state.xp >= l.min;
+            const done = total >= l.min;
             return (
               <li key={l.title} className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-sm ${k === lv.index ? "bg-azul text-white" : done ? "bg-teal-claro text-tinta" : "bg-desligado text-tinta"}`}>
                 <span className="text-lg">{done ? l.emoji : "🔒"}</span><span className="flex-1 font-bold">{l.title}</span><span className="text-xs font-semibold">{l.min} XP</span>

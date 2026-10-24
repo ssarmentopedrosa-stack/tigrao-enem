@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
 import { FISICA_RAW, MATERIAS, juntarNatureza, materiaInfo, setMateria, type MateriaId, type Raw } from "./data";
-import { configurarJogo } from "./game";
+import { configurarJogo, resumoGlobal, addDays, today } from "./game";
 import { instalarSom } from "./som";
 
 instalarSom();
@@ -56,6 +56,8 @@ function inicial(): MateriaId | null {
 }
 
 function Escolha({ onPick }: { onPick: (id: MateriaId) => void }) {
+  const g = resumoGlobal();
+  const dias = g.streak.lastDate === today() || g.streak.lastDate === addDays(-1) ? g.streak.count : 0;
   return (
     <div className="mx-auto min-h-screen max-w-md px-4 pb-10 pt-5">
       <div className="relative overflow-hidden rounded-[28px] bg-noite p-4 text-white shadow-md">
@@ -65,6 +67,7 @@ function Escolha({ onPick }: { onPick: (id: MateriaId) => void }) {
           <div>
             <div className="font-titulo text-[1.625rem] font-extrabold leading-7">Tigrão ENEM</div>
             <div className="mt-1 text-sm font-semibold text-white/90">Au-au! Qual matéria vamos treinar hoje?</div>
+            <div className="mt-1 text-xs font-bold text-white/90" data-testid="resumo-global">⭐ {g.xp} XP no total · 🔥 {dias} {dias === 1 ? "dia seguido" : "dias seguidos"}</div>
           </div>
         </div>
       </div>
@@ -77,14 +80,14 @@ function Escolha({ onPick }: { onPick: (id: MateriaId) => void }) {
               <span className="text-3xl">{m.emoji}</span>
               <span className="mt-1 font-titulo text-lg font-extrabold leading-5">{m.nome}</span>
               <span className={`mt-1 text-[0.6875rem] ${m.id === "natureza" ? "text-white/90" : "text-tinta/75"}`}>
-                {CONTAGEM[m.id]} questões{m.id === "natureza" ? " · simulado misto Fís + Bio + Quí" : ""}{xp !== null ? ` · ${xp} XP` : ""}
+                {CONTAGEM[m.id]} questões{m.id === "natureza" ? " · simulado misto Fís + Bio + Quí" : ""}{xp !== null ? ` · ${xp} XP nesta matéria` : ""}
               </span>
             </button>
           );
         })}
       </div>
       <p className="mt-4 px-2 text-center text-[0.6875rem] leading-4 text-tinta/70">
-        Cada matéria tem seu próprio XP, domínio, revisões e simulados. Questões oficiais do ENEM (Inep) com gabarito oficial. App independente, sem vínculo com o Inep/MEC.
+        XP total, dias seguidos e meta do dia valem para todas as matérias. Cada matéria tem seu próprio domínio, revisões e simulados (e mostra o XP ganho nela). Questões oficiais do ENEM (Inep) com gabarito oficial. App independente, sem vínculo com o Inep/MEC.
       </p>
     </div>
   );

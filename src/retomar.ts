@@ -6,7 +6,7 @@ export type Retomada = {
   respostas: (string | null)[]; // uma por questão já respondida/avançada
   nDicas: number; xp: number; inicio: number; salvo: number;
 };
-const MODOS = ["pratica", "revisao", "inteligente", "rapido", "mini", "completo"];
+const MODOS = ["pratica", "revisao", "inteligente", "rapido", "missao", "mini", "completo"];
 const MAX_IDADE = 7 * 24 * 3600 * 1000;
 const chave = () => MATERIA.key.replace(/-v1$/, "") + "-quiz-v1";
 
