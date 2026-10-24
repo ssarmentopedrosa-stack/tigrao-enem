@@ -104,10 +104,32 @@ export function setModoProva(v: boolean) { modoProva = v; }
 function reducaoMovimento() {
   return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
-export const vibracaoSuportada = () => typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+/** O app Android (Capacitor) registra aqui o motor háptico nativo; na web fica null e usa navigator.vibrate. */
+let hapNativo: ((t: Hap) => Promise<void>) | null = null;
+export function setHapticoNativo(fn: (t: Hap) => Promise<void>) { hapNativo = fn; }
+const nativo = () => hapNativo !== null;
+export const vibracaoSuportada = () => nativo() || (typeof navigator !== "undefined" && typeof navigator.vibrate === "function");
 export function vibrar(padrao: number | number[]) {
   if (modoProva || !prefs.vibrar || reducaoMovimento() || !vibracaoSuportada()) return;
+  if (nativo()) { haptico(Array.isArray(padrao) ? "combo" : "acerto"); return; }
   try { navigator.vibrate(padrao); } catch { /* ok */ }
+}
+
+/**
+ * Resposta tátil por momento do jogo. No app Android usa o motor háptico (@capacitor/haptics);
+ * no navegador cai no navigator.vibrate. Erro não vibra (nada de "castigo"). Respeita a chave "Vibração".
+ */
+export type Hap = "acerto" | "combo" | "comboForte" | "celebra" | "erro";
+export const HAP_WEB: Record<Hap, number | number[] | null> = { acerto: 30, combo: [35, 40, 35], comboForte: [40, 50, 40, 50, 80], celebra: [80, 60, 80], erro: null };
+export const hapticosFeitos: Hap[] = [];
+export function haptico(t: Hap) {
+  if (modoProva || !prefs.vibrar || reducaoMovimento()) return;
+  hapticosFeitos.push(t);
+  if (hapticosFeitos.length > 50) hapticosFeitos.shift();
+  (window as unknown as { __tigraoHap?: Hap[] }).__tigraoHap = hapticosFeitos;
+  if (hapNativo) { void hapNativo(t).catch(() => {}); return; }
+  const p = HAP_WEB[t];
+  if (p !== null && typeof navigator.vibrate === "function") { try { navigator.vibrate(p); } catch { /* ok */ } }
 }
 
 /* ---------- síntese ---------- */
