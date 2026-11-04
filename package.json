@@ -16,7 +16,8 @@
     "check:lixo": "python3 scripts/checa_lixo.py",
     "test:ajustes": "node scripts/ajustes.mjs",
     "test:engaj": "node scripts/engaj.mjs",
-    "test:vibra": "node scripts/vibra.mjs"
+    "test:vibra": "node scripts/vibra.mjs",
+    "test:ios": "node scripts/ios.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.0",
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^22.20.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",

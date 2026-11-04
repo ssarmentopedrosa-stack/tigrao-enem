@@ -128,7 +128,7 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
   const pararPomo = () => { pomoRef.current = null; setPomo(null); setPomoGanho(null); if (screen.name === "descanso") home(); };
 
   return (
-    <div className="mx-auto min-h-screen max-w-md px-4 pb-10 pt-3 md:max-w-[760px] md:px-6 md:pt-6">
+    <div className="mx-auto min-h-tela max-w-md px-4 pb-10 pt-3 md:max-w-[760px] md:px-6 md:pt-6">
       {screen.name === "home" && pendente && (
         <div className="mb-3 rounded-3xl bg-ouro-claro p-3 ring-1 ring-laranja/40" data-testid="retomar-quiz" role="region" aria-label="Quiz em andamento">
           <div className="text-[0.8125rem] font-bold text-noite">Você tem um quiz em andamento: questão {pendente.respostas.length + 1} de {pendente.ids.length}.</div>
@@ -221,7 +221,7 @@ const COR_TOAST: Record<string, string> = {
 };
 function Toasts({ lista }: { lista: { id: number; txt: string; tipo: string }[] }) {
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4" role="status" aria-live="polite" data-testid="toasts">
+    <div className="pointer-events-none fixed inset-x-0 top-[calc(0.75rem+env(safe-area-inset-top))] z-50 flex flex-col items-center gap-2 px-4" role="status" aria-live="polite" data-testid="toasts">
       {lista.map((x) => (
         <div key={x.id} data-testid={"toast-" + x.tipo.replace(/\d$/, "")} className={`anim-pop max-w-sm rounded-full px-4 py-2 text-center text-sm font-extrabold shadow-lg ring-2 ${COR_TOAST[x.tipo] ?? "bg-papel text-noite ring-borda"}`}>{x.txt}</div>
       ))}
@@ -761,7 +761,7 @@ function Figuras({ q, only, indices, pular }: { q: Question; only?: "alternativa
         </button>
       ))}
       {zoom && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-noite/95" role="dialog" aria-label="Figura ampliada" data-testid="zoom">
+        <div className="fixed inset-0 z-50 flex flex-col bg-noite/95 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]" role="dialog" aria-label="Figura ampliada" data-testid="zoom">
           <div className="flex items-center justify-between gap-2 p-2 text-[0.75rem] font-bold text-white">
             <span>{grande ? "Arraste pra ver o resto · toque pra reduzir" : "Toque na figura pra ampliar mais"}</span>
             <button onClick={() => setZoom(null)} className="rounded-full bg-white p-2 text-noite" aria-label="Fechar"><X className="h-5 w-5" /></button>
@@ -1066,7 +1066,7 @@ function QuizView(p: Quiz & {
 
       {longa && !altsVisiveis && !revealed && !chosen && (
         <button onClick={irParaAlternativas} data-testid="ir-alternativas"
-          className="anim-sobe fixed bottom-4 [.com-pomo_&]:bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-noite px-4 py-2.5 text-[0.8125rem] font-extrabold text-white shadow-xl ring-2 ring-white">
+          className="anim-sobe fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] [.com-pomo_&]:bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-noite px-4 py-2.5 text-[0.8125rem] font-extrabold text-white shadow-xl ring-2 ring-white">
           <ArrowDown className="h-4 w-4" /> Ir para as alternativas
         </button>
       )}
@@ -1706,7 +1706,7 @@ function PomoBarra(p: { pomo: Pomo; agora: number; emQuiz: boolean; emDescanso: 
   const rest = restante(pomo, p.agora);
   const pausado = !!pomo.pausadoEm;
   return (
-    <div className="fixed inset-x-0 bottom-3 z-40 mx-auto flex w-[calc(100%-1.5rem)] max-w-md items-center gap-2 rounded-full bg-noite px-3 py-2 text-white shadow-xl md:max-w-[760px]"
+    <div className="fixed inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex w-[calc(100%-1.5rem)] max-w-md items-center gap-2 rounded-full bg-noite px-3 py-2 text-white shadow-xl md:max-w-[760px]"
       data-testid="pomo-barra" role="timer" aria-label={`Pomodoro: ${NOME_FASE[pomo.fase]}, ${mmss(rest)} restantes${pausado ? ", pausado" : ""}`}>
       <span aria-hidden>{pomo.fase === "foco" ? "🍅" : "☕"}</span>
       <span className="text-[0.75rem] font-bold" data-testid="pomo-fase">{pomo.fim ? "Pausa acabou!" : NOME_FASE[pomo.fase]}{pausado && " · pausado"}</span>

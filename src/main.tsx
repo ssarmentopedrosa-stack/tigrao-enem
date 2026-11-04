@@ -5,6 +5,7 @@ import App from "./App";
 import { FISICA_RAW, MATERIAS, juntarNatureza, materiaInfo, setMateria, type MateriaId, type Raw } from "./data";
 import { configurarJogo, resumoGlobal, addDays, today } from "./game";
 import { instalarSom } from "./som";
+import { DicaInstalar } from "./instalar";
 
 instalarSom();
 import contagem from "./materias/contagem.json";
@@ -59,7 +60,7 @@ function Escolha({ onPick }: { onPick: (id: MateriaId) => void }) {
   const g = resumoGlobal();
   const dias = g.streak.lastDate === today() || g.streak.lastDate === addDays(-1) ? g.streak.count : 0;
   return (
-    <div className="mx-auto min-h-screen max-w-md px-4 pb-10 pt-5">
+    <div className="mx-auto min-h-tela max-w-md px-4 pb-10 pt-5">
       <div className="relative overflow-hidden rounded-[28px] bg-noite p-4 text-white shadow-md">
         <div className="estrelas absolute inset-0" />
         <div className="relative flex items-center gap-3">
@@ -120,12 +121,17 @@ function Root() {
   };
   if (!materia) return <Escolha onPick={setMat} />;
   if (erro) return <div className="p-6 text-center">Não consegui carregar as questões. <button className="font-bold text-azul underline" onClick={trocar}>Voltar</button></div>;
-  if (pronta !== materia) return <div className="grid min-h-screen place-items-center text-sm font-bold text-noite">Carregando {materiaInfo(materia).nome}… 🐾</div>;
+  if (pronta !== materia) return <div className="grid min-h-tela place-items-center text-sm font-bold text-noite">Carregando {materiaInfo(materia).nome}… 🐾</div>;
   return <App key={materia} onTrocar={trocar} />;
 }
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Root />
+    <DicaInstalar />
   </StrictMode>,
 );
+
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => { /* sem offline */ }); });
+}
