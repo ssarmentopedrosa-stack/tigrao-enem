@@ -336,22 +336,6 @@ function LegendaFaixas() {
 }
 
 /* ---------- HOME ---------- */
-function falaHome(state: State, due: number) {
-  const respondidas = Object.keys(state.answers).length;
-  const feitoHoje = state.daily.count;
-  const hoje = new Date().toLocaleDateString("sv-SE");
-  const simHoje = state.simulados.some((r) => new Date(r.date).toLocaleDateString("sv-SE") === hoje);
-  if (respondidas === 0) return `Au-au! Eu sou o Tigrão, cão astronauta do lab. Bora treinar ${MATERIA.nome} do ENEM com questões oficiais?`;
-  if (feitoHoje >= META_DIARIA) {
-    if (due > 0) return `Meta do dia batida! 🎯 Tem ${plural(due, "erro", "erros")} esperando revisão. Bora?`;
-    if (!simHoje) return "Meta do dia batida! 🎯 Que tal um mini-simulado pra fechar com chave de ouro?";
-    return "Meta batida e simulado feito. Hoje você foi longe! Descansa que amanhã tem mais. 🌙";
-  }
-  if (feitoHoje === 0 && state.streak.count > 0) return `Seu foguinho tá em ${plural(state.streak.count, "dia", "dias")}! Uma questão hoje já mantém aceso. Bora no treino rápido? 🔥`;
-  if (due > 0) return `Tem ${plural(due, "erro", "erros")} pra revisar. O Treino inteligente já mistura com seu ponto fraco!`;
-  return `Bora! Faltam ${plural(META_DIARIA - feitoHoje, "questão", "questões")} pra meta de hoje.`;
-}
-
 function Home(p: {
   state: State; onTemas: () => void; onSimulado: (k: SimKind) => void; onRevisao: () => void; onMix: () => void; onInteligente: () => void;
   onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onPomodoro: () => void; onMissao: () => void; onArmario: () => void;
@@ -374,82 +358,89 @@ function Home(p: {
   return (
     <div className="space-y-4">
       <TopBar state={state} />
-      <div className="relative overflow-hidden rounded-[28px] bg-noite p-4 text-white shadow-md">
+      <div className="relative overflow-hidden rounded-[28px] bg-noite p-3.5 text-white shadow-sm sm:p-4">
         <div className="estrelas absolute inset-0" />
         <div className="absolute -right-6 -top-6 h-28 w-28 rounded-full bg-laranja/30" />
-        <div className="relative flex items-end gap-3">
-          <Vestido><TigraoAnimado clip="anim_abertura" poster="acena.webp" alt="Tigrão, o cão astronauta, acenando" className="block h-36 w-36 shrink-0 rounded-3xl object-cover ring-4 ring-white/70" imgClassName="anim-float" /></Vestido>
-          <div className="pb-1">
-            <div className="font-titulo text-[1.625rem] font-extrabold leading-7">Tigrão ENEM</div>
-            <div className="text-xs font-semibold text-white/85">{MATERIA.emoji} {MATERIA.subtitulo}</div>
+        <div className="relative flex items-center gap-3.5">
+          <Vestido><TigraoAnimado clip="anim_abertura" poster="acena.webp" alt="Tigrão, o cão astronauta, acenando" className="block h-20 w-20 shrink-0 rounded-2xl object-cover ring-2 ring-white/70 sm:h-24 sm:w-24" imgClassName="anim-float" /></Vestido>
+          <div className="min-w-0">
+            <h1 className="font-titulo text-2xl font-extrabold leading-tight">Tigrão ENEM</h1>
+            <p className="text-sm font-semibold text-white/90">{MATERIA.emoji} {MATERIA.nome}</p>
             {p.onTrocar && (
-              <button onClick={p.onTrocar} data-testid="trocar-materia" className="mt-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[0.6875rem] font-bold text-white ring-1 ring-white/40 active:scale-95">
+              <button onClick={p.onTrocar} data-testid="trocar-materia" className="mt-1 min-h-10 rounded-full bg-white/15 px-2.5 text-xs font-bold text-white ring-1 ring-white/40 active:scale-95">
                 🔄 Trocar matéria
               </button>
             )}
-            <Balao className="mt-2">{falaHome(state, due)}</Balao>
           </div>
         </div>
       </div>
 
-      <button onClick={p.onMissao} data-testid="missao-hoje" data-feita={missaoOk ? "sim" : "nao"}
-        className={`relative flex w-full items-center gap-3 overflow-hidden rounded-[28px] p-4 text-left shadow-lg active:scale-[.98] ${missaoOk ? "bg-teal-claro text-noite ring-2 ring-teal" : "bg-gradient-to-r from-roxo to-azul text-white ring-4 ring-azul/30"}`}>
-        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl ${missaoOk ? "bg-white" : "bg-white/25"}`} aria-hidden>{missaoOk ? "✅" : "🎯"}</span>
-        <span className="flex-1">
-          <span className="block font-titulo text-2xl font-extrabold leading-7">Missão de hoje</span>
-          {missaoOk ? (
-            <span className="text-[0.8125rem] font-bold">Cumprida! Quer mais 10? Bora de novo.</span>
-          ) : (
-            <>
-              <span className="text-[0.8125rem] font-bold">10 questões · fecha a meta do dia</span>
-              <span className={`block text-[0.6875rem] font-semibold ${missaoOk ? "" : "text-white/90"}`}>{due ? `${Math.min(due, 4)} de revisão + ` : ""}ponto fraco ({fraco}) + inéditas</span>
-            </>
-          )}
-        </span>
-        <ChevronRight className="h-7 w-7" />
-      </button>
-
-      <div className="flex flex-wrap gap-1.5 text-[0.6875rem] font-bold text-noite" data-testid="recordes">
-        <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda" data-testid="contador-superados">💪 {plural(ex.superados, "erro superado", "erros superados")}</span>
-        <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda">🏆 Recorde: {ex.recordes.combo} seguidas</span>
-        <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda">📅 Melhor dia: {plural(ex.recordes.dia, "questão", "questões")}</span>
-      </div>
-
       <button onClick={p.onRapido} data-testid="treino-rapido"
-        className="relative flex w-full items-center gap-3 overflow-hidden rounded-[28px] bg-gradient-to-r from-laranja to-laranja-escuro p-4 text-left text-white shadow-lg ring-4 ring-laranja/30 active:scale-[.98]">
-        <span className="rounded-2xl bg-white/25 p-3"><Zap className="h-8 w-8" fill="currentColor" /></span>
+        className="relative flex w-full items-center gap-3 overflow-hidden rounded-[28px] bg-laranja-escuro p-3.5 text-left text-white shadow-md active:scale-[.98]">
+        <span className="shrink-0 rounded-2xl bg-white/20 p-2.5"><Zap aria-hidden="true" className="h-6 w-6" fill="currentColor" /></span>
         <span className="flex-1">
-          <span className="block font-titulo text-2xl font-extrabold leading-7">Treino rápido de 5</span>
+          <span className="block font-titulo text-xl font-extrabold leading-6">Treino rápido de 5</span>
           <span className="text-[0.8125rem] font-bold text-white">5 questões · uns 5 minutos</span>
           <span className="block text-[0.6875rem] font-semibold text-white/90">{due ? "revisão + " : ""}seu ponto fraco ({fraco}) + inédita</span>
         </span>
-        <ChevronRight className="h-7 w-7" />
+        <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0" />
       </button>
 
-      <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda" data-testid="card-sequencia">
+      {due > 0 ? (
+        <button type="button" onClick={p.onRevisao}
+          className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-teal-claro px-3.5 py-2.5 text-left font-bold text-noite ring-1 ring-teal/30 active:scale-[.98]">
+          <RotateCcw aria-hidden="true" className="h-5 w-5 shrink-0 text-teal" />
+          <span className="flex-1">Revisar {plural(due, "erro", "erros")}</span>
+          <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0" />
+        </button>
+      ) : agendadas > 0 && (
+        <p className="px-1 text-xs font-semibold text-tinta/80">{plural(agendadas, "revisão agendada", "revisões agendadas")} para os próximos dias</p>
+      )}
+
+      <div className="rounded-3xl bg-papel p-3.5 shadow-sm ring-1 ring-borda" data-testid="card-sequencia">
         {avisoFolga && (
           <div className="anim-pop mb-3 rounded-2xl bg-azul-claro px-3 py-2 text-[0.8125rem] font-bold text-noite ring-1 ring-azul/40" data-testid="aviso-folga">
             🛌 Usei seu dia de folga em {dataCurta(avisoFolga)}: sua sequência de {plural(state.streak.count, "dia", "dias")} tá salva!
           </div>
         )}
-        <div className="flex items-center gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-laranja-claro text-laranja-escuro"><Flame className="h-7 w-7" fill="currentColor" /></span>
-          <div className="min-w-0 flex-1">
-            <div className="font-titulo text-lg font-extrabold leading-6 text-noite">{plural(state.streak.count, "dia seguido", "dias seguidos")}</div>
-            <div className="text-[0.75rem] font-semibold text-tinta/80">{state.daily.count > 0 ? "✅ Hoje já conta! " : "Responda 1 questão hoje pra contar o dia. "}Recorde: {plural(state.streak.best, "dia", "dias")}.</div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 text-sm font-bold text-noite"><Target aria-hidden="true" className="h-4 w-4 shrink-0" /> Meta do dia</div>
+            <div className="mt-1 text-sm font-extrabold text-noite">{Math.min(state.daily.count, META_DIARIA)}/{META_DIARIA} questões {metaOk && "✅"}</div>
+            <div className="mt-1"><Barra pct={metaPct} cor={metaOk ? "bg-teal" : "bg-laranja"} /></div>
+            <div className="mt-1 text-xs text-tinta/80">{metaOk ? `+${XP.metaDiaria} XP ganhos` : `+${XP.metaDiaria} XP ao bater a meta`}</div>
+          </div>
+          <div className="min-w-0 border-l border-borda pl-3">
+            <div className="flex items-center gap-1.5 text-sm font-bold text-noite"><Flame aria-hidden="true" className="h-4 w-4 shrink-0 text-laranja-escuro" fill="currentColor" /> Sequência</div>
+            <div className="mt-1 text-sm font-extrabold text-noite">{plural(state.streak.count, "dia seguido", "dias seguidos")}</div>
+            <div className="mt-1 text-xs text-tinta/80">Recorde: {plural(state.streak.best, "dia", "dias")}</div>
           </div>
         </div>
-        <div className={`mt-2 rounded-2xl px-3 py-2 text-[0.75rem] font-bold ${folgaDisponivel(state) ? "bg-teal-claro text-noite" : "bg-desligado text-tinta"}`} data-testid="folga">
-          🛌 Dia de folga: {folgaDisponivel(state) ? "disponível esta semana" : `usado em ${dataCurta(state.folga.usadaEm!)} (volta na segunda)`}
-          <span className="block text-[0.6875rem] font-semibold text-tinta/80">Se você ficar 1 dia sem estudar, ele é usado sozinho e a sequência não zera. 1 por semana.</span>
-        </div>
-        <div className="mt-3 flex items-center justify-between text-sm font-bold">
-          <span className="flex items-center gap-1.5 text-noite"><Target className="h-4 w-4" /> Meta do dia</span>
-          <span className="text-tinta/80">{Math.min(state.daily.count, META_DIARIA)}/{META_DIARIA} questões {metaOk && "✅"}</span>
-        </div>
-        <div className="mt-2"><Barra pct={metaPct} cor={metaOk ? "bg-teal" : "bg-laranja"} /></div>
-        <div className="mt-1 text-[0.6875rem] text-tinta/75">{metaOk ? `Meta batida hoje! +${XP.metaDiaria} XP garantidos.` : `Bata a meta de ${META_DIARIA} e ganhe +${XP.metaDiaria} XP de bônus.`}</div>
+        <details className="group mt-3 border-t border-borda pt-1 text-xs text-tinta/85" data-testid="folga">
+          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 font-bold text-noite [&::-webkit-details-marker]:hidden">
+            <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 group-open:rotate-90" />
+            Dia de folga: {folgaDisponivel(state) ? "disponível esta semana" : `usado em ${dataCurta(state.folga.usadaEm!)} (volta na segunda)`}
+          </summary>
+          <p className="pb-1">{state.daily.count > 0 ? "Hoje já conta na sequência." : "Responda 1 questão para contar o dia."} Se você ficar 1 dia sem estudar, a folga cobre esse dia. Você tem 1 por semana.</p>
+        </details>
       </div>
+
+      <button onClick={p.onMissao} data-testid="missao-hoje" data-feita={missaoOk ? "sim" : "nao"}
+        className={`relative flex w-full items-center gap-3 overflow-hidden rounded-[28px] p-4 text-left shadow-sm active:scale-[.98] ${missaoOk ? "bg-teal-claro text-noite ring-2 ring-teal" : "bg-papel text-noite ring-1 ring-borda"}`}>
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-2xl ${missaoOk ? "bg-white" : "bg-ceu text-azul"}`} aria-hidden>{missaoOk ? "✅" : "🎯"}</span>
+        <span className="flex-1">
+          <span className="block font-titulo text-lg font-extrabold leading-6">Missão de hoje</span>
+          {missaoOk ? (
+            <span className="text-[0.8125rem] font-bold">Cumprida! Quer mais 10? Bora de novo.</span>
+          ) : (
+            <>
+              <span className="text-[0.8125rem] font-bold">10 questões · fecha a meta do dia</span>
+              <span className="block text-xs font-semibold text-tinta/80">{due ? `${Math.min(due, 4)} de revisão + ` : ""}ponto fraco ({fraco}) + inéditas</span>
+            </>
+          )}
+        </span>
+        <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0" />
+      </button>
 
       <button onClick={p.onInteligente} className="flex w-full items-center gap-3 rounded-3xl bg-gradient-to-r from-azul to-roxo p-3.5 text-left text-white shadow-md active:scale-[.98]">
         <span className="rounded-2xl bg-white/20 p-2"><Brain className="h-6 w-6" /></span>
@@ -463,17 +454,19 @@ function Home(p: {
       <div className="grid grid-cols-2 gap-3">
         <BigButton onClick={p.onTemas} cor="bg-azul" icon={<BookOpen className="h-6 w-6" />} titulo="Praticar por tema" sub={plural(TOPICS.length, "tema", "temas")} />
         <BigButton onClick={p.onMix} cor="bg-teal" icon={<Sparkles className="h-6 w-6" />} titulo="Mistão do dia" sub="10 de todos os temas" />
-        <BigButton onClick={() => p.onSimulado("mini")} cor="bg-vermelho" icon={<Timer className="h-6 w-6" />} titulo="Mini-simulado" sub={`${SIMULADOS.mini.n} questões · ${SIMULADOS.mini.segundos / 60} min`} />
-        <BigButton onClick={() => p.onSimulado("completo")} cor="bg-noite" icon={<Clock className="h-6 w-6" />} titulo="Simulado ENEM"
-          sub={`${SIMULADOS.completo.n} questões · 2h30`} disabled={!simuladoDisponivel("completo")} />
       </div>
+      <section aria-labelledby="home-simulados" className="space-y-2">
+        <h2 id="home-simulados" className="px-1 font-titulo text-lg font-extrabold text-noite">Simulados</h2>
+        <div className="grid grid-cols-2 gap-3">
+          <BigButton onClick={() => p.onSimulado("mini")} cor="bg-vermelho" icon={<Timer className="h-6 w-6" />} titulo="Mini-simulado" sub={`${SIMULADOS.mini.n} questões · ${SIMULADOS.mini.segundos / 60} min`} />
+          <BigButton onClick={() => p.onSimulado("completo")} cor="bg-noite" icon={<Clock className="h-6 w-6" />} titulo="Simulado ENEM"
+            sub={`${SIMULADOS.completo.n} questões · 2h30`} disabled={!simuladoDisponivel("completo")} />
+        </div>
+      </section>
       <div className="mt-3" data-testid="home-pomodoro">
         <BigButton wide onClick={p.onPomodoro} cor="bg-laranja-escuro" icon={<span className="text-2xl" aria-hidden>🍅</span>} titulo="Modo Pomodoro"
           sub={`${p.state.prefs.pomo.foco} min de questões · pausa de ${p.state.prefs.pomo.pausa} min · hoje: ${plural(p.state.pomodoro.hoje, "ciclo", "ciclos")}`} />
       </div>
-      <BigButton wide onClick={p.onRevisao} cor="bg-laranja-escuro" icon={<RotateCcw className="h-6 w-6" />} titulo="Revisar erros"
-        sub={due ? `${plural(due, "erro", "erros")} pra hoje · +${XP.revisao} XP extra por erro recuperado` : agendadas ? `${plural(agendadas, "revisão agendada", "revisões agendadas")} para os próximos dias` : "Nenhum erro ainda"} disabled={!due} />
-
       <button onClick={p.onDominio} className="w-full rounded-3xl bg-papel p-4 text-left shadow-sm ring-1 ring-borda" aria-label="Meu domínio por tema">
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 font-titulo text-lg font-extrabold text-noite"><Gauge className="h-5 w-5" /> Meu domínio</span>
@@ -500,6 +493,12 @@ function Home(p: {
       </button>
 
       <Missoes state={state} />
+
+      <div className="flex flex-wrap gap-1.5 text-[0.6875rem] font-bold text-noite" data-testid="recordes">
+        <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda" data-testid="contador-superados">💪 {plural(ex.superados, "erro superado", "erros superados")}</span>
+        <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda">🏆 Recorde: {ex.recordes.combo} seguidas</span>
+        <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda">📅 Melhor dia: {plural(ex.recordes.dia, "questão", "questões")}</span>
+      </div>
 
       <div className="grid grid-cols-2 gap-3">
         <button onClick={p.onConquistas} className="flex items-center gap-2 rounded-3xl bg-papel p-3 text-left shadow-sm ring-1 ring-borda">
