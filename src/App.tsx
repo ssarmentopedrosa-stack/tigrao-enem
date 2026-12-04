@@ -1309,6 +1309,10 @@ function Resultado(p: {
   const score = p.items.filter((it) => it.chosen === it.q.answer).length;
   const total = p.items.length;
   const brancos = p.items.filter((it) => !it.chosen).length;
+  const pendencias = total - score;
+  const [soPendencias, setSoPendencias] = useState(false);
+  const questoes = p.items.map((item, indice) => ({ item, indice }));
+  const visiveis = soPendencias ? questoes.filter(({ item }) => item.chosen !== item.q.answer) : questoes;
   const pct = total ? Math.round((score / total) * 100) : 0;
   const otimo = pct >= 70;
   const baixo = pct < 40;
@@ -1383,16 +1387,22 @@ function Resultado(p: {
 
       <div className="rounded-3xl bg-papel p-3 shadow-sm ring-1 ring-borda">
         <div className="mb-2 px-1 font-titulo text-lg font-extrabold text-noite">{sim ? "Gabarito e resoluções" : "Revisão das questões"}</div>
+        {pendencias > 0 && score > 0 && (
+          <button type="button" aria-pressed={soPendencias} onClick={() => setSoPendencias((ativo) => !ativo)}
+            className="mb-3 min-h-11 rounded-full px-3 text-sm font-bold text-noite ring-1 ring-borda aria-pressed:bg-noite aria-pressed:text-white">
+            Só erros e em branco ({pendencias})
+          </button>
+        )}
         <div className="space-y-2">
-          {p.items.map((it, k) => {
+          {visiveis.map(({ item: it, indice }) => {
             const ok = it.chosen === it.q.answer;
             const open = aberta === it.q.id;
             return (
               <div key={it.q.id} className={`rounded-2xl p-2.5 ${ok ? "bg-teal-claro" : "bg-vermelho-claro"}`}>
-                <button className="flex w-full items-center gap-2 text-left" onClick={() => setAberta(open ? null : it.q.id)}>
+                <button type="button" aria-expanded={open} className="flex w-full items-center gap-2 text-left" onClick={() => setAberta(open ? null : it.q.id)}>
                   <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white ${ok ? "bg-teal" : "bg-vermelho"}`}>{ok ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}</span>
                   <span className="min-w-0 flex-1 text-[0.8125rem]">
-                    <b>{k + 1}. {it.q.area}</b> · ENEM {it.q.year} Q{it.q.number}
+                    <b>{indice + 1}. {it.q.area}</b> · ENEM {it.q.year} Q{it.q.number}
                     <span className="block text-[0.6875rem] text-tinta/80">Sua: {it.chosen ? <>{it.chosen}) <OpcaoResumo q={it.q} letter={it.chosen} /></> : "em branco"}</span>
                     {!ok && <span className="block text-[0.6875rem] font-bold text-tinta">Gabarito: {it.q.answer}) <OpcaoResumo q={it.q} letter={it.q.answer} /></span>}
                   </span>
