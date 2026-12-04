@@ -5,7 +5,7 @@ import {
 } from "lucide-react";
 import { baixarIcs, setLembrete, useLembreteWeb } from "./calendario";
 import { SOM_PADRAO, setModoProva, setSomPrefs, haptico, tocar, useSom, vibracaoSuportada, vibrar, type Som } from "./som";
-import { LETTERS, MATERIA, QUESTIONS, TOPICS, dicas, figuraAlt, plural, topicInfo, type Option, type Question } from "./data";
+import { LETTERS, MATERIA, QUESTIONS, TOPICS, byTopic, dicas, figuraAlt, plural, topicInfo, type Option, type Question } from "./data";
 import {
   ALL_BADGES, CHANCE_SURPRESA, DOMINIO, LEVELS, META_DIARIA, NIVEIS_DOMINIO, SIMULADOS, XP, badgeLabel, dominioSub, dominioTema, dueReviews, folgaDisponivel,
   levelOf, xpTotal, load, missoes, nivelDominio, practiceSet, proximoPasso, registerAnswer, registerPomodoro, registerSimulado, POMO_LIMITES, type PomoCfg, reviewSet, save, scheduledReviews, simuladoDisponivel,
@@ -98,7 +98,7 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
   const go = (q: Quiz) => { if (!q.retomada) limparRetomada(); setPendente(null); setScreen({ name: "quiz", ...q }); };
   const retomar = (r: Retomada) => go({ mode: r.mode as Mode, topic: r.topic, questions: questoesDe(r.ids), revisao: r.revisao, retomada: r });
   const descartar = () => { limparRetomada(); setPendente(null); };
-  const startPratica = (topic: string | null) => go({ mode: "pratica", topic, questions: practiceSet(state, topic, 10), revisao: [] });
+  const startPratica = (topic: string | null, quantidade = 10) => go({ mode: "pratica", topic, questions: practiceSet(state, topic, quantidade), revisao: [] });
   const startSimulado = (kind: SimKind) => go({ mode: kind, topic: null, questions: simuladoSet(state, kind), revisao: [] });
   const startRevisao = () => {
     const qs = reviewSet(state);
@@ -152,7 +152,7 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
           onFinish={(r) => { limparRetomada(); setScreen({ name: "resultado", mode: screen.mode, topic: screen.topic, ...r }); }} />
       )}
       {screen.name === "resultado" && (
-        <Resultado {...screen} state={state} onHome={home}
+        <Resultado {...screen} state={state} onHome={home} onTreinar={startPratica}
           onAgain={() => (isSim(screen.mode) ? startSimulado(screen.mode) : screen.mode === "revisao" ? startRevisao() : screen.mode === "inteligente" ? startInteligente() : screen.mode === "rapido" ? startRapido() : screen.mode === "missao" ? startMissao() : startPratica(screen.topic))} />
       )}
       {screen.name === "armario" && <Armario state={state} onBack={home} />}
@@ -1303,7 +1303,7 @@ function Confete({ n = 14 }: { n?: number }) {
 /* ---------- RESULTADO ---------- */
 function Resultado(p: {
   mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps?: string[]; missaoOk?: boolean;
-  state: State; onHome: () => void; onAgain: () => void;
+  state: State; onHome: () => void; onAgain: () => void; onTreinar: (tema: string, quantidade: number) => void;
 }) {
   const sim = isSim(p.mode);
   const score = p.items.filter((it) => it.chosen === it.q.answer).length;
@@ -1325,6 +1325,10 @@ function Resultado(p: {
     const its = p.items.filter((it) => it.q.area === t.name);
     return { t, n: its.length, ok: its.filter((it) => it.chosen === it.q.answer).length };
   }).filter((x) => x.n > 0);
+  // Prioriza o tema com mais questões sem acerto. Em empate, usa o menor percentual de acertos.
+  const recomendado = porTema.filter(({ n, ok }) => ok < n)
+    .sort((a, b) => (b.n - b.ok) - (a.n - a.ok) || a.ok / a.n - b.ok / b.n)[0];
+  const quantidadeTreino = recomendado ? Math.min(5, byTopic(recomendado.t.name).length) : 0;
   const tituloModo = sim ? `Resultado do ${SIMULADOS[p.mode as SimKind].nome}` : p.mode === "revisao" ? "Revisão concluída" : p.mode === "inteligente" ? "Treino inteligente" : p.mode === "rapido" ? "Treino rápido de 5" : p.mode === "missao" ? "Missão de hoje" : p.topic ?? "Mistão do dia";
   const faixa = faixaPct(pct);
   return (
@@ -1342,6 +1346,13 @@ function Resultado(p: {
         </div>
         <Balao className="sem-rabo relative mx-auto mt-3 w-fit">{msg}</Balao>
       </div>
+
+      {recomendado && quantidadeTreino > 0 && (
+        <BigButton wide cor="bg-azul" icon={<Target aria-hidden="true" className="h-6 w-6" />}
+          onClick={() => p.onTreinar(recomendado.t.name, quantidadeTreino)}
+          titulo={`Treinar ${recomendado.t.name}`}
+          sub={`${recomendado.n - recomendado.ok} de ${recomendado.n} sem acerto nesta partida · Treino de ${plural(quantidadeTreino, "questão", "questões")}`} />
+      )}
 
       {p.missaoOk && (
         <div role="status" className="anim-pop relative overflow-hidden rounded-3xl bg-teal-claro p-4 text-center text-noite ring-2 ring-teal" data-testid="missao-concluida">
