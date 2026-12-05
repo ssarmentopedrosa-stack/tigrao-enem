@@ -16,6 +16,7 @@ import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada 
 import { avancar, continuar, iniciarFoco, lerPomo, mmss, pausar, restante, salvarPomo, type Pomo } from "./pomodoro";
 import { baixarArquivo, exportCode, importCode } from "./backup";
 import Estacao from "./Estacao";
+import { registrarAtividade } from "./turmas-cliente";
 import { energiaRpg, etapaRpg, metaRpg, moverPorSetaRpg, NOME_RPG, perguntasRpg, podeMoverRpg, salaRpg, SALAS_RPG, sentinelaRpg, TURNOS_RPG } from "./rpg";
 import {
   ACESSORIOS, NIVEIS_SUPERADO, POS_CLASSE, concluirMissao, equipar, extras, liberar, marcoCombo, registrarRecordes, registrarSuperado, useExtras, type Ctx,
@@ -46,7 +47,13 @@ const frasesAcerto = () => ["Au-au! Acertou em cheio! 🎉", MATERIA.fraseAcerto
 const FRASES_ERRO = ["Opa! Essa pegou… bora entender?", "Errar aqui é treino. Lê a resolução comigo!", "Pegadinha clássica do ENEM. Na prova você acerta!", "Calma! Vou farejar onde foi o deslize."];
 const FONTES = ["100%", "112.5%", "125%"];
 
-export default function App({ onTrocar }: { onTrocar?: () => void }) {
+function registrarRespostaDaTurma(q: Question, acerto: boolean) {
+  const materia = MATERIA.id === "natureza" ? q.area : MATERIA.nome;
+  const tema = MATERIA.id === "natureza" ? q.content ?? q.area : q.area;
+  registrarAtividade({ tipo: "resposta", materia, tema: tema.trim().slice(0, 100) || materia, acerto });
+}
+
+export default function App({ onTrocar, onTurmas }: { onTrocar?: () => void; onTurmas?: () => void }) {
   const [state, setState] = useState<State>(() => load());
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [pendente, setPendente] = useState<Retomada | null>(() => lerRetomada((m) => SIMULADOS[m as SimKind]?.segundos ?? 0));
@@ -147,7 +154,7 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
       {screen.name === "home" && (
         <Home state={state} onTemas={() => setScreen({ name: "temas" })} onSimulado={startSimulado} onRevisao={startRevisao} onMix={() => startPratica(null)}
           onInteligente={startInteligente} onRapido={startRapido} setState={setState} onConquistas={() => setScreen({ name: "conquistas" })} onDominio={() => setScreen({ name: "dominio" })}
-          onAjustes={() => setScreen({ name: "ajustes" })} onTrocar={onTrocar} onPomodoro={comecarFoco} onMissao={startMissao} onRpg={abrirRpg} onArmario={() => setScreen({ name: "armario" })} />
+          onAjustes={() => setScreen({ name: "ajustes" })} onTurmas={onTurmas} onTrocar={onTrocar} onPomodoro={comecarFoco} onMissao={startMissao} onRpg={abrirRpg} onArmario={() => setScreen({ name: "armario" })} />
       )}
       {screen.name === "mapa-rpg" && <MapaRpg onBack={home} onPick={startRpg} onEstacao={() => setScreen({ name: "estacao" })} />}
       {screen.name === "estacao" && <Estacao onBack={abrirRpg} />}
@@ -566,7 +573,7 @@ function LegendaFaixas() {
 /* ---------- HOME ---------- */
 function Home(p: {
   state: State; onTemas: () => void; onSimulado: (k: SimKind) => void; onRevisao: () => void; onMix: () => void; onInteligente: () => void;
-  onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onPomodoro: () => void; onMissao: () => void; onRpg: () => void; onArmario: () => void;
+  onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onTurmas?: () => void; onPomodoro: () => void; onMissao: () => void; onRpg: () => void; onArmario: () => void;
 }) {
   const { state } = p;
   const ex = useExtras();
@@ -692,6 +699,8 @@ function Home(p: {
         </span>
         <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0" />
       </button>
+
+      {p.onTurmas && <button type="button" onClick={p.onTurmas} className="min-h-11 w-full rounded-2xl bg-papel px-4 py-2 text-left text-sm font-extrabold text-noite ring-1 ring-borda">Turmas e Painel do Professor</button>}
 
       <BigButton wide onClick={p.onRpg} cor="bg-roxo" icon={<span aria-hidden="true" className="text-2xl">🚀</span>}
         titulo={`RPG · ${NOME_RPG}`} sub="Explore a estação em 3D ou escolha uma rota com questões do ENEM." />
@@ -1518,6 +1527,7 @@ function QuizView(p: Quiz & {
       for (const it of all) {
         if (!it.chosen) continue;
         const [ns, g] = registerAnswer(s, it.q, it.chosen === it.q.answer, "simulado");
+        registrarRespostaDaTurma(it.q, it.chosen === it.q.answer);
         s = ns; absorb(g);
       }
       const score = all.filter((it) => it.chosen === it.q.answer).length;
@@ -1528,7 +1538,7 @@ function QuizView(p: Quiz & {
       tocar("simFim");
     }
     const missaoOk = mode === "missao" && all.length === questions.length && concluirMissao();
-    if (missaoOk) { liberar(ctxEngaj(acc.current.state)); tocar("meta"); haptico("celebra"); }
+    if (missaoOk) { registrarAtividade({ tipo: "missao" }); liberar(ctxEngaj(acc.current.state)); tocar("meta"); haptico("celebra"); }
     p.onFinish({ items: all, xp: acc.current.xp, badges: acc.current.badges, levelUp: acc.current.levelUp, missoes: acc.current.missoes, seconds, dominioUps: acc.current.dominioUps, missaoOk });
   };
 
@@ -1569,6 +1579,7 @@ function QuizView(p: Quiz & {
     if (!sim) {
       const origem = mode === "revisao" || ehRevisao(q.id) ? "revisao" : "pratica";
       const [ns, g] = registerAnswer(acc.current.state, q, letter === q.answer, origem, nDicas);
+      registrarRespostaDaTurma(q, letter === q.answer);
       acc.current.state = ns; absorb(g);
       p.setState(ns);
       setGain(g);

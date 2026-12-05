@@ -2,6 +2,8 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
+import PainelProfessor from "./PainelProfessor";
+import { instalarSincronizacao } from "./turmas-cliente";
 import { FISICA_RAW, MATERIAS, juntarNatureza, materiaInfo, setMateria, type MateriaId, type Raw } from "./data";
 import { configurarJogo, resumoGlobal, addDays, today } from "./game";
 import { instalarSom } from "./som";
@@ -55,7 +57,7 @@ function inicial(): MateriaId | null {
   return null;
 }
 
-function Escolha({ onPick }: { onPick: (id: MateriaId) => void }) {
+function Escolha({ onPick, onTurmas }: { onPick: (id: MateriaId) => void; onTurmas: () => void }) {
   const g = resumoGlobal();
   const dias = g.streak.lastDate === today() || g.streak.lastDate === addDays(-1) ? g.streak.count : 0;
   return (
@@ -71,7 +73,8 @@ function Escolha({ onPick }: { onPick: (id: MateriaId) => void }) {
           </div>
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <button type="button" onClick={onTurmas} className="mt-4 min-h-11 w-full rounded-2xl bg-papel px-4 py-2 text-left text-sm font-extrabold text-noite ring-1 ring-borda">Turmas e Painel do Professor</button>
+      <div className="mt-3 grid grid-cols-2 gap-3">
         {MATERIAS.map((m) => {
           const xp = xpSalvo(m.key);
           return (
@@ -94,6 +97,9 @@ function Escolha({ onPick }: { onPick: (id: MateriaId) => void }) {
 }
 
 function Root() {
+  const [painel, setPainel] = useState(false);
+  useEffect(instalarSincronizacao, []);
+  const abrirTurmas = () => { window.scrollTo(0, 0); setPainel(true); };
   const [materia, setMat] = useState<MateriaId | null>(inicial);
   const [pronta, setPronta] = useState<MateriaId | null>(null);
   const [erro, setErro] = useState(false);
@@ -118,10 +124,11 @@ function Root() {
     setPronta(null);
     setMat(null);
   };
-  if (!materia) return <Escolha onPick={setMat} />;
+  if (painel) return <PainelProfessor onBack={() => { window.scrollTo(0, 0); setPainel(false); }} />;
+  if (!materia) return <Escolha onPick={setMat} onTurmas={abrirTurmas} />;
   if (erro) return <div className="p-6 text-center">Não consegui carregar as questões. <button className="font-bold text-azul underline" onClick={trocar}>Voltar</button></div>;
   if (pronta !== materia) return <div className="grid min-h-screen place-items-center text-sm font-bold text-noite">Carregando {materiaInfo(materia).nome}… 🐾</div>;
-  return <App key={materia} onTrocar={trocar} />;
+  return <App key={materia} onTrocar={trocar} onTurmas={abrirTurmas} />;
 }
 
 createRoot(document.getElementById("root")!).render(

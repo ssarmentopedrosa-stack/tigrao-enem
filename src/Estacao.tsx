@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CENA, desenharEstacao, pontoNoPiso } from "./estacao-cena";
 import { CAMPANHAS, limitarPonto, passoNaEstacao, pertoDoTerminal, setorDaEtapa, type Fase, type Ponto } from "./estacao-dados";
 import "./estacao.css";
+import { registrarAtividade } from "./turmas-cliente";
 
 const FASE_ATUAL = "tigrao-enem:estacao-aurora:fase";
 const POUSO_LIBERADO = "tigrao-enem:estacao-aurora:pouso";
@@ -162,6 +163,7 @@ function Campanha({ fase, onBack, onTrocar, marteLiberado, onLiberarPouso }: {
     }
     const seguinte = acertos + 1;
     setAcertos(seguinte);
+    registrarAtividade({ tipo: "rpg", fase, etapa: seguinte });
     if (!emMarte && setorDaEtapa(seguinte) === setores.length) onLiberarPouso();
     if (setorDaEtapa(seguinte) !== etapa) {
       setNoticia(setor.concluido);
