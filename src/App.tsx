@@ -15,23 +15,25 @@ import { estruturar } from "./resolucao";
 import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada } from "./retomar";
 import { avancar, continuar, iniciarFoco, lerPomo, mmss, pausar, restante, salvarPomo, type Pomo } from "./pomodoro";
 import { baixarArquivo, exportCode, importCode } from "./backup";
+import { energiaRpg, etapaRpg, metaRpg, NOME_RPG, TURNOS_RPG } from "./rpg";
 import {
   ACESSORIOS, NIVEIS_SUPERADO, POS_CLASSE, concluirMissao, equipar, extras, liberar, marcoCombo, registrarRecordes, registrarSuperado, useExtras, type Ctx,
 } from "./engaj";
 
-type Mode = "pratica" | "inteligente" | "rapido" | "missao" | "revisao" | SimKind;
+type Mode = "pratica" | "inteligente" | "rapido" | "missao" | "revisao" | "rpg" | SimKind;
 const isSim = (m: Mode): m is SimKind => m === "mini" || m === "completo";
 type Quiz = { mode: Mode; topic: string | null; questions: Question[]; revisao: string[]; retomada?: Retomada };
 type Screen =
   | { name: "home" }
   | { name: "temas" }
+  | { name: "mapa-rpg" }
   | { name: "dominio" }
   | { name: "conquistas" }
   | { name: "ajustes" }
   | { name: "armario" }
   | { name: "descanso" }
   | ({ name: "quiz" } & Quiz)
-  | { name: "resultado"; mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[]; missaoOk?: boolean };
+  | { name: "resultado"; mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[]; missaoOk?: boolean; turnosRpg?: number };
 type Item = { q: Question; chosen: string | null };
 
 const T = "./tigrao/";
@@ -99,6 +101,8 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
   const retomar = (r: Retomada) => go({ mode: r.mode as Mode, topic: r.topic, questions: questoesDe(r.ids), revisao: r.revisao, retomada: r });
   const descartar = () => { limparRetomada(); setPendente(null); };
   const startPratica = (topic: string | null, quantidade = 10) => go({ mode: "pratica", topic, questions: practiceSet(state, topic, quantidade), revisao: [] });
+  const startRpg = (topic: string | null) => go({ mode: "rpg", topic, questions: practiceSet(state, topic, TURNOS_RPG), revisao: [] });
+  const abrirRpg = () => setScreen({ name: "mapa-rpg" });
   const startSimulado = (kind: SimKind) => go({ mode: kind, topic: null, questions: simuladoSet(state, kind), revisao: [] });
   const startRevisao = () => {
     const qs = reviewSet(state);
@@ -141,19 +145,21 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
       {screen.name === "home" && (
         <Home state={state} onTemas={() => setScreen({ name: "temas" })} onSimulado={startSimulado} onRevisao={startRevisao} onMix={() => startPratica(null)}
           onInteligente={startInteligente} onRapido={startRapido} setState={setState} onConquistas={() => setScreen({ name: "conquistas" })} onDominio={() => setScreen({ name: "dominio" })}
-          onAjustes={() => setScreen({ name: "ajustes" })} onTrocar={onTrocar} onPomodoro={comecarFoco} onMissao={startMissao} onArmario={() => setScreen({ name: "armario" })} />
+          onAjustes={() => setScreen({ name: "ajustes" })} onTrocar={onTrocar} onPomodoro={comecarFoco} onMissao={startMissao} onRpg={abrirRpg} onArmario={() => setScreen({ name: "armario" })} />
       )}
+      {screen.name === "mapa-rpg" && <MapaRpg onBack={home} onPick={startRpg} />}
       {screen.name === "temas" && <Temas state={state} onBack={home} onPick={startPratica} />}
       {screen.name === "dominio" && <Dominio state={state} onBack={home} onPick={startPratica} onRevisao={startRevisao} onSimulado={() => startSimulado("mini")} />}
       {screen.name === "conquistas" && <Conquistas state={state} onBack={home} />}
       {screen.name === "ajustes" && <Ajustes state={state} setState={setState} onBack={home} />}
       {screen.name === "quiz" && (
         <QuizView key={screen.questions.map((q) => q.id).join()} {...screen} state={state} setState={setState} onExit={(manter?: boolean) => { if (!manter) limparRetomada(); home(); }}
-          onFinish={(r) => { limparRetomada(); setScreen({ name: "resultado", mode: screen.mode, topic: screen.topic, ...r }); }} />
+          onFinish={(r) => { limparRetomada(); setScreen({ name: "resultado", mode: screen.mode, topic: screen.topic,
+            turnosRpg: screen.mode === "rpg" ? screen.questions.length : undefined, ...r }); }} />
       )}
       {screen.name === "resultado" && (
         <Resultado {...screen} state={state} onHome={home} onTreinar={startPratica}
-          onAgain={() => (isSim(screen.mode) ? startSimulado(screen.mode) : screen.mode === "revisao" ? startRevisao() : screen.mode === "inteligente" ? startInteligente() : screen.mode === "rapido" ? startRapido() : screen.mode === "missao" ? startMissao() : startPratica(screen.topic))} />
+          onAgain={() => (isSim(screen.mode) ? startSimulado(screen.mode) : screen.mode === "revisao" ? startRevisao() : screen.mode === "inteligente" ? startInteligente() : screen.mode === "rapido" ? startRapido() : screen.mode === "missao" ? startMissao() : screen.mode === "rpg" ? abrirRpg() : startPratica(screen.topic))} />
       )}
       {screen.name === "armario" && <Armario state={state} onBack={home} />}
       {screen.name === "descanso" && pomo && <Descanso pomo={pomo} agora={agora} ganho={pomoGanho} cfg={state.prefs.pomo} onFoco={comecarFoco} onParar={pararPomo} />}
@@ -557,7 +563,7 @@ function LegendaFaixas() {
 /* ---------- HOME ---------- */
 function Home(p: {
   state: State; onTemas: () => void; onSimulado: (k: SimKind) => void; onRevisao: () => void; onMix: () => void; onInteligente: () => void;
-  onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onPomodoro: () => void; onMissao: () => void; onArmario: () => void;
+  onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onPomodoro: () => void; onMissao: () => void; onRpg: () => void; onArmario: () => void;
 }) {
   const { state } = p;
   const ex = useExtras();
@@ -683,6 +689,9 @@ function Home(p: {
         </span>
         <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0" />
       </button>
+
+      <BigButton wide onClick={p.onRpg} cor="bg-roxo" icon={<span aria-hidden="true" className="text-2xl">🚀</span>}
+        titulo={`RPG · ${NOME_RPG}`} sub="Escolha uma rota e carregue o reator com questões do ENEM." />
 
       <button onClick={p.onInteligente} className="flex w-full items-center gap-3 rounded-3xl bg-gradient-to-r from-azul to-roxo p-3.5 text-left text-white shadow-md active:scale-[.98]">
         <span className="rounded-2xl bg-white/20 p-2"><Brain className="h-6 w-6" /></span>
@@ -1269,6 +1278,60 @@ function CartaoMissao({ q }: { q: Question }) {
   );
 }
 
+function MapaRpg({ onBack, onPick }: { onBack: () => void; onPick: (tema: string | null) => void }) {
+  return (
+    <div className="space-y-4">
+      <Header title={`RPG · ${NOME_RPG}`} onBack={onBack} />
+      <section className="overflow-hidden rounded-3xl bg-noite p-4 text-white">
+        <div className="flex items-center gap-4">
+          <img alt="" src={T + "busto.webp"} className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
+          <div>
+            <h2 className="font-titulo text-xl font-extrabold">Cadete de pesquisa</h2>
+            <p className="mt-1 text-sm leading-5">O reator perdeu energia. Percorra a nave com o Tigrão e recupere as cargas para voltar à órbita.</p>
+          </div>
+        </div>
+        <ul className="mt-3 space-y-1 rounded-xl bg-white/10 p-3 text-sm">
+          <li>Cada acerto vale 1 carga para o reator.</li>
+          <li>A cada par de acertos seguidos, você ganha 1 carga extra.</li>
+          <li>Termine a rota com a energia exigida pelo reator.</li>
+        </ul>
+      </section>
+      <section aria-labelledby="rpg-rotas" className="space-y-2">
+        <h2 id="rpg-rotas" className="px-1 font-titulo text-xl font-extrabold text-noite">Escolha uma rota · {MATERIA.nome}</h2>
+        <BigButton wide onClick={() => onPick(null)} cor="bg-azul" icon={<Sparkles aria-hidden="true" className="h-6 w-6" />}
+          titulo="Rota mista" sub={plural(Math.min(TURNOS_RPG, QUESTIONS.length), "questão de temas variados", "questões de temas variados")} />
+        <div className="grid gap-2 sm:grid-cols-2">
+          {TOPICS.map((tema) => (
+            <button type="button" key={tema.name} onClick={() => onPick(tema.name)}
+              className="flex min-h-14 items-center gap-2 rounded-2xl bg-papel p-3 text-left text-sm font-bold text-noite ring-1 ring-borda hover:bg-azul-claro">
+              <span aria-hidden="true">{tema.emoji}</span><span className="flex-1">{tema.name}</span>
+              <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0" />
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function PainelExpedicao({ turno, total, cargas, pares, sequencia, tema }: { turno: number; total: number; cargas: number; pares: number; sequencia: number; tema: string | null }) {
+  const etapa = etapaRpg(turno, total);
+  const meta = metaRpg(total);
+  return (
+    <section className="mb-3 rounded-3xl bg-noite p-4 text-white" aria-labelledby="rpg-etapa" data-testid="painel-expedicao">
+      <p className="text-xs font-bold text-white/85">{tema ?? "Rota mista"}</p>
+      <h2 id="rpg-etapa" className="font-titulo text-lg font-extrabold">{etapa.nome}</h2>
+      <p className="text-sm text-white/90">{etapa.descricao}</p>
+      <div className="mt-2 flex items-center justify-between gap-2 text-sm font-bold" role="status">
+        <span className="flex items-center gap-1.5"><Zap aria-hidden="true" className="h-4 w-4 text-ouro-claro" /> Cargas do reator</span>
+        <span>{cargas}/{meta}{pares > 0 && ` · +${pares} em bônus`}</span>
+      </div>
+      <div className="mt-1"><Barra pct={cargas * 100 / meta} cor="bg-laranja" fundo="bg-white/20" /></div>
+      {sequencia % 2 === 1 && turno < total - 1 && <p className="mt-1 text-xs font-semibold text-ouro-claro">Mais um acerto seguido rende uma carga extra.</p>}
+    </section>
+  );
+}
+
 function QuizView(p: Quiz & {
   state: State; setState: (s: State) => void; onExit: (manterRetomada?: boolean) => void;
   onFinish: (r: { items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[]; missaoOk?: boolean }) => void;
@@ -1445,8 +1508,8 @@ function QuizView(p: Quiz & {
     window.scrollTo(0, 0);
   };
   const tentarSair = () => (emAndamento || sim ? setSair(true) : p.onExit());
-  /** Simulado: sai guardando a tentativa para retomar depois (o relógio do simulado continua contando). */
-  const pausarSimulado = () => {
+  const podeSalvarRpg = mode === "rpg" && !(ultima && revealed);
+  const salvarESair = () => {
     const respostas = [...items.map((it) => it.chosen), ...(chosen ? [chosen] : [])];
     salvarRetomada({ mode, topic: p.topic, ids: questions.map((qq) => qq.id), revisao: p.revisao, respostas: respostas.slice(0, questions.length - 1), nDicas: 0, xp: acc.current.xp, inicio: start.current });
     finished.current = true;
@@ -1461,9 +1524,13 @@ function QuizView(p: Quiz & {
   };
   const correct = chosen === q.answer;
   const t = topicInfo(q.area);
-  const titulo = sim ? SIMULADOS[mode].nome : mode === "revisao" ? "Revisão de erros" : mode === "inteligente" ? "Treino inteligente" : mode === "rapido" ? "Treino rápido de 5" : mode === "missao" ? "Missão de hoje" : p.topic ?? "Mistão do dia";
+  const titulo = sim ? SIMULADOS[mode].nome : mode === "revisao" ? "Revisão de erros" : mode === "inteligente" ? "Treino inteligente" : mode === "rapido" ? "Treino rápido de 5" : mode === "missao" ? "Missão de hoje" : mode === "rpg" ? NOME_RPG : p.topic ?? "Mistão do dia";
   const letras: Option[] = q.options ?? LETTERS.map((l) => ({ letter: l, text: "" }));
   const ds = sim ? [] : dicas(q);
+  const energia = mode === "rpg" ? energiaRpg([
+    ...items.map((item) => item.chosen === item.q.answer),
+    ...(revealed ? [correct] : []),
+  ]) : null;
 
   return (
     <div>
@@ -1471,7 +1538,7 @@ function QuizView(p: Quiz & {
       {sair && (
         <Confirmar titulo={sim ? "Sair do simulado?" : "Sair agora?"} ok={sim ? "Desistir" : "Sair"} cancelar={sim ? "Continuar prova" : undefined}
           texto={sim ? "Você pode pausar e retomar depois pela tela inicial (o relógio do simulado continua contando). Se desistir, este simulado não conta e as respostas dele são descartadas." : "Suas respostas até aqui já estão salvas. Você vai ver o resumo da sessão."}
-          extra={sim ? { label: "Pausar e retomar depois", onClick: () => { setSair(false); pausarSimulado(); } } : undefined}
+          extra={sim || podeSalvarRpg ? { label: sim ? "Pausar e retomar depois" : "Salvar e retomar depois", onClick: () => { setSair(false); salvarESair(); } } : undefined}
           onCancel={() => setSair(false)} onOk={() => { setSair(false); sairAgora(); }} />
       )}
       <div className="mb-3 flex items-center gap-2">
@@ -1491,6 +1558,7 @@ function QuizView(p: Quiz & {
       </div>
 
       {mode === "missao" && <CartaoMissao q={q} />}
+      {energia && <PainelExpedicao turno={i} total={questions.length} tema={p.topic} {...energia} />}
 
       <div className="anim-pop rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
         <div className="mb-2 flex flex-wrap gap-1.5 text-[0.6875rem] font-bold">
@@ -1791,7 +1859,7 @@ function Confete({ n = 14 }: { n?: number }) {
 
 /* ---------- RESULTADO ---------- */
 function Resultado(p: {
-  mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps?: string[]; missaoOk?: boolean;
+  mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps?: string[]; missaoOk?: boolean; turnosRpg?: number;
   state: State; onHome: () => void; onAgain: () => void; onTreinar: (tema: string, quantidade: number) => void;
 }) {
   const sim = isSim(p.mode);
@@ -1818,10 +1886,24 @@ function Resultado(p: {
   const recomendado = porTema.filter(({ n, ok }) => ok < n)
     .sort((a, b) => (b.n - b.ok) - (a.n - a.ok) || a.ok / a.n - b.ok / b.n)[0];
   const quantidadeTreino = recomendado ? Math.min(5, byTopic(recomendado.t.name).length) : 0;
-  const tituloModo = sim ? `Resultado do ${SIMULADOS[p.mode as SimKind].nome}` : p.mode === "revisao" ? "Revisão concluída" : p.mode === "inteligente" ? "Treino inteligente" : p.mode === "rapido" ? "Treino rápido de 5" : p.mode === "missao" ? "Missão de hoje" : p.topic ?? "Mistão do dia";
+  const energia = p.turnosRpg ? energiaRpg(p.items.map((item) => item.chosen === item.q.answer)) : null;
+  const meta = p.turnosRpg ? metaRpg(p.turnosRpg) : 0;
+  const completa = total === p.turnosRpg;
+  const tituloModo = sim ? `Resultado do ${SIMULADOS[p.mode as SimKind].nome}` : p.mode === "revisao" ? "Revisão concluída" : p.mode === "inteligente" ? "Treino inteligente" : p.mode === "rapido" ? "Treino rápido de 5" : p.mode === "missao" ? "Missão de hoje" : p.mode === "rpg" ? NOME_RPG : p.topic ?? "Mistão do dia";
   const faixa = faixaPct(pct);
   return (
     <div className="space-y-4">
+      {energia && (
+        <section aria-labelledby="rpg-resultado" data-testid="rpg-resultado" className="rounded-3xl bg-noite p-4 text-white shadow-md">
+          <h2 id="rpg-resultado" className="font-titulo text-2xl font-extrabold">{!completa ? "Expedição interrompida" : energia.cargas >= meta ? "Reator online!" : "O reator ainda precisa de energia"}</h2>
+          <p className="mt-1 text-sm font-semibold">{p.topic ?? "Rota mista"} · {energia.cargas}/{meta} cargas · {total}/{p.turnosRpg} turnos</p>
+          <p className="mt-1 text-sm text-white/90">{!completa
+            ? "Você pode escolher uma rota e começar outra expedição."
+            : energia.cargas >= meta
+              ? "A nave voltou à órbita. Rota concluída, cadete!"
+              : "Confira o gabarito e tente outra rota com o Tigrão."}</p>
+        </section>
+      )}
       <div className={`relative overflow-hidden rounded-[28px] p-5 text-center text-white shadow-md ${baixo ? "bg-azul" : "bg-noite"}`}>
         <div className="estrelas absolute inset-0" />
         {otimo && <Confete />}
@@ -1958,7 +2040,7 @@ function Resultado(p: {
 
       <div className="grid grid-cols-2 gap-3">
         <button onClick={p.onHome} className="rounded-full bg-papel py-3 font-bold text-noite shadow-sm ring-1 ring-borda">Início</button>
-        <button onClick={p.onAgain} className="rounded-full bg-vermelho py-3 font-bold text-white shadow-md">Jogar de novo</button>
+        <button onClick={p.onAgain} className="rounded-full bg-vermelho py-3 font-bold text-white shadow-md">{p.mode === "rpg" ? "Escolher outra rota" : "Jogar de novo"}</button>
       </div>
     </div>
   );
