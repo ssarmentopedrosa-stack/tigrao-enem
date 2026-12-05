@@ -952,6 +952,99 @@ function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: st
 
 const fonteQuestao = (q: Question) => `Fonte: ENEM ${q.year} (Inep) · caderno ${q.booklet} · questão ${q.number}${q.textoDoPdf ? " · texto transcrito da prova oficial" : ""}`;
 
+// Resumos do tema do banco, independentes do gabarito e da resolução.
+const RESUMOS_MISSAO = new Map([
+  ["Mecânica", "Identifique o sistema e o que muda nele. Força resultante muda o movimento, e o trabalho de uma força pode transferir energia."],
+  ["Eletricidade e Magnetismo", "Corrente é fluxo de carga. A tensão é a diferença de potencial que pode mover essas cargas, e a potência mede a energia transferida por unidade de tempo."],
+  ["Ondulatória", "Ondas transportam energia. A distância entre duas cristas é o comprimento de onda, e a frequência indica quantas oscilações ocorrem por segundo."],
+  ["Termologia", "Temperatura e calor são grandezas diferentes. Calor é energia transferida por diferença de temperatura. Essa transferência pode mudar a temperatura ou o estado físico."],
+  ["Óptica", "Na reflexão, a luz retorna ao meio de origem. Na refração, ela muda de velocidade ao passar para outro meio e pode mudar de direção."],
+  ["Física Moderna", "A luz pode trocar energia em pacotes chamados fótons. A energia de cada fóton aumenta com a frequência da luz."],
+  ["Ecologia e Meio Ambiente", "A energia passa de um nível trófico a outro e parte se dissipa como calor. A matéria circula entre os seres vivos e o ambiente."],
+  ["Genética e Biotecnologia", "O genótipo corresponde à constituição genética. O fenótipo é a característica observável e pode depender tanto dos genes quanto do ambiente."],
+  ["Citologia e Bioquímica", "A membrana celular regula as trocas com o ambiente. No transporte passivo, substâncias se movem a favor de seu gradiente, sem gasto direto de ATP."],
+  ["Corpo Humano e Saúde", "O organismo regula condições internas como temperatura e glicemia. Nesse equilíbrio, vários órgãos e sistemas trabalham juntos."],
+  ["Botânica e Zoologia", "Estruturas de plantas e animais estão ligadas às funções que exercem. Compare como os organismos obtêm energia, trocam gases e se reproduzem."],
+  ["Evolução", "A seleção natural atua sobre diferenças herdáveis. Ao longo das gerações, características que favorecem a reprodução em certo ambiente podem se tornar mais comuns."],
+  ["Química Geral e Ambiental", "Em uma mistura, os componentes mantêm sua identidade química. Em uma reação, os átomos se reorganizam e formam novas substâncias."],
+  ["Química Orgânica", "Os grupos funcionais ajudam a prever propriedades dos compostos. Compare a estrutura das moléculas, as ligações e os átomos presentes."],
+  ["Equilíbrio Químico e pH", "No equilíbrio dinâmico, as reações direta e inversa continuam à mesma velocidade. Quanto maior a concentração de íons hidrônio em solução, menor o pH."],
+  ["Estequiometria e Cálculos", "Os coeficientes da equação balanceada indicam a proporção em mol entre reagentes e produtos. Compare quantidades usando as mesmas unidades."],
+  ["Soluções e Concentração", "A concentração relaciona a quantidade de soluto com a quantidade de solução. Na diluição sem perda de soluto, essa quantidade de soluto permanece constante."],
+  ["Eletroquímica", "Oxidar é perder elétrons. Reduzir é ganhar elétrons. Na pilha, uma reação espontânea movimenta elétrons pelo circuito externo."],
+  ["Termoquímica e Cinética", "Uma reação exotérmica libera calor. Um catalisador oferece um caminho com menor energia de ativação e pode acelerar a reação."],
+  ["Indústria, Economia e Globalização", "Uma cadeia produtiva pode se dividir entre países. Observe onde ficam as matérias-primas, as fábricas, o comando das empresas e o consumo."],
+  ["Urbanização e População", "A urbanização aumenta a proporção de pessoas que vivem em cidades. Moradia, emprego, transporte e serviços ajudam a explicar como a população ocupa o espaço urbano."],
+  ["Espaço Agrário", "Estrutura fundiária é a forma como a terra está distribuída. Técnicas de produção, acesso à terra e relações de trabalho transformam o campo."],
+  ["Clima e Hidrografia", "O clima descreve padrões do tempo atmosférico ao longo de muitos anos. Uma bacia hidrográfica reúne as áreas que drenam para um mesmo sistema de rios."],
+  ["Relevo, Solos e Geologia", "Forças internas ajudam a criar e deformar o relevo. Processos externos, como intemperismo e erosão, alteram as rochas e remodelam a superfície."],
+  ["Meio Ambiente e Recursos", "Impactos ambientais dependem tanto da dinâmica natural quanto das decisões sobre o uso do território. Observe as causas e quem sofre os efeitos."],
+  ["Geopolítica e Conflitos", "As disputas por influência podem envolver território, rotas, recursos ou segurança. Identifique os interesses de cada grupo no contexto apresentado."],
+  ["Cartografia e Geotecnologias", "A escala relaciona a distância no mapa com a distância real. Confira a legenda, a orientação e a unidade antes de interpretar a representação."],
+  ["Razão, Proporção e Grandezas", "Grandezas diretamente proporcionais mantêm a mesma razão. Grandezas inversamente proporcionais mantêm o mesmo produto."],
+  ["Porcentagem e Matemática Financeira", "Toda porcentagem tem uma base de cálculo. Em variações sucessivas, a base muda a cada etapa, então use os fatores multiplicativos."],
+  ["Estatística e Probabilidade", "A média usa todos os valores, e a mediana divide os dados ordenados ao meio. Em probabilidade, confira quais resultados são possíveis e se têm a mesma chance."],
+  ["Álgebra e Funções", "Uma função associa cada entrada a uma única saída. No gráfico, confira o significado e a unidade de cada eixo antes de comparar valores."],
+  ["Geometria Plana", "Perímetro mede o contorno, e área mede a superfície. Em figuras semelhantes, a área varia com o quadrado do fator de escala."],
+  ["Geometria Espacial", "Volume mede o espaço ocupado, e área da superfície mede a parte externa. Em sólidos semelhantes, o volume varia com o cubo do fator de escala."],
+  ["Antiguidade e Idade Média", "Cidadania, trabalho e autoridade assumiram formas diferentes conforme a sociedade e a época. Leia as fontes a partir do contexto em que foram produzidas."],
+  ["Idade Moderna, Iluminismo e Revoluções", "As críticas iluministas ao absolutismo circularam no século XVIII. Compare como ideias de liberdade e igualdade foram incorporadas ou limitadas em diferentes revoluções."],
+  ["Mundo Contemporâneo: Guerras e Guerra Fria", "A Guerra Fria envolveu a rivalidade entre Estados Unidos e União Soviética. A disputa passou por alianças, propaganda, corrida tecnológica e conflitos regionais."],
+  ["África, América e Povos Originários", "Povos africanos e originários das Américas formaram sociedades diversas. Em contextos coloniais, considere suas ações, negociações e formas de resistência."],
+  ["Brasil Colônia", "A colonização articulou controle do território, exploração econômica e trabalho escravizado. Os grupos envolvidos tinham interesses e margens de ação diferentes."],
+  ["Brasil Império", "O Império brasileiro combinou debates sobre a centralização política com uma sociedade escravista. A abolição resultou de lutas e pressões de diversos grupos."],
+  ["Brasil República: da República Velha à Era Vargas", "A Primeira República foi marcada pelo poder de elites regionais. Na Era Vargas, houve maior centralização federal e novas relações entre Estado e trabalhadores."],
+  ["Brasil: Ditadura e Redemocratização", "A ditadura restringiu direitos, usou censura e reprimiu opositores. A redemocratização envolveu mobilização social e reconstrução de instituições democráticas."],
+  ["Cultura, Memória e Cidadania", "A memória coletiva é construída por seleções e disputas. Observe quem aparece numa comemoração, num monumento ou numa narrativa e quem fica ausente."],
+  ["Filosofia Antiga", "Filósofos antigos investigaram o conhecimento e a vida em comunidade. Diferencie a tese de um autor dos argumentos que ele usa para defendê-la."],
+  ["Filosofia Medieval", "A relação entre fé e razão foi um tema importante da filosofia medieval. Diferentes autores propuseram maneiras próprias de conciliar ou distinguir essas fontes de conhecimento."],
+  ["Filosofia Moderna: Razão e Conhecimento", "O racionalismo dá destaque à razão na justificativa do conhecimento. O empirismo ressalta o papel da experiência."],
+  ["Ética e Moral", "A moral reúne valores e normas de uma sociedade. A ética examina os motivos que sustentam escolhas e julgamentos sobre essas normas."],
+  ["Filosofia Política", "Poder é a capacidade de influenciar ou dirigir ações. A legitimidade diz respeito aos motivos pelos quais uma autoridade é reconhecida como válida."],
+  ["Filosofia Contemporânea", "Autores contemporâneos questionam pressupostos sobre sujeito, linguagem e poder. Procure primeiro o problema a que o texto responde."],
+  ["Cultura, Identidade e Diversidade", "Práticas culturais são aprendidas e mudam no tempo. O etnocentrismo aparece quando alguém usa a própria cultura como medida para julgar outras."],
+  ["Trabalho e Sociedade", "A organização do trabalho envolve a divisão de tarefas, o controle do tempo e a distribuição dos resultados. Compare quem toma decisões e quem as executa."],
+  ["Política, Estado e Cidadania", "O Estado reúne instituições que exercem autoridade pública. A cidadania envolve direitos e também meios de participar das decisões coletivas."],
+  ["Movimentos Sociais e Desigualdades", "Movimentos sociais organizam reivindicações coletivas. Desigualdades podem se reproduzir pelo acesso desigual a renda, oportunidades e poder."],
+  ["Globalização, Mídia e Tecnologia", "As redes ampliam a circulação de informação. Observe quem controla as plataformas, quem tem acesso e quais vozes recebem mais visibilidade."],
+  ["Interpretação e Gêneros Textuais", "O gênero dá pistas sobre o propósito do texto e o público a que se dirige. Use título, contexto, imagens e tom para confirmar a interpretação."],
+  ["Literatura", "O narrador é a voz que apresenta a história. Nos poemas, o eu lírico é a voz que enuncia o texto. Observe como essa perspectiva orienta a leitura."],
+  ["Variação Linguística", "As pessoas ajustam a forma de falar conforme região, grupo social e situação. Variedade linguística e preconceito linguístico são conceitos distintos."],
+  ["Linguagem, Mídia e Tecnologia", "Em textos que combinam palavras, imagens e sons, cada linguagem contribui para a mensagem. Verifique se esses elementos se reforçam ou criam contraste."],
+  ["Funções da Linguagem e Figuras", "As funções da linguagem destacam diferentes focos da comunicação. Figuras como metáfora e ironia produzem efeitos de sentido que dependem do contexto."],
+  ["Gramática e Norma-Padrão", "Conectivos, pronomes e pontuação orientam as relações entre ideias. Observe o efeito de uma mudança no trecho e no sentido do texto inteiro."],
+  ["Artes Visuais", "Cor, composição, luz e material direcionam o olhar. Relacione essas escolhas ao contexto em que a obra foi produzida e circulou."],
+  ["Música", "Ritmo, melodia e timbre são elementos diferentes. Quando há letra, observe como ela dialoga com a forma musical e com o contexto da canção."],
+  ["Teatro e Dança", "Corpo, espaço, ritmo e relação com o público constroem sentido na cena. Observe como movimentos, gestos e pausas interferem na leitura."],
+  ["Esporte e Sociedade", "O esporte é uma prática cultural organizada por regras e instituições. Mídia, mercado e políticas públicas influenciam o acesso e a participação."],
+  ["Saúde e Qualidade de Vida", "Atividade física, descanso e condições de vida podem influenciar o bem-estar. Compare os fatores individuais e coletivos destacados na questão."],
+  ["Danças, Lutas, Jogos e Brincadeiras", "Práticas corporais carregam tradições que variam conforme o grupo e o contexto. Seus movimentos, regras e significados podem mudar com o tempo."],
+  ["Corpo, Mídia e Padrões de Beleza", "Padrões de beleza variam na história e entre culturas. A mídia pode reforçá-los, ao escolher quais corpos e estilos de vida ganham destaque."],
+  ["Literatura e Canção", "Repetição, imagens e contrastes ajudam a construir a voz de um poema ou de uma canção. Observe o tom e a ideia que os versos destacam."],
+  ["Cultura e Sociedade", "Uma expressão cultural ganha sentido na situação em que circula. Identifique quem fala, para quem fala e qual experiência essa voz apresenta."],
+  ["Vocabulário e Expressões", "Use frases vizinhas, conectivos e exemplos para deduzir o sentido de uma palavra. Palavras parecidas em dois idiomas podem ter significados diferentes."],
+  ["Física", "Identifique as grandezas que descrevem o fenômeno. Confira as unidades e o que o enunciado diz que varia ou se conserva."],
+  ["Biologia", "Localize a escala do problema, da célula ao ecossistema. Relacione as estruturas descritas aos processos em que participam."],
+  ["Química", "Separe as evidências observáveis das explicações em termos de partículas. Observe o que muda e o que se conserva na transformação."],
+]);
+
+function CartaoMissao({ q }: { q: Question }) {
+  // No modo misto, o banco guarda o tema original em `content`.
+  const tema = MATERIA.id === "natureza" && q.content && RESUMOS_MISSAO.has(q.content) ? q.content : q.area;
+  const resumo = RESUMOS_MISSAO.get(tema) ?? "Identifique o que a questão pede. Use os dados, textos ou figuras para justificar a resposta.";
+  return (
+    <section aria-labelledby="cartao-missao-tema" data-testid="cartao-missao"
+      className="mb-3 rounded-3xl bg-azul-claro p-4 text-noite shadow-sm ring-1 ring-azul/25">
+      <div className="flex items-center gap-2 text-xs font-extrabold">
+        <BookOpen aria-hidden="true" className="h-4 w-4 shrink-0" />
+        Resumo rápido do Tigrão
+      </div>
+      <h2 id="cartao-missao-tema" className="mt-1 font-titulo text-xl font-extrabold leading-tight">{tema}</h2>
+      <p className="mt-1 text-sm font-semibold leading-5">{resumo}</p>
+    </section>
+  );
+}
+
 function QuizView(p: Quiz & {
   state: State; setState: (s: State) => void; onExit: (manterRetomada?: boolean) => void;
   onFinish: (r: { items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[]; missaoOk?: boolean }) => void;
@@ -1172,6 +1265,8 @@ function QuizView(p: Quiz & {
           </div>
         )}
       </div>
+
+      {mode === "missao" && <CartaoMissao q={q} />}
 
       <div className="anim-pop rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
         <div className="mb-2 flex flex-wrap gap-1.5 text-[0.6875rem] font-bold">
