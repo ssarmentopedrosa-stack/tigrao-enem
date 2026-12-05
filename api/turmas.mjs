@@ -35,5 +35,18 @@ const armazenamento = configurado ? {
   },
 } : null;
 
-const api = criarApi(armazenamento, process.env.PAINEL_PROFESSOR_CHAVE);
+let verificacaoPrivada;
+let validarAte = 0;
+if (armazenamento) {
+  armazenamento.verificar = async () => {
+    if (Date.now() < validarAte) return;
+    verificacaoPrivada ??= list({ prefix: "tigrao-turmas/v1/", limit: 1 })
+      .then(() => { validarAte = Date.now() + 60_000; })
+      .finally(() => { verificacaoPrivada = undefined; });
+    await verificacaoPrivada;
+  };
+}
+
+const chaveProfessor = process.env.PAINEL_PROFESSOR_CHAVE || process.env.Chave_Tigrao;
+const api = criarApi(armazenamento, chaveProfessor);
 export default { fetch: api };

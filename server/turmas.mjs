@@ -148,6 +148,7 @@ export function criarApi(armazenamento, segredo, { secure = true } = {}) {
       const aluno = lerSessao(request, segredo, "tigrao_aluno");
       switch (acao) {
         case "status":
+          await armazenamento.verificar?.();
           return responder({ professor: professor?.papel === "professor", aluno: aluno?.papel === "aluno" ? aluno.vinculo : null });
         case "entrar-professor":
           if (!autenticarSegredo(segredo, entrada.chave)) throw erro(401, "Chave do professor inválida.");
