@@ -15,6 +15,7 @@ import { estruturar } from "./resolucao";
 import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada } from "./retomar";
 import { avancar, continuar, iniciarFoco, lerPomo, mmss, pausar, restante, salvarPomo, type Pomo } from "./pomodoro";
 import { baixarArquivo, exportCode, importCode } from "./backup";
+import Estacao from "./Estacao";
 import { energiaRpg, etapaRpg, metaRpg, moverPorSetaRpg, NOME_RPG, perguntasRpg, podeMoverRpg, salaRpg, SALAS_RPG, sentinelaRpg, TURNOS_RPG } from "./rpg";
 import {
   ACESSORIOS, NIVEIS_SUPERADO, POS_CLASSE, concluirMissao, equipar, extras, liberar, marcoCombo, registrarRecordes, registrarSuperado, useExtras, type Ctx,
@@ -27,6 +28,7 @@ type Screen =
   | { name: "home" }
   | { name: "temas" }
   | { name: "mapa-rpg" }
+  | { name: "estacao" }
   | { name: "dominio" }
   | { name: "conquistas" }
   | { name: "ajustes" }
@@ -147,7 +149,8 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
           onInteligente={startInteligente} onRapido={startRapido} setState={setState} onConquistas={() => setScreen({ name: "conquistas" })} onDominio={() => setScreen({ name: "dominio" })}
           onAjustes={() => setScreen({ name: "ajustes" })} onTrocar={onTrocar} onPomodoro={comecarFoco} onMissao={startMissao} onRpg={abrirRpg} onArmario={() => setScreen({ name: "armario" })} />
       )}
-      {screen.name === "mapa-rpg" && <MapaRpg onBack={home} onPick={startRpg} />}
+      {screen.name === "mapa-rpg" && <MapaRpg onBack={home} onPick={startRpg} onEstacao={() => setScreen({ name: "estacao" })} />}
+      {screen.name === "estacao" && <Estacao onBack={abrirRpg} />}
       {screen.name === "temas" && <Temas state={state} onBack={home} onPick={startPratica} />}
       {screen.name === "dominio" && <Dominio state={state} onBack={home} onPick={startPratica} onRevisao={startRevisao} onSimulado={() => startSimulado("mini")} />}
       {screen.name === "conquistas" && <Conquistas state={state} onBack={home} />}
@@ -691,7 +694,7 @@ function Home(p: {
       </button>
 
       <BigButton wide onClick={p.onRpg} cor="bg-roxo" icon={<span aria-hidden="true" className="text-2xl">🚀</span>}
-        titulo={`RPG · ${NOME_RPG}`} sub="Escolha uma rota e carregue o reator com questões do ENEM." />
+        titulo={`RPG · ${NOME_RPG}`} sub="Explore a estação em 3D ou escolha uma rota com questões do ENEM." />
 
       <button onClick={p.onInteligente} className="flex w-full items-center gap-3 rounded-3xl bg-gradient-to-r from-azul to-roxo p-3.5 text-left text-white shadow-md active:scale-[.98]">
         <span className="rounded-2xl bg-white/20 p-2"><Brain className="h-6 w-6" /></span>
@@ -1278,10 +1281,12 @@ function CartaoMissao({ q }: { q: Question }) {
   );
 }
 
-function MapaRpg({ onBack, onPick }: { onBack: () => void; onPick: (tema: string | null) => void }) {
+function MapaRpg({ onBack, onPick, onEstacao }: { onBack: () => void; onPick: (tema: string | null) => void; onEstacao: () => void }) {
   return (
     <div className="space-y-4">
       <Header title={`RPG · ${NOME_RPG}`} onBack={onBack} />
+      <BigButton wide onClick={onEstacao} cor="bg-roxo" icon={<span aria-hidden="true" className="text-2xl">🪐</span>}
+        titulo="Estação Aurora · 3D" sub="Explore com o Tigrão e restaure os sistemas com Ciências da Natureza." />
       <section className="overflow-hidden rounded-3xl bg-noite p-4 text-white">
         <div className="flex items-center gap-4">
           <img alt="" src={T + "busto.webp"} className="h-24 w-24 shrink-0 rounded-2xl object-cover" />
