@@ -90,7 +90,7 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
   const [terminou, setTerminou] = useState(false);
   const inicioTempo = useRef(Date.now());
   const celulas = useRef<Array<HTMLButtonElement | null>>([]);
-  const arraste = useRef<{ id: number; inicio: number; mexeu: boolean } | null>(null);
+  const arraste = useRef<{ id: number; inicio: number; x: number; y: number; mexeu: boolean } | null>(null);
   const final = useRef<HTMLHeadingElement>(null);
   const manual = useRef<HTMLTextAreaElement>(null);
   const qtd = Object.keys(encontradas).length;
@@ -137,6 +137,7 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
     if (ancora !== null && ancora !== i) { conferir(ancora, i); return; }
     setAncora(ancora === i ? null : i);
     setFim(i);
+    setAviso("");
   }
 
   function posicao(elemento: Element | null) {
@@ -150,7 +151,7 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
     if (i === null || terminou || !e.isPrimary || e.button !== 0) return;
     e.preventDefault();
     celulas.current[i]?.focus({ preventScroll: true });
-    arraste.current = { id: e.pointerId, inicio: i, mexeu: false };
+    arraste.current = { id: e.pointerId, inicio: i, x: e.clientX, y: e.clientY, mexeu: false };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
 
@@ -158,7 +159,7 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
     const atual = arraste.current;
     if (!atual || atual.id !== e.pointerId) return;
     const i = posicao(document.elementFromPoint(e.clientX, e.clientY));
-    if (i !== null && i !== atual.inicio) atual.mexeu = true;
+    if (Math.hypot(e.clientX - atual.x, e.clientY - atual.y) >= 6 && i !== atual.inicio) atual.mexeu = true;
     if (atual.mexeu) { setAncora(atual.inicio); setFim(i); }
   }
 
@@ -166,10 +167,10 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
     const atual = arraste.current;
     if (!atual || atual.id !== e.pointerId) return;
     arraste.current = null;
+    if (!atual.mexeu) { selecionar(atual.inicio); return; }
     const ultima = posicao(document.elementFromPoint(e.clientX, e.clientY));
     if (ultima === null) { setAncora(null); setFim(null); return; }
-    if (atual.mexeu || ultima !== atual.inicio) conferir(atual.inicio, ultima);
-    else selecionar(atual.inicio);
+    conferir(atual.inicio, ultima);
   }
 
   function teclado(e: KeyboardEvent<HTMLDivElement>) {
@@ -196,14 +197,19 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
     setAviso(`Pista do Tigrão: ${termo.termo} começa na linha ${Math.floor(celula / grade.tamanho) + 1}, coluna ${celula % grade.tamanho + 1}.`);
   }
 
+  async function copiarResultado() {
+    setCompartilhamento("");
+    try { await navigator.clipboard.writeText(share + "\n" + url.href); setCompartilhamento("Resultado e link copiados."); }
+    catch { setCopiarManual(true); }
+  }
+
   async function compartilhar() {
     setCompartilhamento("");
     if (navigator.share) {
       try { await navigator.share({ title: "Caça-palavras do Tigrão ENEM", text: share, url: url.href }); return; }
       catch (e) { if (e instanceof DOMException && e.name === "AbortError") return; }
     }
-    try { await navigator.clipboard.writeText(share + "\n" + url.href); setCompartilhamento("Resultado e link copiados."); }
-    catch { setCopiarManual(true); }
+    await copiarResultado();
   }
 
   return (
@@ -219,6 +225,7 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
           <p>Você encontrou as {grade.termos.length} palavras em {visualTempo(segundos)}, com {plural(dicas, "pista")}.</p>
           <div className="caca-barra">
             <button type="button" className="caca-acao" onClick={() => void compartilhar()}>Desafiar amigos</button>
+            <button type="button" className="caca-secundario" onClick={() => void copiarResultado()}>Copiar resultado</button>
             <button type="button" className="caca-secundario" onClick={onRepetir}>Rejogar tabuleiro</button>
           </div>
           {compartilhamento && <p role="status">{compartilhamento}</p>}
