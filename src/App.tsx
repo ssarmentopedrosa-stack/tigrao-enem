@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowLeft, BookOpen, Brain, CalendarCheck, Check, ChevronRight, Clock, Download, ExternalLink, Flame, Gauge, Lightbulb, RotateCcw,
+  ArrowLeft, BookOpen, Brain, CalendarCheck, Check, ChevronRight, Clock, Download, ExternalLink, Flame, Gauge, Lightbulb, MessageCircle, RotateCcw,
   ArrowDown, Bell, CalendarPlus, Pause, Play, Settings, Sparkles, Target, Timer, Trophy, Upload, Vibrate, Volume1, Volume2, VolumeX, X, Zap, ZoomIn,
 } from "lucide-react";
 import { baixarIcs, setLembrete, useLembreteWeb } from "./calendario";
@@ -310,6 +310,49 @@ function Balao({ children, className = "" }: { children: React.ReactNode; classN
   return <div className={"balao rounded-2xl bg-papel px-3 py-2 text-sm font-semibold text-tinta shadow-sm " + className}>{children}</div>;
 }
 
+type PerguntaTigrao = {
+  pergunta: string;
+  resposta: string;
+  acao?: { rotulo: string; executar: () => void };
+};
+
+function ConversaTigrao({ perguntas }: { perguntas: PerguntaTigrao[] }) {
+  const [escolhida, setEscolhida] = useState<number | null>(null);
+  const conversa = escolhida === null ? undefined : perguntas[escolhida];
+  return (
+    <details className="group rounded-3xl bg-papel px-3.5 shadow-sm ring-1 ring-borda">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2.5 text-sm font-extrabold text-noite [&::-webkit-details-marker]:hidden">
+        <MessageCircle aria-hidden="true" className="h-5 w-5 shrink-0 text-azul" />
+        <span className="flex-1">Conversar com o Tigrão</span>
+        <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 group-open:rotate-90" />
+      </summary>
+      <div className="space-y-3 pb-3.5">
+        <div role="group" aria-label="Perguntas para o Tigrão" className="flex flex-wrap gap-2">
+          {perguntas.map(({ pergunta }, indice) => (
+            <button key={pergunta} type="button" aria-pressed={escolhida === indice} onClick={() => setEscolhida(indice)}
+              className="min-h-11 rounded-xl bg-ceu px-3 py-2 text-left text-sm font-bold text-noite aria-pressed:bg-noite aria-pressed:text-white">
+              {pergunta}
+            </button>
+          ))}
+        </div>
+        <div role="status" aria-atomic="true">
+          {conversa && (
+            <p className="rounded-2xl bg-azul-claro px-3 py-2.5 text-sm leading-5 text-noite">
+              <span className="block font-extrabold">Tigrão</span>
+              {conversa.resposta}
+            </p>
+          )}
+        </div>
+        {conversa?.acao && (
+          <button type="button" onClick={conversa.acao.executar} className="min-h-11 rounded-full bg-azul px-4 py-2 text-sm font-bold text-white">
+            {conversa.acao.rotulo}
+          </button>
+        )}
+      </div>
+    </details>
+  );
+}
+
 function Barra({ pct, cor = "bg-azul", fundo = "bg-ceu" }: { pct: number; cor?: string; fundo?: string }) {
   return <div className={`h-2 overflow-hidden rounded-full ${fundo}`}><div className={`h-full rounded-full ${cor} transition-all`} style={{ width: `${Math.max(0, Math.min(100, pct))}%` }} /></div>;
 }
@@ -396,6 +439,29 @@ function Home(p: {
       ) : agendadas > 0 && (
         <p className="px-1 text-xs font-semibold text-tinta/80">{plural(agendadas, "revisão agendada", "revisões agendadas")} para os próximos dias</p>
       )}
+
+      <ConversaTigrao perguntas={[
+        {
+          pergunta: "Por onde começo?",
+          resposta: `Bora de cinco questões de ${MATERIA.nome}? O treino rápido dá atenção a ${fraco}${due ? " e inclui questões que já voltaram pra revisão" : ""}.`,
+          acao: { rotulo: "Começar treino rápido", executar: p.onRapido },
+        },
+        {
+          pergunta: "Como reviso meus erros?",
+          resposta: due > 0
+            ? `Tem ${plural(due, "erro esperando", "erros esperando")} por você hoje. Tenta resolver de memória primeiro. Depois, confere o gabarito comigo!`
+            : agendadas > 0
+              ? "Suas próximas revisões já estão marcadas. Quando elas voltarem, tenta resolver de novo antes de espiar o gabarito."
+              : "Quando uma questão pegar, eu guardo pra você tentar de novo daqui a um tempo. Bora praticar?",
+          acao: due > 0 ? { rotulo: "Abrir revisão de erros", executar: p.onRevisao } : undefined,
+        },
+        {
+          pergunta: "Como estou indo hoje?",
+          resposta: metaOk
+            ? `Meta batida! Hoje você já fez ${plural(state.daily.count, "questão", "questões")}. Pode fechar por aqui ou aproveitar pra revisar.`
+            : `Você fez ${plural(state.daily.count, "questão", "questões")} hoje. ${META_DIARIA - state.daily.count === 1 ? "Falta uma pra meta!" : `Faltam ${META_DIARIA - state.daily.count} pra meta. Vai no seu ritmo, visse?`}`,
+        },
+      ]} />
 
       <div className="rounded-3xl bg-papel p-3.5 shadow-sm ring-1 ring-borda" data-testid="card-sequencia">
         {avisoFolga && (
@@ -1100,7 +1166,7 @@ function QuizView(p: Quiz & {
         })}
       </div>
 
-      {revealed && (
+      {!sim && revealed && (
         <div ref={feedbackRef} className="anim-pop mt-4 scroll-mt-3 space-y-3">
           <ReacaoTigrao q={q} correct={correct} gain={gain} sorte={frase.sorte} titulo={correct ? frase.ok : frase.erro} nDicas={nDicas} marco={marco} />
           <Resolucao q={q} />
@@ -1221,10 +1287,12 @@ function falaTigrao(tipo: Reacao, q: Question, g: Gain | null, sorte: number): {
   switch (tipo) {
     case "erro":
       return { fala: um([
-        c ? `Oxe, essa pegou! O pulo do gato aqui é: ${c}.` : "Oxe, essa pegou! Bora ver a resolução juntos.",
-        `Vixe, quase! O gabarito é ${q.answer}. Lê a resolução comigo, sem aperreio.`,
+        c ? `Oxe, essa pegou! O pulo do gato aqui é: ${c}.` : "Oxe, essa pegou! Compara a sua escolha com o gabarito e procura o que fez a diferença.",
+        `Vixe, quase! O gabarito é ${q.answer}. Qual detalhe do enunciado você olharia de novo?`,
         "Errar aqui é treino. Essa volta na sua revisão e aí você pega de jeito.",
-        c ? `Calma! Revê só isto: ${c}. Depois a próxima vem mais fácil.` : "Calma! Respira, lê a resolução e bora pra próxima.",
+        c ? `Calma! Revê só isto: ${c}.` : "Calma! Volta ao enunciado e grifa mentalmente o que a questão pediu.",
+        "Essa deu trabalho, hein? Tenta explicar em uma frase por que você escolheu essa letra.",
+        "Bora investigar: qual palavra do enunciado poderia ter mudado sua escolha?",
       ]) };
     case "meta":
       return { titulo: "Meta do dia batida! 🎯", fala: um([`${META_DIARIA} questões hoje! Tô orgulhoso de você, visse? +${XP.metaDiaria} XP de bônus.`, `Bateu as ${META_DIARIA} de hoje. Dever cumprido! +${XP.metaDiaria} XP de bônus.`]) };
@@ -1235,7 +1303,7 @@ function falaTigrao(tipo: Reacao, q: Question, g: Gain | null, sorte: number): {
     case "surpresa":
       return { titulo: "Bônus surpresa! 🎁", fala: um([`Ó o presente: +${XP.surpresa} XP extra por essa resposta!`, `Hoje o Tigrão tá generoso: +${XP.surpresa} XP de bônus!`]) };
     default:
-      return { fala: um([`Arretado! Mandou bem em ${q.area}.`, c ? `Isso aí! Você pegou a ideia: ${c}.` : "Isso aí! Raciocínio no ponto.", "Massa! Leu com calma e acertou. Na prova é assim."]) };
+      return { fala: um([`Arretado! Mandou bem em ${q.area}.`, c ? `Isso aí! Você pegou a ideia: ${c}.` : "Isso aí! Raciocínio no ponto.", "Massa! Leu com calma e acertou. Na prova é assim.", "Boa! Você consegue defender a resposta em uma frase?", "Mandou bem! Guarda a pista que te fez escolher essa letra."]) };
   }
 }
 function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Question; correct: boolean; gain: Gain | null; sorte: number; titulo: string; nDicas: number; marco?: ReturnType<typeof marcoCombo> }) {
@@ -1279,6 +1347,18 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Q
         {gain?.levelUp && <span className="rounded-full bg-papel px-2.5 py-1 text-tinta">⬆️ Subiu de nível: {gain.levelUp}!</span>}
         {gain?.newBadges.map((b) => <span key={b} className="rounded-full bg-papel px-2.5 py-1 text-tinta">🏅 Nova medalha: {badgeLabel(b).nome}</span>)}
       </div>
+      <details className="group relative mt-2 rounded-2xl bg-papel px-3 text-sm text-noite">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold [&::-webkit-details-marker]:hidden">
+          <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-azul" />
+          <span className="flex-1">Como pensar na próxima?</span>
+          <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 group-open:rotate-90" />
+        </summary>
+        <p className="pb-2.5 leading-5">
+          <strong>Tigrão:</strong> {correct
+            ? "Antes de seguir, tenta explicar em voz alta por que a sua resposta funciona. Se acertou no chute, volta ao enunciado e procura uma pista que sustente a escolha."
+            : "Relê o comando e diz com suas palavras o que ele pede. Compara a sua alternativa com a do gabarito e procura uma diferença que mude a resposta."}
+        </p>
+      </details>
       {gain?.dominioUp && (
         <div role="status" className="anim-pop relative mt-2 rounded-2xl bg-ouro-claro px-3 py-2 text-[0.8125rem] font-extrabold text-noite ring-2 ring-laranja" data-testid="dominio-up">
           🏅 Subiu de nível em {gain.dominioUp.tema}: agora você está em <b>{gain.dominioUp.nivel}</b>!
@@ -1352,6 +1432,25 @@ function Resultado(p: {
           titulo={`Treinar ${recomendado.t.name}`}
           sub={`${recomendado.n - recomendado.ok} de ${recomendado.n} sem acerto nesta partida · Treino de ${plural(quantidadeTreino, "questão", "questões")}`} />
       )}
+
+      <ConversaTigrao perguntas={[
+        {
+          pergunta: "Como fui nessa partida?",
+          resposta: score === total
+            ? `Você acertou as ${total} de ${total}! Tenta explicar sem olhar o gabarito a questão que deu mais trabalho.`
+            : `Você acertou ${score} de ${total}. ${brancos > 0 ? `Você deixou ${plural(brancos, "questão", "questões")} em branco. ` : ""}Começa conferindo uma questão que tenha deixado dúvida.`,
+        },
+        {
+          pergunta: "O que faço agora?",
+          resposta: recomendado
+            ? `Minha sugestão é praticar ${recomendado.t.name}. Ficaram ${recomendado.n - recomendado.ok} de ${recomendado.n} sem acerto nesse tema. Bora tentar algumas com calma?`
+            : "Quer testar se a estratégia funcionou mesmo? Tenta mais uma rodada e observa se consegue justificar cada escolha.",
+          acao: recomendado && quantidadeTreino > 0 ? {
+            rotulo: `Treinar ${recomendado.t.name}`,
+            executar: () => p.onTreinar(recomendado.t.name, quantidadeTreino),
+          } : undefined,
+        },
+      ]} />
 
       {p.missaoOk && (
         <div role="status" className="anim-pop relative overflow-hidden rounded-3xl bg-teal-claro p-4 text-center text-noite ring-2 ring-teal" data-testid="missao-concluida">
