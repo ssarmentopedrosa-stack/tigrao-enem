@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import CacaResultado from "./CacaResultado";
+import { escolherAplicacao } from "./caca-aplicacao";
 import { categoriaCaca, DISCIPLINAS_CACA, type DisciplinaCaca } from "./caca-banco";
 import { codigoCaca, diaCaca, gerarTreinoCaca, identificarCaca, linhaCaca, montarGradeCaca, type DesafioCaca } from "./caca-grade";
 import "./caca.css";
@@ -84,20 +86,18 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
   const [dica, setDica] = useState<number | null>(null);
   const [dicas, setDicas] = useState(0);
   const [aviso, setAviso] = useState("");
-  const [compartilhamento, setCompartilhamento] = useState("");
-  const [copiarManual, setCopiarManual] = useState(false);
+  const [respostaAplicacao, setRespostaAplicacao] = useState<string | null>(null);
   const [segundos, setSegundos] = useState(0);
   const [terminou, setTerminou] = useState(false);
   const inicioTempo = useRef(Date.now());
   const celulas = useRef<Array<HTMLButtonElement | null>>([]);
   const arraste = useRef<{ id: number; inicio: number; x: number; y: number; mexeu: boolean } | null>(null);
   const final = useRef<HTMLHeadingElement>(null);
-  const manual = useRef<HTMLTextAreaElement>(null);
   const qtd = Object.keys(encontradas).length;
   const titulo = desafio.formato === "diario" ? "Desafio do dia" : categoriaCaca(desafio.disciplina).nome;
   const url = new URL(window.location.pathname, window.location.origin);
   url.searchParams.set("caca", codigoCaca(desafio));
-  const share = `🐾 Caça-palavras do Tigrão ENEM\n${titulo} · ${qtd}/${grade.termos.length} palavras · ${visualTempo(segundos)} · ${plural(dicas, "pista")}\nVocê encontra todas também?`;
+  const aplicacao = terminou ? escolherAplicacao(desafio, grade) : null;
   const previa = ancora !== null && fim !== null ? linhaCaca(ancora, fim, grade.tamanho) : [];
   const cores = new Map<number, number>();
   for (const [i, caminho] of Object.entries(encontradas)) {
@@ -111,7 +111,6 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
   }, [terminou]);
 
   useEffect(() => { if (terminou) final.current?.focus(); }, [terminou]);
-  useEffect(() => { if (copiarManual) { manual.current?.focus(); manual.current?.select(); } }, [copiarManual]);
 
   function conferir(primeira: number, ultima: number) {
     if (terminou) return;
@@ -197,21 +196,6 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
     setAviso(`Pista do Tigrão: ${termo.termo} começa na linha ${Math.floor(celula / grade.tamanho) + 1}, coluna ${celula % grade.tamanho + 1}.`);
   }
 
-  async function copiarResultado() {
-    setCompartilhamento("");
-    try { await navigator.clipboard.writeText(share + "\n" + url.href); setCompartilhamento("Resultado e link copiados."); }
-    catch { setCopiarManual(true); }
-  }
-
-  async function compartilhar() {
-    setCompartilhamento("");
-    if (navigator.share) {
-      try { await navigator.share({ title: "Caça-palavras do Tigrão ENEM", text: share, url: url.href }); return; }
-      catch (e) { if (e instanceof DOMException && e.name === "AbortError") return; }
-    }
-    await copiarResultado();
-  }
-
   return (
     <section className="caca-partida" aria-labelledby="caca-rodada">
       <div className="caca-barra">
@@ -223,13 +207,33 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
         <section className="caca-final" aria-labelledby="caca-vitoria">
           <h3 id="caca-vitoria" tabIndex={-1} ref={final}>Faro perfeito! 🐾</h3>
           <p>Você encontrou as {grade.termos.length} palavras em {visualTempo(segundos)}, com {plural(dicas, "pista")}.</p>
-          <div className="caca-barra">
-            <button type="button" className="caca-acao" onClick={() => void compartilhar()}>Desafiar amigos</button>
-            <button type="button" className="caca-secundario" onClick={() => void copiarResultado()}>Copiar resultado</button>
-            <button type="button" className="caca-secundario" onClick={onRepetir}>Rejogar tabuleiro</button>
-          </div>
-          {compartilhamento && <p role="status">{compartilhamento}</p>}
-          {copiarManual && <label>Copie seu resultado e o link<textarea ref={manual} readOnly value={share + "\n" + url.href} /></label>}
+          {aplicacao && (
+            <section className="caca-aplicacao" aria-labelledby="caca-aplicacao-titulo">
+              <h4 id="caca-aplicacao-titulo">Questão de aplicação</h4>
+              <p className="caca-aplicacao-materia">{aplicacao.materia}</p>
+              <p>{aplicacao.enunciado}</p>
+              <div className="caca-aplicacao-opcoes" role="group" aria-label="Alternativas da questão de aplicação">
+                {aplicacao.alternativas.map((alternativa) => {
+                  const certa = respostaAplicacao !== null && alternativa === aplicacao.certa;
+                  const escolhida = alternativa === respostaAplicacao;
+                  return (
+                    <button type="button" key={alternativa} className="caca-secundario"
+                      aria-disabled={respostaAplicacao !== null} data-avaliacao={certa ? "certa" : escolhida ? "incorreta" : undefined}
+                      onClick={() => { if (respostaAplicacao === null) setRespostaAplicacao(alternativa); }}>
+                      {alternativa}{certa && <small>✓ Resposta correta</small>}{escolhida && !certa && <small>Sua resposta</small>}
+                    </button>
+                  );
+                })}
+              </div>
+              {respostaAplicacao !== null && <div className="caca-aplicacao-feedback" role="status">
+                <strong>{respostaAplicacao === aplicacao.certa ? "Você acertou!" : "Veja como aplicar o conceito"}</strong>
+                <p>{aplicacao.explicacao}</p>
+                <p><small>Palavra da rodada · {aplicacao.termo}</small></p>
+              </div>}
+            </section>
+          )}
+          <CacaResultado titulo={titulo} tempo={visualTempo(segundos)} dicas={dicas} palavras={grade.termos.length} link={url.href} />
+          <button type="button" className="caca-secundario caca-rejogar" onClick={onRepetir}>Rejogar tabuleiro</button>
         </section>
       )}
       <p id="caca-comandos" className="caca-instrucoes">Arraste entre a primeira e a última letra ou toque nas duas. No teclado, use as setas e Enter. Vale horizontal, vertical, diagonal e de trás para frente.</p>

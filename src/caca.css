@@ -110,6 +110,29 @@
 .caca-final { margin: 0; border-color: #ffd37a; }
 .caca-final textarea { display: block; width: 100%; min-height: 5.5rem; padding: .45rem; border-radius: .5rem; background: #25183c; }
 
+.caca-aplicacao, .caca-card-resultado {
+  display: grid;
+  gap: .55rem;
+  padding: clamp(.7rem, 2.5vw, 1rem);
+  border: 1px solid #8667b0;
+  border-radius: .85rem;
+  background: #291d40;
+}
+.caca-final h4 { font-size: 1.12rem; font-weight: 900; }
+.caca-final .caca-aplicacao-materia { margin-block: 0; color: #d8c0f3; font-size: .78rem; font-weight: 800; }
+.caca-aplicacao-opcoes { display: grid; gap: .45rem; }
+.caca-aplicacao-opcoes button { text-align: left; white-space: normal; }
+.caca-aplicacao-opcoes button[aria-disabled="true"] { cursor: default; }
+.caca-aplicacao-opcoes button[data-avaliacao="certa"] { background: #244f48; color: #c5f9e5; border-color: #8aebc5; }
+.caca-aplicacao-opcoes button[data-avaliacao="incorreta"] { background: #512a45; color: #ffe3ee; border-color: #dc9cc0; }
+.caca-aplicacao-opcoes small { display: block; margin-top: .15rem; font-size: .74rem; }
+.caca-aplicacao-feedback { border-left: 3px solid #9de7c8; padding-left: .7rem; }
+.caca-aplicacao-feedback p { margin-bottom: 0; }
+.caca-card-resultado img { display: block; width: min(100%, 17.5rem); height: auto; border-radius: .75rem; justify-self: center; }
+.caca-card-acoes { display: flex; flex-wrap: wrap; gap: .5rem; }
+.caca-card-acoes a { display: inline-flex; align-items: center; }
+.caca-rejogar { justify-self: start; }
+
 @media (prefers-reduced-motion: no-preference) {
   .caca-final { animation: caca-chegou .32s ease-out both; }
   @keyframes caca-chegou { from { opacity: .4; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
