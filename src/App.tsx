@@ -836,7 +836,7 @@ function GraficoAcertos({ state }: { state: State }) {
           <p role="status" className="mt-3 rounded-xl bg-azul-claro px-3 py-2 text-sm text-noite">
             <strong>{dataCurta(selecionado.inicio)} a {dataCurta(fimSelecionado)}</strong>
             {" · "}
-            {selecionado.total ? `${selecionado.total.acertos} de ${selecionado.total.respondidas} respostas certas (${selecionado.pct}%)` : "Semana sem respostas registradas"}
+            {selecionado.total ? `${plural(selecionado.total.acertos, "acerto", "acertos")} em ${plural(selecionado.total.respondidas, "resposta", "respostas")} (${selecionado.pct}%)` : "Semana sem respostas registradas"}
           </p>
           <p className="mt-2 text-xs text-tinta/80">Cada semana começa na segunda. Semanas anteriores à atualização usam o histórico disponível.</p>
         </>
