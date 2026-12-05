@@ -316,6 +316,94 @@ type PerguntaTigrao = {
   acao?: { rotulo: string; executar: () => void };
 };
 
+function vozNatural(voices: SpeechSynthesisVoice[]) {
+  const brasileiras = voices.filter(({ lang, name }) =>
+    lang.toLowerCase().replace("_", "-") === "pt-br" && /natural|neural|premium|enhanced|aprimorad|melhorad/i.test(name),
+  );
+  return brasileiras.find(({ name }) => /natural|neural|premium/i.test(name)) ?? brasileiras[0];
+}
+
+let pararFalaAtual: (() => void) | undefined;
+
+function OuvirTigrao({ texto }: { texto: string }) {
+  const som = useSom();
+  const ligado = som.ligado && som.volume > 0;
+  const [tocando, setTocando] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const parar = useRef<(() => void) | undefined>(undefined);
+  const botao = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    window.speechSynthesis?.getVoices(); // Alguns navegadores carregam a lista sob demanda.
+    const painel = botao.current?.closest("details");
+    const fechar = () => { if (!painel?.open) parar.current?.(); };
+    painel?.addEventListener("toggle", fechar);
+    return () => {
+      painel?.removeEventListener("toggle", fechar);
+      parar.current?.();
+    };
+  }, [texto]);
+
+  useEffect(() => {
+    if (!ligado) parar.current?.();
+  }, [ligado]);
+
+  function ouvir() {
+    if (parar.current) {
+      parar.current();
+      return;
+    }
+    if (!ligado) {
+      setAviso("Ative o som do jogo para ouvir o Tigrão.");
+      return;
+    }
+    const motor = window.speechSynthesis;
+    const voz = vozNatural(motor?.getVoices() ?? []);
+    if (!motor || !voz || typeof SpeechSynthesisUtterance === "undefined") {
+      setAviso("Voz natural em português do Brasil indisponível neste navegador.");
+      return;
+    }
+
+    pararFalaAtual?.();
+    const fala = new SpeechSynthesisUtterance(texto);
+    fala.voice = voz;
+    fala.lang = voz.lang;
+    fala.rate = 0.97;
+    fala.volume = som.volume;
+    function terminar() {
+      if (parar.current !== cancelar) return;
+      parar.current = undefined;
+      pararFalaAtual = undefined;
+      setTocando(false);
+    }
+    function cancelar() {
+      terminar();
+      motor.cancel();
+    }
+    fala.onend = terminar;
+    fala.onerror = () => {
+      if (parar.current !== cancelar) return;
+      terminar();
+      setAviso("Não foi possível reproduzir a fala. Tente de novo.");
+    };
+    parar.current = pararFalaAtual = cancelar;
+    setAviso("");
+    setTocando(true);
+    motor.speak(fala);
+  }
+
+  return (
+    <div className="mt-1">
+      <button ref={botao} type="button" onClick={ouvir}
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-papel px-2.5 text-sm font-bold text-azul ring-1 ring-borda">
+        {tocando ? <Pause aria-hidden="true" className="h-4 w-4" /> : <Volume2 aria-hidden="true" className="h-4 w-4" />}
+        {tocando ? "Parar fala" : "Ouvir Tigrão"}
+      </button>
+      <div role="status" className={aviso ? "mt-1 rounded-lg bg-papel px-2.5 py-1.5 text-xs text-noite" : ""}>{aviso}</div>
+    </div>
+  );
+}
+
 function ConversaTigrao({ perguntas }: { perguntas: PerguntaTigrao[] }) {
   const [escolhida, setEscolhida] = useState<number | null>(null);
   const conversa = escolhida === null ? undefined : perguntas[escolhida];
@@ -343,6 +431,7 @@ function ConversaTigrao({ perguntas }: { perguntas: PerguntaTigrao[] }) {
             </p>
           )}
         </div>
+        {conversa && <OuvirTigrao key={conversa.resposta} texto={conversa.resposta} />}
         {conversa?.acao && (
           <button type="button" onClick={conversa.acao.executar} className="min-h-11 rounded-full bg-azul px-4 py-2 text-sm font-bold text-white">
             {conversa.acao.rotulo}
@@ -1310,6 +1399,9 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Q
   const tipo = tipoReacao(correct, gain);
   const v = VISUAL[tipo];
   const f = falaTigrao(tipo, q, gain, sorte);
+  const estrategia = correct
+    ? "Antes de seguir, tenta explicar em voz alta por que a sua resposta funciona. Se acertou no chute, volta ao enunciado e procura uma pista que sustente a escolha."
+    : "Relê o comando e diz com suas palavras o que ele pede. Compara a sua alternativa com a do gabarito e procura uma diferença que mude a resposta.";
   const festa = tipo === "meta" || tipo === "sequencia" || tipo === "recuperou" || !!gain?.dominioUp;
   const cls = `h-24 w-24 rounded-2xl object-cover ${v.moldura}`;
   return (
@@ -1334,6 +1426,7 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Q
       </div>
       <div className={`relative mt-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold leading-5 ${correct ? "bg-white/95 text-tinta" : "bg-papel text-tinta"}`} data-testid="fala-tigrao">
         🐾 {f.fala}
+        <OuvirTigrao texto={f.fala} />
       </div>
       <div className="relative mt-2 flex flex-wrap gap-1.5 text-[0.75rem] font-extrabold">
         {marco && <span className={`anim-pop rounded-full px-2.5 py-1 ${marco.nivel === 3 ? "bg-noite text-ouro-claro ring-2 ring-laranja text-sm" : marco.nivel === 2 ? "bg-laranja text-white ring-2 ring-ouro-claro" : "bg-laranja-claro text-laranja-escuro"}`} data-testid="combo" data-nivel={marco.nivel}>{marco.texto}</span>}
@@ -1353,11 +1446,8 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Q
           <span className="flex-1">Como pensar na próxima?</span>
           <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 group-open:rotate-90" />
         </summary>
-        <p className="pb-2.5 leading-5">
-          <strong>Tigrão:</strong> {correct
-            ? "Antes de seguir, tenta explicar em voz alta por que a sua resposta funciona. Se acertou no chute, volta ao enunciado e procura uma pista que sustente a escolha."
-            : "Relê o comando e diz com suas palavras o que ele pede. Compara a sua alternativa com a do gabarito e procura uma diferença que mude a resposta."}
-        </p>
+        <p className="pb-2 leading-5"><strong>Tigrão:</strong> {estrategia}</p>
+        <div className="pb-2.5"><OuvirTigrao texto={estrategia} /></div>
       </details>
       {gain?.dominioUp && (
         <div role="status" className="anim-pop relative mt-2 rounded-2xl bg-ouro-claro px-3 py-2 text-[0.8125rem] font-extrabold text-noite ring-2 ring-laranja" data-testid="dominio-up">
@@ -1424,6 +1514,7 @@ function Resultado(p: {
           {plural(score, "acerto", "acertos")} · <span className={`rounded-full px-2 py-0.5 font-extrabold ${faixa.chip}`} data-testid="pct-geral" data-faixa={faixa.id}>{pct}%</span>{sim ? ` · ${fmt(p.seconds)}` : ""}{sim && brancos ? ` · ${brancos} em branco` : ""}
         </div>
         <Balao className="sem-rabo relative mx-auto mt-3 w-fit">{msg}</Balao>
+        <div className="relative"><OuvirTigrao texto={msg} /></div>
       </div>
 
       {recomendado && quantidadeTreino > 0 && (
