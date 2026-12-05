@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, BookOpen, Brain, CalendarCheck, Check, ChevronRight, Clock, Download, ExternalLink, Flame, Gauge, Lightbulb, MessageCircle, RotateCcw,
   ArrowDown, Bell, CalendarPlus, Pause, Play, Settings, Sparkles, Target, Timer, Trophy, Upload, Vibrate, Volume1, Volume2, VolumeX, X, Zap, ZoomIn,
@@ -400,6 +400,77 @@ function OuvirTigrao({ texto }: { texto: string }) {
         {tocando ? "Parar fala" : "Ouvir Tigrão"}
       </button>
       <div role="status" className={aviso ? "mt-1 rounded-lg bg-papel px-2.5 py-1.5 text-xs text-noite" : ""}>{aviso}</div>
+    </div>
+  );
+}
+
+function VideoTigraoFalando() {
+  const som = useSom();
+  const ligado = som.ligado && som.volume > 0;
+  const video = useRef<HTMLVideoElement>(null);
+  const [aberto, setAberto] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const pausar = useCallback(() => { video.current?.pause(); }, []);
+
+  const liberarAudio = () => {
+    if (pararFalaAtual === pausar) pararFalaAtual = undefined;
+  };
+
+  useEffect(() => {
+    if (video.current) video.current.volume = som.volume;
+    if (!ligado) pausar();
+  }, [som.volume, ligado, pausar]);
+
+  useEffect(() => () => {
+    if (pararFalaAtual === pausar) pararFalaAtual = undefined;
+  }, [pausar]);
+
+  function abrirVideo() {
+    const elemento = video.current;
+    if (!elemento) return;
+    if (aberto) {
+      pausar();
+      setAberto(false);
+      setAviso("");
+      return;
+    }
+    if (!ligado) {
+      setAviso("Ative o som do jogo para ouvir o Tigrão.");
+      return;
+    }
+    setAviso("");
+    setAberto(true);
+    if (elemento.error) elemento.load();
+    elemento.currentTime = 0;
+    elemento.play().catch((erro: DOMException) => {
+      if (erro.name !== "AbortError") setAviso("O vídeo não abriu. Feche e tente de novo.");
+    });
+  }
+
+  return (
+    <div className="mt-2">
+      <button type="button" onClick={abrirVideo} aria-expanded={aberto}
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-papel px-2.5 text-sm font-bold text-azul ring-1 ring-borda">
+        {aberto ? <X aria-hidden="true" className="h-4 w-4" /> : <Play aria-hidden="true" className="h-4 w-4" />}
+        {aberto ? "Fechar vídeo" : "Ver Tigrão falar"}
+      </button>
+      <div hidden={!aberto} className="mt-2">
+        <video ref={video} data-testid="video-tigrao-fala" aria-label="Tigrão dá uma palavra de incentivo"
+          controls playsInline preload="none" muted={!ligado} poster={T + "busto.webp"}
+          className="aspect-video w-full rounded-xl bg-noite object-contain"
+          src={T + "fala-incentivo.mp4"}
+          onPlay={() => {
+            if (!ligado) { pausar(); return; }
+            if (pararFalaAtual !== pausar) pararFalaAtual?.();
+            pararFalaAtual = pausar;
+          }}
+          onPause={liberarAudio} onEnded={liberarAudio}
+          onError={() => setAviso("O vídeo não abriu. Feche e tente de novo.")}>
+          <track kind="captions" label="Português (Brasil)" srcLang="pt-BR" src={T + "fala-incentivo.vtt"} />
+        </video>
+        <p className="mt-1.5 text-sm text-noite">“Essa pegou? Respira. Bora entender juntos.”</p>
+      </div>
+      {aviso && <p role="status" className="mt-1 text-xs text-noite">{aviso}</p>}
     </div>
   );
 }
@@ -1658,7 +1729,7 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Q
       </div>
       <div className={`relative mt-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold leading-5 ${correct ? "bg-white/95 text-tinta" : "bg-papel text-tinta"}`} data-testid="fala-tigrao">
         🐾 {f.fala}
-        <OuvirTigrao texto={f.fala} />
+        {correct ? <OuvirTigrao texto={f.fala} /> : <VideoTigraoFalando />}
       </div>
       <div className="relative mt-2 flex flex-wrap gap-1.5 text-[0.75rem] font-extrabold">
         {marco && <span className={`anim-pop rounded-full px-2.5 py-1 ${marco.nivel === 3 ? "bg-noite text-ouro-claro ring-2 ring-laranja text-sm" : marco.nivel === 2 ? "bg-laranja text-white ring-2 ring-ouro-claro" : "bg-laranja-claro text-laranja-escuro"}`} data-testid="combo" data-nivel={marco.nivel}>{marco.texto}</span>}
