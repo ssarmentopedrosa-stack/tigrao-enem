@@ -15,7 +15,7 @@ import { estruturar } from "./resolucao";
 import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada } from "./retomar";
 import { avancar, continuar, iniciarFoco, lerPomo, mmss, pausar, restante, salvarPomo, type Pomo } from "./pomodoro";
 import { baixarArquivo, exportCode, importCode } from "./backup";
-import { energiaRpg, etapaRpg, metaRpg, moverPorSetaRpg, NOME_RPG, podeMoverRpg, salaRpg, SALAS_RPG, TURNOS_RPG } from "./rpg";
+import { energiaRpg, etapaRpg, metaRpg, moverPorSetaRpg, NOME_RPG, perguntasRpg, podeMoverRpg, salaRpg, SALAS_RPG, sentinelaRpg, TURNOS_RPG } from "./rpg";
 import {
   ACESSORIOS, NIVEIS_SUPERADO, POS_CLASSE, concluirMissao, equipar, extras, liberar, marcoCombo, registrarRecordes, registrarSuperado, useExtras, type Ctx,
 } from "./engaj";
@@ -101,7 +101,7 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
   const retomar = (r: Retomada) => go({ mode: r.mode as Mode, topic: r.topic, questions: questoesDe(r.ids), revisao: r.revisao, retomada: r });
   const descartar = () => { limparRetomada(); setPendente(null); };
   const startPratica = (topic: string | null, quantidade = 10) => go({ mode: "pratica", topic, questions: practiceSet(state, topic, quantidade), revisao: [] });
-  const startRpg = (topic: string | null) => go({ mode: "rpg", topic, questions: practiceSet(state, topic, TURNOS_RPG), revisao: [] });
+  const startRpg = (topic: string | null) => go({ mode: "rpg", topic, questions: perguntasRpg(state, topic), revisao: [] });
   const abrirRpg = () => setScreen({ name: "mapa-rpg" });
   const startSimulado = (kind: SimKind) => go({ mode: kind, topic: null, questions: simuladoSet(state, kind), revisao: [] });
   const startRevisao = () => {
@@ -1294,7 +1294,9 @@ function MapaRpg({ onBack, onPick }: { onBack: () => void; onPick: (tema: string
           <li>Cada acerto vale 1 carga para o reator.</li>
           <li>A cada par de acertos seguidos, você ganha 1 carga extra.</li>
           <li>Responda aos desafios de uma sala para liberar a próxima.</li>
+          <li>No Reator, cada acerto remove um escudo da Sentinela. Desative todos para vencer.</li>
         </ul>
+        <p className="mt-2 text-xs text-white/85">Os desafios finais usam uma estimativa de dificuldade baseada no seu histórico e na estrutura das questões.</p>
       </section>
       <section aria-labelledby="rpg-rotas" className="space-y-2">
         <h2 id="rpg-rotas" className="px-1 font-titulo text-xl font-extrabold text-noite">Escolha uma rota · {MATERIA.nome}</h2>
@@ -1382,6 +1384,36 @@ function PainelExpedicao({ turno, total, cargas, pares, sequencia, tema }: { tur
       </div>
       <div className="mt-1"><Barra pct={cargas * 100 / meta} cor="bg-laranja" fundo="bg-white/20" /></div>
       {sequencia % 2 === 1 && turno < total - 1 && <p className="mt-1 text-xs font-semibold text-ouro-claro">Mais um acerto seguido rende uma carga extra.</p>}
+    </section>
+  );
+}
+
+function PainelSentinela({ totalEscudos, escudos, correto }: {
+  totalEscudos: number; escudos: number; correto: boolean | null;
+}) {
+  return (
+    <section aria-labelledby="rpg-sentinela" data-testid="rpg-sentinela"
+      className="mb-3 rounded-3xl bg-vermelho-claro p-4 text-noite ring-1 ring-vermelho/30">
+      <div className="flex items-center gap-3">
+        <div aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-noite text-2xl">🤖</div>
+        <div>
+          <h2 id="rpg-sentinela" className="font-titulo text-xl font-extrabold leading-6">Sentinela do Reator</h2>
+          <p className="text-sm">Acerte os desafios para desativar os escudos.</p>
+        </div>
+      </div>
+      <div className="mt-3" role="status">
+        <p className="text-sm font-bold">Escudos ativos {escudos}/{totalEscudos}</p>
+        <div aria-hidden="true" className="mt-1 flex gap-1.5">
+          {Array.from({ length: totalEscudos }, (_, indice) => (
+            <span key={indice} className={`h-2 flex-1 rounded-full ${indice < escudos ? "bg-vermelho" : "bg-white"}`} />
+          ))}
+        </div>
+        {correto !== null && (
+          <p className="mt-2 text-sm font-bold">
+            {escudos === 0 ? "Sentinela desativada!" : correto ? "Um escudo caiu!" : "A Sentinela manteve o escudo."}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -1585,10 +1617,12 @@ function QuizView(p: Quiz & {
   const titulo = sim ? SIMULADOS[mode].nome : mode === "revisao" ? "Revisão de erros" : mode === "inteligente" ? "Treino inteligente" : mode === "rapido" ? "Treino rápido de 5" : mode === "missao" ? "Missão de hoje" : mode === "rpg" ? NOME_RPG : p.topic ?? "Mistão do dia";
   const letras: Option[] = q.options ?? LETTERS.map((l) => ({ letter: l, text: "" }));
   const ds = sim ? [] : dicas(q);
-  const energia = mode === "rpg" ? energiaRpg([
+  const acertosRpg = mode === "rpg" ? [
     ...items.map((item) => item.chosen === item.q.answer),
     ...(revealed ? [correct] : []),
-  ]) : null;
+  ] : null;
+  const energia = acertosRpg && energiaRpg(acertosRpg);
+  const sentinela = acertosRpg && salaAlvo === SALAS_RPG.length - 1 ? sentinelaRpg(acertosRpg, questions.length) : null;
 
   return (
     <div>
@@ -1628,6 +1662,7 @@ function QuizView(p: Quiz & {
                 <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Ver mapa da nave
               </button>
               <PainelExpedicao turno={i} total={questions.length} tema={p.topic} {...energia} />
+              {sentinela && <PainelSentinela {...sentinela} correto={revealed ? correct : null} />}
             </>
           )}
 
@@ -1959,7 +1994,9 @@ function Resultado(p: {
   const recomendado = porTema.filter(({ n, ok }) => ok < n)
     .sort((a, b) => (b.n - b.ok) - (a.n - a.ok) || a.ok / a.n - b.ok / b.n)[0];
   const quantidadeTreino = recomendado ? Math.min(5, byTopic(recomendado.t.name).length) : 0;
-  const energia = p.turnosRpg ? energiaRpg(p.items.map((item) => item.chosen === item.q.answer)) : null;
+  const acertosRpg = p.turnosRpg ? p.items.map((item) => item.chosen === item.q.answer) : null;
+  const energia = acertosRpg && energiaRpg(acertosRpg);
+  const escudosRestantes = acertosRpg ? sentinelaRpg(acertosRpg, p.turnosRpg ?? 0).escudos : 0;
   const meta = p.turnosRpg ? metaRpg(p.turnosRpg) : 0;
   const completa = total === p.turnosRpg;
   const tituloModo = sim ? `Resultado do ${SIMULADOS[p.mode as SimKind].nome}` : p.mode === "revisao" ? "Revisão concluída" : p.mode === "inteligente" ? "Treino inteligente" : p.mode === "rapido" ? "Treino rápido de 5" : p.mode === "missao" ? "Missão de hoje" : p.mode === "rpg" ? NOME_RPG : p.topic ?? "Mistão do dia";
@@ -1968,13 +2005,15 @@ function Resultado(p: {
     <div className="space-y-4">
       {energia && (
         <section aria-labelledby="rpg-resultado" data-testid="rpg-resultado" className="rounded-3xl bg-noite p-4 text-white shadow-md">
-          <h2 id="rpg-resultado" className="font-titulo text-2xl font-extrabold">{!completa ? "Expedição interrompida" : energia.cargas >= meta ? "Reator online!" : "O reator ainda precisa de energia"}</h2>
+          <h2 id="rpg-resultado" className="font-titulo text-2xl font-extrabold">{!completa ? "Expedição interrompida" : escudosRestantes > 0 ? "A Sentinela ainda está ativa" : energia.cargas >= meta ? "Reator online!" : "O reator ainda precisa de energia"}</h2>
           <p className="mt-1 text-sm font-semibold">{p.topic ?? "Rota mista"} · {energia.cargas}/{meta} cargas · {total}/{p.turnosRpg} turnos</p>
           <p className="mt-1 text-sm text-white/90">{!completa
             ? "Você pode escolher uma rota e começar outra expedição."
-            : energia.cargas >= meta
-              ? "A nave voltou à órbita. Rota concluída, cadete!"
-              : "Confira o gabarito e tente outra rota com o Tigrão."}</p>
+            : escudosRestantes > 0
+              ? `Restaram ${plural(escudosRestantes, "escudo", "escudos")}. Confira o gabarito e tente desativar todos na próxima expedição.`
+              : energia.cargas >= meta
+                ? "A nave voltou à órbita. Rota concluída, cadete!"
+                : "Confira o gabarito e tente outra rota com o Tigrão."}</p>
         </section>
       )}
       <div className={`relative overflow-hidden rounded-[28px] p-5 text-center text-white shadow-md ${baixo ? "bg-azul" : "bg-noite"}`}>
