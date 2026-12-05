@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Aparencia from "./Aparencia";
 import {
   ArrowLeft, BookOpen, Brain, CalendarCheck, Check, ChevronRight, Clock, Download, ExternalLink, Flame, Gauge, Lightbulb, MessageCircle, RotateCcw,
   ArrowDown, Bell, CalendarPlus, Pause, Play, Settings, Sparkles, Target, Timer, Trophy, Upload, Vibrate, Volume1, Volume2, VolumeX, X, Zap, ZoomIn,
@@ -685,7 +686,7 @@ function Home(p: {
 
       <button onClick={p.onMissao} data-testid="missao-hoje" data-feita={missaoOk ? "sim" : "nao"}
         className={`relative flex w-full items-center gap-3 overflow-hidden rounded-[28px] p-4 text-left shadow-sm active:scale-[.98] ${missaoOk ? "bg-teal-claro text-noite ring-2 ring-teal" : "bg-papel text-noite ring-1 ring-borda"}`}>
-        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-2xl ${missaoOk ? "bg-white" : "bg-ceu text-azul"}`} aria-hidden>{missaoOk ? "✅" : "🎯"}</span>
+        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-2xl ${missaoOk ? "bg-campo" : "bg-ceu text-azul"}`} aria-hidden>{missaoOk ? "✅" : "🎯"}</span>
         <span className="flex-1">
           <span className="block font-titulo text-lg font-extrabold leading-6">Missão de hoje</span>
           {missaoOk ? (
@@ -824,7 +825,7 @@ function BigButton(p: { onClick: () => void; cor: string; icon: React.ReactNode;
   return (
     <button onClick={p.onClick} disabled={p.disabled}
       className={`${p.disabled ? "bg-desligado text-tinta ring-1 ring-borda" : p.cor + " text-white shadow-md active:scale-95"} flex ${p.wide ? "w-full items-center gap-3" : "min-h-28 flex-col justify-between"} rounded-3xl p-3.5 text-left transition`}>
-      <span className={`w-fit rounded-2xl p-2 ${p.disabled ? "bg-white/70" : "bg-white/20"}`}>{p.icon}</span>
+      <span className={`w-fit rounded-2xl p-2 ${p.disabled ? "bg-campo/70" : "bg-white/20"}`}>{p.icon}</span>
       <span>
         <span className="block font-titulo text-lg font-extrabold leading-5">{p.titulo}</span>
         <span className={`text-[0.6875rem] font-semibold ${p.disabled ? "text-tinta/80" : "text-white/90"}`}>{p.sub}</span>
@@ -1166,7 +1167,7 @@ function Figuras({ q, only, indices, pular }: { q: Question; only?: "alternativa
         <div className="fixed inset-0 z-50 flex flex-col bg-noite/95" role="dialog" aria-label="Figura ampliada" data-testid="zoom">
           <div className="flex items-center justify-between gap-2 p-2 text-[0.75rem] font-bold text-white">
             <span>{grande ? "Arraste pra ver o resto · toque pra reduzir" : "Toque na figura pra ampliar mais"}</span>
-            <button onClick={() => setZoom(null)} className="rounded-full bg-white p-2 text-noite" aria-label="Fechar"><X className="h-5 w-5" /></button>
+            <button onClick={() => setZoom(null)} className="rounded-full bg-campo p-2 text-noite" aria-label="Fechar"><X className="h-5 w-5" /></button>
           </div>
           <div className="flex-1 overflow-auto p-2" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
             <img src={zoom.src} alt={zoom.alt} onClick={() => setGrande(!grande)}
@@ -1938,15 +1939,15 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Q
           {correct && nDicas > 0 && <div className="text-xs font-bold">💡 Com {plural(nDicas, "dica", "dicas")}: acerto vale {XP.acertoComDica[Math.min(nDicas, 2)]} XP.</div>}
         </div>
       </div>
-      <div className={`relative mt-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold leading-5 ${correct ? "bg-white/95 text-tinta" : "bg-papel text-tinta"}`} data-testid="fala-tigrao">
+      <div className={`relative mt-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold leading-5 ${correct ? "bg-campo/95 text-tinta" : "bg-papel text-tinta"}`} data-testid="fala-tigrao">
         🐾 {f.fala}
         {correct && <OuvirTigrao texto={f.fala} />}
         <VideoTigraoFalando key={q.id} tipo={correct ? "acerto" : "incentivo"} />
       </div>
       <div className="relative mt-2 flex flex-wrap gap-1.5 text-[0.75rem] font-extrabold">
         {marco && <span className={`anim-pop rounded-full px-2.5 py-1 ${marco.nivel === 3 ? "bg-noite text-ouro-claro ring-2 ring-laranja text-sm" : marco.nivel === 2 ? "bg-laranja text-white ring-2 ring-ouro-claro" : "bg-laranja-claro text-laranja-escuro"}`} data-testid="combo" data-nivel={marco.nivel}>{marco.texto}</span>}
-        {gain?.superado && <span className="anim-sobe rounded-full bg-white px-2.5 py-1 text-noite ring-2 ring-teal" data-testid="chip-superado">💪 Erro superado!</span>}
-        {gain?.recuperou && <span className="anim-sobe rounded-full bg-white px-2.5 py-1 text-teal ring-2 ring-teal" data-testid="chip-recuperou">🔁 Erro recuperado! +{XP.revisao} XP de revisão</span>}
+        {gain?.superado && <span className="anim-sobe rounded-full bg-campo px-2.5 py-1 text-noite ring-2 ring-teal" data-testid="chip-superado">💪 Erro superado!</span>}
+        {gain?.recuperou && <span className="anim-sobe rounded-full bg-campo px-2.5 py-1 text-teal ring-2 ring-teal" data-testid="chip-recuperou">🔁 Erro recuperado! +{XP.revisao} XP de revisão</span>}
         {!!gain?.surpresa && <span className="anim-sobe rounded-full bg-ouro-claro px-2.5 py-1 text-noite ring-2 ring-laranja" data-testid="bonus-surpresa">🎁 Bônus surpresa: +{gain.surpresa} XP</span>}
         {!!gain?.sequencia && gain.sequencia >= 2 && <span className="anim-sobe rounded-full bg-laranja-claro px-2.5 py-1 text-laranja-escuro">🔥 {gain.sequencia} dias seguidos</span>}
         {!correct && <span className="rounded-full bg-papel px-2.5 py-1 text-tinta ring-1 ring-borda">🔁 Ela volta na sua revisão de erros.</span>}
@@ -2371,6 +2372,7 @@ function Ajustes({ state, setState, onBack }: { state: State; setState: (s: Stat
           onOk={() => { setState(pendente); setPendente(null); setColado(""); setMsg({ ok: true, t: `Progresso importado: ${pendente.xp} XP. Bora continuar!` }); }} />
       )}
 
+      <Aparencia />
       <AjustesSom />
       <AjustesLembrete />
       <div className="rounded-3xl bg-papel p-4 text-[0.8125rem] leading-5 text-tinta shadow-sm ring-1 ring-borda" data-testid="sobre-app">
@@ -2406,7 +2408,7 @@ function Ajustes({ state, setState, onBack }: { state: State; setState: (s: Stat
 
         <div className="mt-4 border-t border-borda pt-3 text-sm font-bold text-noite">Importar</div>
         <textarea value={colado} onChange={(e) => setColado(e.target.value)} placeholder="Cole aqui o código TGR1..." aria-label="Colar código de backup"
-          className="mt-1 h-20 w-full rounded-2xl bg-white p-2 font-mono text-[0.6875rem] ring-1 ring-borda" data-testid="codigo-import" />
+          className="mt-1 h-20 w-full rounded-2xl bg-campo p-2 font-mono text-[0.6875rem] ring-1 ring-borda" data-testid="codigo-import" />
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button disabled={!colado.trim()} onClick={() => preparar(colado)} className="rounded-full bg-teal py-2.5 text-sm font-bold text-white disabled:opacity-50">Importar código</button>
           <label className="flex cursor-pointer items-center justify-center rounded-full bg-ceu py-2.5 text-sm font-bold text-noite">

@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
+import Aparencia, { acompanharTema } from "./Aparencia";
 import PainelProfessor from "./PainelProfessor";
 import CacaPalavras from "./CacaPalavras";
 import { lerCodigoCaca, type DesafioCaca } from "./caca-grade";
@@ -75,6 +76,7 @@ function Escolha({ onPick, onTurmas, onCaca }: { onPick: (id: MateriaId) => void
           </div>
         </div>
       </div>
+      <Aparencia compacto />
       <button type="button" onClick={onCaca} className="mt-4 min-h-11 w-full rounded-2xl bg-roxo px-4 py-2 text-left text-sm font-extrabold text-white">🔎 Caça-palavras do Tigrão</button>
       <button type="button" onClick={onTurmas} className="mt-4 min-h-11 w-full rounded-2xl bg-papel px-4 py-2 text-left text-sm font-extrabold text-noite ring-1 ring-borda">Turmas e Painel do Professor</button>
       <div className="mt-3 grid grid-cols-2 gap-3">
@@ -100,6 +102,7 @@ function Escolha({ onPick, onTurmas, onCaca }: { onPick: (id: MateriaId) => void
 }
 
 function Root() {
+  useEffect(acompanharTema, []);
   const [painel, setPainel] = useState(false);
   const [caca, setCaca] = useState<DesafioCaca | null | false>(() => lerCodigoCaca(new URLSearchParams(window.location.search).get("caca")) ?? false);
   useEffect(instalarSincronizacao, []);

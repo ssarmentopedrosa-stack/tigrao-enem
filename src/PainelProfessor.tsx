@@ -4,7 +4,7 @@ import { chamarTurmas, salvarVinculo, sincronizar, vinculoLocal, type Aluno, typ
 const botao = "min-h-11 rounded-xl bg-azul px-4 py-2 text-sm font-extrabold text-white disabled:opacity-55";
 const discreto = "min-h-11 rounded-xl bg-papel px-4 py-2 text-sm font-bold text-noite ring-1 ring-borda disabled:opacity-55";
 const caixa = "space-y-3 rounded-2xl bg-papel p-4 shadow-sm ring-1 ring-borda";
-const campo = "mt-1 block w-full rounded-xl border border-borda bg-white px-3 py-2 text-noite";
+const campo = "mt-1 block w-full rounded-xl border border-borda bg-campo px-3 py-2 text-noite";
 const zero = { total: 0, acertos: 0 };
 const taxa = ({ total, acertos }: Contagem) => total ? Math.round(acertos * 100 / total) : null;
 const percentual = (n: number | null) => n === null ? "—" : n + "%";

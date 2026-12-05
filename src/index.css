@@ -6,6 +6,7 @@
 @theme {
   --color-fundo: #eaf0f9;
   --color-papel: #fffdf8;
+  --color-campo: #fff;
   --color-borda: #d6dfee;
   --color-ceu: #e3ebf7;
   --color-desligado: #e6e9ef;
@@ -27,6 +28,49 @@
   --color-ambar-claro: #fff0c4;
   --font-sans: "Nunito Variable", system-ui, sans-serif;
   --font-titulo: "Baloo 2", "Nunito Variable", system-ui, sans-serif;
+}
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --color-fundo: #101725;
+  --color-papel: #1a2538;
+  --color-campo: #202d43;
+  --color-borda: #33445f;
+  --color-ceu: #263650;
+  --color-desligado: #303d54;
+  --color-tinta: #e4edf9;
+  --color-azul: #386cc2;
+  --color-azul-claro: #233f68;
+  --color-laranja: #a54a1f;
+  --color-laranja-escuro: #963e17;
+  --color-laranja-claro: #4b3128;
+  --color-teal: #287760;
+  --color-teal-claro: #1b403a;
+  --color-vermelho: #aa3d47;
+  --color-vermelho-claro: #492833;
+  --color-roxo: #6950a7;
+  --color-roxo-claro: #3c2d56;
+  --color-ouro-claro: #4a3825;
+  --color-ambar: #dfa43b;
+  --color-ambar-claro: #493921;
+}
+
+:root[data-tema="escuro"] .text-noite { color: #f0f5ff; }
+:root[data-tema="escuro"] .text-azul { color: #a7cbff; }
+:root[data-tema="escuro"] .text-laranja,
+:root[data-tema="escuro"] .text-laranja-escuro { color: #ffc398; }
+:root[data-tema="escuro"] .text-laranja-claro { color: #ffe2ca; }
+:root[data-tema="escuro"] .text-teal { color: #9be2ce; }
+:root[data-tema="escuro"] .text-vermelho { color: #ffb3bb; }
+:root[data-tema="escuro"] .text-roxo { color: #d7c4ff; }
+:root[data-tema="escuro"] .text-ouro-claro { color: #ffe3a5; }
+
+:root[data-tema="escuro"] body {
+  background-image:
+    radial-gradient(circle at 8% 12%, #1b2a43 0 38px, transparent 39px),
+    radial-gradient(circle at 92% 22%, #2c2535 0 30px, transparent 31px),
+    radial-gradient(circle at 85% 88%, #1b263e 0 46px, transparent 47px),
+    radial-gradient(circle at 12% 80%, #162b36 0 26px, transparent 27px);
 }
 
 html, body, #root { min-height: 100%; }
@@ -62,7 +106,7 @@ body {
 .anim-pensa { animation: pensa 2.4s ease-in-out infinite; filter: saturate(.85); }
 .confete { position: absolute; width: 8px; height: 12px; border-radius: 2px; animation: confetti 1.4s ease-in forwards; }
 .balao { position: relative; }
-.balao::after { content: ""; position: absolute; left: -9px; top: 22px; border: 9px solid transparent; border-right-color: #fffdf8; border-left: 0; }
+.balao::after { content: ""; position: absolute; left: -9px; top: 22px; border: 9px solid transparent; border-right-color: var(--color-papel); border-left: 0; }
 .balao.sem-rabo::after { display: none; }
 @keyframes brilho { 0%,100% { box-shadow: 0 0 0 0 rgba(255,209,102,.0) } 50% { box-shadow: 0 0 0 8px rgba(255,209,102,.55) } }
 @keyframes giro { 0% { transform: rotate(0) scale(1) } 40% { transform: rotate(-8deg) scale(1.08) } 70% { transform: rotate(6deg) scale(1.04) } 100% { transform: rotate(0) scale(1) } }
