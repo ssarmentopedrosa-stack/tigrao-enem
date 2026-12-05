@@ -15,7 +15,7 @@ import { estruturar } from "./resolucao";
 import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada } from "./retomar";
 import { avancar, continuar, iniciarFoco, lerPomo, mmss, pausar, restante, salvarPomo, type Pomo } from "./pomodoro";
 import { baixarArquivo, exportCode, importCode } from "./backup";
-import { energiaRpg, etapaRpg, metaRpg, NOME_RPG, TURNOS_RPG } from "./rpg";
+import { energiaRpg, etapaRpg, metaRpg, moverPorSetaRpg, NOME_RPG, podeMoverRpg, salaRpg, SALAS_RPG, TURNOS_RPG } from "./rpg";
 import {
   ACESSORIOS, NIVEIS_SUPERADO, POS_CLASSE, concluirMissao, equipar, extras, liberar, marcoCombo, registrarRecordes, registrarSuperado, useExtras, type Ctx,
 } from "./engaj";
@@ -1293,7 +1293,7 @@ function MapaRpg({ onBack, onPick }: { onBack: () => void; onPick: (tema: string
         <ul className="mt-3 space-y-1 rounded-xl bg-white/10 p-3 text-sm">
           <li>Cada acerto vale 1 carga para o reator.</li>
           <li>A cada par de acertos seguidos, você ganha 1 carga extra.</li>
-          <li>Termine a rota com a energia exigida pelo reator.</li>
+          <li>Responda aos desafios de uma sala para liberar a próxima.</li>
         </ul>
       </section>
       <section aria-labelledby="rpg-rotas" className="space-y-2">
@@ -1311,6 +1311,60 @@ function MapaRpg({ onBack, onPick }: { onBack: () => void; onPick: (tema: string
         </div>
       </section>
     </div>
+  );
+}
+
+function TabuleiroNave({ posicao, alvo, ultimaSala, onMover, onAbrir }: {
+  posicao: number; alvo: number; ultimaSala: number; onMover: (sala: number) => void; onAbrir: () => void;
+}) {
+  const mapa = useRef<HTMLElement>(null);
+  useEffect(() => { mapa.current?.focus({ preventScroll: true }); }, []);
+  const salaAtual = SALAS_RPG[posicao];
+  const salaAlvo = SALAS_RPG[alvo];
+
+  return (
+    <section ref={mapa} tabIndex={0} aria-labelledby="rpg-mapa-titulo" data-testid="rpg-mapa"
+      onKeyDown={(e) => {
+        if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+        e.preventDefault();
+        onMover(moverPorSetaRpg(posicao, e.key, alvo));
+      }}
+      className="rounded-3xl bg-noite p-4 text-white shadow-md outline-offset-2">
+      <h2 id="rpg-mapa-titulo" className="font-titulo text-2xl font-extrabold">Mapa da nave</h2>
+      <p className="text-sm text-white/90">Use as setas ou toque em uma sala conectada para mover o cadete.</p>
+
+      <div className="mt-4 grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] grid-rows-[minmax(6rem,auto)_1.5rem_minmax(6rem,auto)]">
+        <div aria-hidden="true" className={`col-start-3 row-start-2 mx-auto w-2 ${alvo >= 2 ? "bg-teal-claro" : "bg-white/20"}`} />
+        <div aria-hidden="true" className={`col-start-2 row-start-3 my-auto h-2 ${alvo >= 1 ? "bg-teal-claro" : "bg-white/20"}`} />
+        {SALAS_RPG.map((sala, indice) => {
+          const aqui = indice === posicao;
+          const ativa = indice <= ultimaSala;
+          const status = aqui ? "Você está aqui" : !ativa ? "Fora da rota" : indice > alvo ? "Trancada" : indice < alvo ? "Desafios concluídos" : "Liberada";
+          const podeMover = podeMoverRpg(posicao, indice, alvo);
+          const classes = aqui ? "bg-teal-claro text-noite ring-2 ring-teal-claro" : indice > alvo ? "bg-white/10 text-white/80" : "bg-azul text-white";
+          return (
+            <button key={sala.nome} type="button" disabled={!podeMover}
+              data-testid={`rpg-sala-${indice}`} aria-current={aqui ? "location" : undefined}
+              aria-label={`${sala.nome}, ${status}`}
+              className={`${sala.grade} ${classes} flex min-w-0 flex-col items-center justify-center rounded-2xl px-1.5 py-2 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ouro-claro enabled:cursor-pointer enabled:hover:ring-2 enabled:hover:ring-white`}
+              onClick={() => { onMover(indice); mapa.current?.focus({ preventScroll: true }); }}>
+              <span aria-hidden="true" className="text-xl">{aqui ? "🧑‍🚀" : indice > alvo && ativa ? "🔒" : sala.icone}</span>
+              <span className="font-titulo text-base font-extrabold leading-tight">{sala.nome}</span>
+              <span className="mt-1 text-xs leading-tight">{status}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <p role="status" className="mt-4 text-sm font-semibold">
+        Cadete no {salaAtual.nome}. {posicao !== alvo ? `O próximo desafio está em ${salaAlvo.nome}.` : "A sala está pronta para o desafio."}
+      </p>
+      {posicao === alvo && (
+        <button type="button" onClick={onAbrir} className="mt-3 min-h-11 w-full rounded-xl bg-ouro-claro px-3 py-2 text-sm font-extrabold text-noite">
+          Abrir desafio
+        </button>
+      )}
+    </section>
   );
 }
 
@@ -1341,6 +1395,10 @@ function QuizView(p: Quiz & {
   const total = sim ? SIMULADOS[mode].segundos : 0;
   const ret = p.retomada;
   const [i, setI] = useState(ret ? ret.respostas.length : 0);
+  const salaAlvo = salaRpg(i, questions.length);
+  const [posicaoRpg, setPosicaoRpg] = useState(() => salaRpg(Math.max(0, i - 1), questions.length));
+  const [salaAberta, setSalaAberta] = useState<number | null>(null);
+  const mapaVisivel = mode === "rpg" && salaAberta !== salaAlvo;
   const [chosen, setChosen] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [items, setItems] = useState<Item[]>(() => (ret ? ret.respostas.map((c, k) => ({ q: questions[k], chosen: c })) : []));
@@ -1455,7 +1513,7 @@ function QuizView(p: Quiz & {
     const io = new IntersectionObserver(([e]) => setAltsVisiveis(e.isIntersecting || e.boundingClientRect.top < 0), { threshold: 0.05 });
     io.observe(el);
     return () => io.disconnect();
-  }, [i, q?.id]);
+  }, [i, q?.id, mapaVisivel]);
   const irParaAlternativas = () => altsRef.current?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
 
   if (!q) {
@@ -1557,107 +1615,122 @@ function QuizView(p: Quiz & {
         )}
       </div>
 
-      {mode === "missao" && <CartaoMissao q={q} />}
-      {energia && <PainelExpedicao turno={i} total={questions.length} tema={p.topic} {...energia} />}
+      {mapaVisivel ? (
+        <TabuleiroNave posicao={posicaoRpg} alvo={salaAlvo} ultimaSala={salaRpg(questions.length - 1, questions.length)}
+          onMover={setPosicaoRpg} onAbrir={() => setSalaAberta(salaAlvo)} />
+      ) : (
+        <>
+          {mode === "missao" && <CartaoMissao q={q} />}
+          {energia && (
+            <>
+              <button type="button" onClick={() => { setSalaAberta(null); window.scrollTo(0, 0); }}
+                className="mb-2 inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-papel px-3 text-sm font-bold text-noite ring-1 ring-borda">
+                <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Ver mapa da nave
+              </button>
+              <PainelExpedicao turno={i} total={questions.length} tema={p.topic} {...energia} />
+            </>
+          )}
 
-      <div className="anim-pop rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
-        <div className="mb-2 flex flex-wrap gap-1.5 text-[0.6875rem] font-bold">
-          <span className={`${t.corClara} rounded-full px-2 py-0.5 text-tinta`}>{t.emoji} {q.area}</span>
-          <span className="rounded-full bg-ceu px-2 py-0.5 text-tinta/85">ENEM {q.year} · Q{q.number}</span>
-          {(mode === "revisao" || ehRevisao(q.id)) && <span className="rounded-full bg-laranja-claro px-2 py-0.5 text-laranja-escuro">🔁 revisão</span>}
-        </div>
-        <Enunciado q={q} className="text-[0.9375rem] leading-6" />
-        <div className="mt-2 text-[0.6875rem] text-tinta/70" data-testid="fonte-questao">{fonteQuestao(q)}</div>
-      </div>
+          <div className="anim-pop rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
+            <div className="mb-2 flex flex-wrap gap-1.5 text-[0.6875rem] font-bold">
+              <span className={`${t.corClara} rounded-full px-2 py-0.5 text-tinta`}>{t.emoji} {q.area}</span>
+              <span className="rounded-full bg-ceu px-2 py-0.5 text-tinta/85">ENEM {q.year} · Q{q.number}</span>
+              {(mode === "revisao" || ehRevisao(q.id)) && <span className="rounded-full bg-laranja-claro px-2 py-0.5 text-laranja-escuro">🔁 revisão</span>}
+            </div>
+            <Enunciado q={q} className="text-[0.9375rem] leading-6" />
+            <div className="mt-2 text-[0.6875rem] text-tinta/70" data-testid="fonte-questao">{fonteQuestao(q)}</div>
+          </div>
 
-      {!q.options && (
-        <div className="mt-3 rounded-3xl bg-papel p-3 shadow-sm ring-1 ring-borda">
-          <div className="text-[0.75rem] font-bold text-noite">Alternativas (na figura da prova):</div>
-          <Figuras q={q} only="alternativas" />
-        </div>
-      )}
-
-      {!revealed && !sim && ds.length === 0 && (
-        <div className="mt-3 rounded-3xl bg-ceu p-3 text-[0.75rem] leading-4 text-tinta/80" data-testid="sem-dica">
-          <Lightbulb className="mr-1 inline h-4 w-4 align-[-3px]" /> Sem Dica do Tigrão nesta questão: a resolução ainda não foi escrita. Depois de responder, o gabarito oficial aparece normalmente.
-        </div>
-      )}
-      {!revealed && ds.length > 0 && (
-        <div className="mt-3 rounded-3xl bg-ouro-claro p-3 ring-1 ring-laranja/40" data-testid="dicas">
-          {nDicas === 0 ? (
-            <button onClick={() => setNDicas(1)} className="flex w-full items-center gap-2 text-left text-[0.8125rem] font-bold text-laranja-escuro">
-              <Lightbulb className="h-5 w-5 shrink-0" /> Pedir uma Dica do Tigrão <span className="ml-auto text-[0.6875rem] font-semibold text-tinta/70">acerto vale {XP.acertoComDica[1]} XP</span>
-            </button>
-          ) : (
-            <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[0.8125rem] font-extrabold text-laranja-escuro"><Lightbulb className="h-5 w-5" /> Dica do Tigrão</div>
-              {ds.slice(0, nDicas).map((d, k) => <p key={k} className="text-[0.8125rem] leading-5">{inline(d)}</p>)}
-              {nDicas < ds.length && (
-                <button onClick={() => setNDicas(nDicas + 1)} className="rounded-full bg-papel px-3 py-1.5 text-[0.75rem] font-bold text-laranja-escuro ring-1 ring-laranja/40">
-                  Mais uma dica (acerto vale {XP.acertoComDica[Math.min(nDicas + 1, 2)]} XP)
-                </button>
-              )}
-              <p className="text-[0.625rem] leading-3 text-tinta/70">{q.explanation?.author === "IA" ? "Trecho da resolução gerada por IA, ainda não revisada pelo professor." : "Trecho da resolução escrita por IA (Chico), aguardando revisão do professor."}</p>
+          {!q.options && (
+            <div className="mt-3 rounded-3xl bg-papel p-3 shadow-sm ring-1 ring-borda">
+              <div className="text-[0.75rem] font-bold text-noite">Alternativas (na figura da prova):</div>
+              <Figuras q={q} only="alternativas" />
             </div>
           )}
-        </div>
-      )}
 
-      {sim && <p className="mt-3 text-center text-[0.6875rem] font-semibold text-tinta/75">Modo prova: gabarito e resolução só aparecem no final.</p>}
-
-      {longa && !altsVisiveis && !revealed && !chosen && (
-        <button onClick={irParaAlternativas} data-testid="ir-alternativas"
-          className="anim-sobe fixed bottom-4 [.com-pomo_&]:bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-noite px-4 py-2.5 text-[0.8125rem] font-extrabold text-white shadow-xl ring-2 ring-white">
-          <ArrowDown className="h-4 w-4" /> Ir para as alternativas
-        </button>
-      )}
-
-      <div ref={altsRef} className={`mt-3 scroll-mt-3 ${q.options ? "space-y-2.5" : "grid grid-cols-5 gap-2"}`} data-testid="alternativas">
-        {letras.map((o) => {
-          const isChosen = chosen === o.letter;
-          const isAns = o.letter === q.answer;
-          let cls = "bg-papel ring-borda";
-          if (sim && isChosen) cls = "bg-azul-claro ring-azul";
-          if (revealed && isAns) cls = "bg-teal-claro ring-teal";
-          if (revealed && isChosen && !isAns) cls = "bg-vermelho-claro ring-vermelho anim-shake";
-          return (
-            <button key={o.letter} onClick={() => choose(o.letter)} disabled={revealed} aria-label={`Alternativa ${o.letter}`}
-              className={`${cls} flex w-full items-start gap-3 rounded-2xl p-3 text-left ring-2 transition active:scale-[.98] ${q.options ? "" : "justify-center"}`}>
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl font-black ${revealed && isAns ? "bg-teal text-white" : revealed && isChosen ? "bg-vermelho text-white" : isChosen ? "bg-azul text-white" : "bg-ceu text-noite"}`}>
-                {o.letter}
-              </span>
-              {revealed && (isAns || isChosen) && (
-                <span className={`-ml-2 mt-1.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white ${isAns ? "bg-teal" : "bg-vermelho"}`} aria-label={isAns ? "resposta certa" : "sua resposta, errada"} data-testid={isAns ? "marca-certa" : "marca-errada"}>
-                  {isAns ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
-                </span>
+          {!revealed && !sim && ds.length === 0 && (
+            <div className="mt-3 rounded-3xl bg-ceu p-3 text-[0.75rem] leading-4 text-tinta/80" data-testid="sem-dica">
+              <Lightbulb className="mr-1 inline h-4 w-4 align-[-3px]" /> Sem Dica do Tigrão nesta questão: a resolução ainda não foi escrita. Depois de responder, o gabarito oficial aparece normalmente.
+            </div>
+          )}
+          {!revealed && ds.length > 0 && (
+            <div className="mt-3 rounded-3xl bg-ouro-claro p-3 ring-1 ring-laranja/40" data-testid="dicas">
+              {nDicas === 0 ? (
+                <button onClick={() => setNDicas(1)} className="flex w-full items-center gap-2 text-left text-[0.8125rem] font-bold text-laranja-escuro">
+                  <Lightbulb className="h-5 w-5 shrink-0" /> Pedir uma Dica do Tigrão <span className="ml-auto text-[0.6875rem] font-semibold text-tinta/70">acerto vale {XP.acertoComDica[1]} XP</span>
+                </button>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-[0.8125rem] font-extrabold text-laranja-escuro"><Lightbulb className="h-5 w-5" /> Dica do Tigrão</div>
+                  {ds.slice(0, nDicas).map((d, k) => <p key={k} className="text-[0.8125rem] leading-5">{inline(d)}</p>)}
+                  {nDicas < ds.length && (
+                    <button onClick={() => setNDicas(nDicas + 1)} className="rounded-full bg-papel px-3 py-1.5 text-[0.75rem] font-bold text-laranja-escuro ring-1 ring-laranja/40">
+                      Mais uma dica (acerto vale {XP.acertoComDica[Math.min(nDicas + 1, 2)]} XP)
+                    </button>
+                  )}
+                  <p className="text-[0.625rem] leading-3 text-tinta/70">{q.explanation?.author === "IA" ? "Trecho da resolução gerada por IA, ainda não revisada pelo professor." : "Trecho da resolução escrita por IA (Chico), aguardando revisão do professor."}</p>
+                </div>
               )}
-              {(o.text || o.img) && (
-                <span className="pt-1 text-[0.875rem] leading-5">
-                  {o.text}
-                  {o.img && <img src={o.img.src} alt={`Alternativa ${o.letter}`} width={o.img.width} height={o.img.height} loading="lazy" className="mt-1 block h-auto max-h-40 w-auto max-w-full rounded-lg bg-white" />}
-                </span>
-              )}
+            </div>
+          )}
+
+          {sim && <p className="mt-3 text-center text-[0.6875rem] font-semibold text-tinta/75">Modo prova: gabarito e resolução só aparecem no final.</p>}
+
+          {longa && !altsVisiveis && !revealed && !chosen && (
+            <button onClick={irParaAlternativas} data-testid="ir-alternativas"
+              className="anim-sobe fixed bottom-4 [.com-pomo_&]:bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-noite px-4 py-2.5 text-[0.8125rem] font-extrabold text-white shadow-xl ring-2 ring-white">
+              <ArrowDown className="h-4 w-4" /> Ir para as alternativas
             </button>
-          );
-        })}
-      </div>
+          )}
 
-      {!sim && revealed && (
-        <div ref={feedbackRef} className="anim-pop mt-4 scroll-mt-3 space-y-3">
-          <ReacaoTigrao q={q} correct={correct} gain={gain} sorte={frase.sorte} titulo={correct ? frase.ok : frase.erro} nDicas={nDicas} marco={marco} />
-          <Resolucao q={q} />
-        </div>
-      )}
+          <div ref={altsRef} className={`mt-3 scroll-mt-3 ${q.options ? "space-y-2.5" : "grid grid-cols-5 gap-2"}`} data-testid="alternativas">
+            {letras.map((o) => {
+              const isChosen = chosen === o.letter;
+              const isAns = o.letter === q.answer;
+              let cls = "bg-papel ring-borda";
+              if (sim && isChosen) cls = "bg-azul-claro ring-azul";
+              if (revealed && isAns) cls = "bg-teal-claro ring-teal";
+              if (revealed && isChosen && !isAns) cls = "bg-vermelho-claro ring-vermelho anim-shake";
+              return (
+                <button key={o.letter} onClick={() => choose(o.letter)} disabled={revealed} aria-label={`Alternativa ${o.letter}`}
+                  className={`${cls} flex w-full items-start gap-3 rounded-2xl p-3 text-left ring-2 transition active:scale-[.98] ${q.options ? "" : "justify-center"}`}>
+                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl font-black ${revealed && isAns ? "bg-teal text-white" : revealed && isChosen ? "bg-vermelho text-white" : isChosen ? "bg-azul text-white" : "bg-ceu text-noite"}`}>
+                    {o.letter}
+                  </span>
+                  {revealed && (isAns || isChosen) && (
+                    <span className={`-ml-2 mt-1.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white ${isAns ? "bg-teal" : "bg-vermelho"}`} aria-label={isAns ? "resposta certa" : "sua resposta, errada"} data-testid={isAns ? "marca-certa" : "marca-errada"}>
+                      {isAns ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+                    </span>
+                  )}
+                  {(o.text || o.img) && (
+                    <span className="pt-1 text-[0.875rem] leading-5">
+                      {o.text}
+                      {o.img && <img src={o.img.src} alt={`Alternativa ${o.letter}`} width={o.img.width} height={o.img.height} loading="lazy" className="mt-1 block h-auto max-h-40 w-auto max-w-full rounded-lg bg-white" />}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-      {(revealed || (sim && chosen)) && (
-        <button onClick={() => avancar(chosen)} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-azul py-3.5 font-titulo text-lg font-extrabold text-white shadow-md active:scale-95">
-          {ultima ? "Ver resultado" : sim ? "Confirmar e seguir" : "Próxima questão"} <ChevronRight className="h-5 w-5" />
-        </button>
-      )}
-      {sim && !chosen && (
-        <button onClick={() => avancar(null)} className="mt-4 w-full rounded-full bg-papel py-3 text-sm font-bold text-tinta/80 ring-1 ring-borda">
-          {ultima ? "Deixar em branco e ver resultado" : "Pular (deixar em branco)"}
-        </button>
+          {!sim && revealed && (
+            <div ref={feedbackRef} className="anim-pop mt-4 scroll-mt-3 space-y-3">
+              <ReacaoTigrao q={q} correct={correct} gain={gain} sorte={frase.sorte} titulo={correct ? frase.ok : frase.erro} nDicas={nDicas} marco={marco} />
+              <Resolucao q={q} />
+            </div>
+          )}
+
+          {(revealed || (sim && chosen)) && (
+            <button onClick={() => avancar(chosen)} className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-azul py-3.5 font-titulo text-lg font-extrabold text-white shadow-md active:scale-95">
+              {ultima ? "Ver resultado" : sim ? "Confirmar e seguir" : mode === "rpg" && salaRpg(i + 1, questions.length) !== salaAlvo ? "Voltar ao mapa" : "Próxima questão"} <ChevronRight className="h-5 w-5" />
+            </button>
+          )}
+          {sim && !chosen && (
+            <button onClick={() => avancar(null)} className="mt-4 w-full rounded-full bg-papel py-3 text-sm font-bold text-tinta/80 ring-1 ring-borda">
+              {ultima ? "Deixar em branco e ver resultado" : "Pular (deixar em branco)"}
+            </button>
+          )}
+        </>
       )}
     </div>
   );
