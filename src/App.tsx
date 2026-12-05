@@ -9,7 +9,7 @@ import { LETTERS, MATERIA, QUESTIONS, TOPICS, byTopic, dicas, figuraAlt, plural,
 import {
   ALL_BADGES, CHANCE_SURPRESA, DOMINIO, LEVELS, META_DIARIA, NIVEIS_DOMINIO, SIMULADOS, XP, addDays, badgeLabel, dominioSub, dominioTema, dueReviews, folgaDisponivel,
   levelOf, xpTotal, load, missoes, nivelDominio, practiceSet, proximoPasso, registerAnswer, registerPomodoro, registerSimulado, POMO_LIMITES, type PomoCfg, reviewSet, save, scheduledReviews, simuladoDisponivel,
-  simuladoSet, smartSet, missaoSet, subtemas, temaMaisFraco, topicStats, weekId, type Gain, type SimKind, type State,
+  simuladoSet, smartSet, missaoSet, semanasDeEstudo, subtemas, temaMaisFraco, topicStats, weekId, type Gain, type SimKind, type State,
 } from "./game";
 import { estruturar } from "./resolucao";
 import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada } from "./retomar";
@@ -789,6 +789,64 @@ function avancosDaSemana(log: State["log"], agora: Date) {
   }).sort((a, b) => (b.para - b.de) - (a.para - a.de)).slice(0, 3);
 }
 
+function GraficoAcertos({ state }: { state: State }) {
+  const semanas = semanasDeEstudo();
+  const dados = semanas.map((inicio) => {
+    const total = state.acertosPorSemana[inicio];
+    return { inicio, total, pct: total ? Math.round(total.acertos * 100 / total.respondidas) : null };
+  });
+  const [selecionada, setSelecionada] = useState<string | null>(null);
+  const selecionado = dados.find(({ inicio }) => inicio === selecionada) ?? [...dados].reverse().find(({ total }) => !!total);
+  const fimSelecionado = selecionado ? addDays(6, new Date(`${selecionado.inicio}T12:00:00`)) : null;
+
+  return (
+    <section aria-labelledby="grafico-acertos-titulo" data-testid="grafico-acertos"
+      className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
+      <h2 id="grafico-acertos-titulo" className="font-titulo text-xl font-extrabold text-noite">Acertos por semana</h2>
+      <p className="mt-0.5 text-xs font-semibold text-tinta/80">{MATERIA.nome} · últimas 8 semanas</p>
+      {selecionado && fimSelecionado ? (
+        <>
+          <div className="relative mt-3">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-7 top-5 flex flex-col justify-between">
+              <div className="border-t border-borda" />
+              <div className="border-t border-dashed border-borda" />
+              <div className="border-t border-borda" />
+            </div>
+            <div role="group" aria-label="Selecione uma semana para ver os acertos" className="relative grid grid-cols-8 gap-1">
+              {dados.map(({ inicio, total, pct }) => {
+                const ativo = selecionado.inicio === inicio;
+                return (
+                  <button key={inicio} type="button" aria-pressed={ativo}
+                    aria-label={`Semana de ${dataCurta(inicio)}, ${total ? `${pct}% de acertos, ${total.acertos} de ${total.respondidas}` : "sem respostas"}`}
+                    className={`grid min-w-0 grid-rows-[1.25rem_7rem_1.75rem] items-center rounded-xl text-center outline-offset-2 hover:bg-azul-claro ${ativo ? "bg-azul-claro/60" : ""}`}
+                    onClick={() => setSelecionada(inicio)}>
+                    <span aria-hidden="true" className="text-[0.625rem] font-extrabold text-noite sm:text-xs">{pct === null ? "—" : `${pct}%`}</span>
+                    <span aria-hidden="true" className="flex h-full items-end justify-center">
+                      {pct !== null && (
+                        <span className={`min-h-0.5 w-3/5 max-w-10 rounded-t-md ${ativo ? "bg-azul" : "bg-teal"}`}
+                          style={{ height: `${pct}%` }} />
+                      )}
+                    </span>
+                    <span aria-hidden="true" className="text-[0.625rem] font-bold tabular-nums text-tinta/90 sm:text-xs">{dataCurta(inicio)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <p role="status" className="mt-3 rounded-xl bg-azul-claro px-3 py-2 text-sm text-noite">
+            <strong>{dataCurta(selecionado.inicio)} a {dataCurta(fimSelecionado)}</strong>
+            {" · "}
+            {selecionado.total ? `${selecionado.total.acertos} de ${selecionado.total.respondidas} respostas certas (${selecionado.pct}%)` : "Semana sem respostas registradas"}
+          </p>
+          <p className="mt-2 text-xs text-tinta/80">Cada semana começa na segunda. Semanas anteriores à atualização usam o histórico disponível.</p>
+        </>
+      ) : (
+        <p className="mt-3 text-sm text-tinta/80">Responda uma questão nesta disciplina para começar a acompanhar seus acertos.</p>
+      )}
+    </section>
+  );
+}
+
 function EvolucaoSemana({ state }: { state: State }) {
   const hoje = new Date();
   const semana = state.week.id === weekId(hoje) ? state.week : null;
@@ -876,6 +934,7 @@ function Dominio({ state, onBack, onPick, onRevisao, onSimulado }: { state: Stat
         </div>
       </div>
       <EvolucaoSemana state={state} />
+      <GraficoAcertos state={state} />
       <div className="rounded-3xl bg-papel p-3 text-[0.75rem] leading-4 text-tinta shadow-sm ring-1 ring-borda" data-testid="regras-nivel">
         <div className="mb-1.5 font-extrabold text-noite">Como o nível de cada tema é calculado</div>
         <p className="mb-2">Conta só as suas <b>últimas {DOMINIO.janelaTema} questões diferentes</b> de cada tema: responder mais não sobe o nível, acertar sim.</p>
