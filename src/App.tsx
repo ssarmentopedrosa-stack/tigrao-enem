@@ -7,9 +7,9 @@ import { baixarIcs, setLembrete, useLembreteWeb } from "./calendario";
 import { SOM_PADRAO, setModoProva, setSomPrefs, haptico, tocar, useSom, vibracaoSuportada, vibrar, type Som } from "./som";
 import { LETTERS, MATERIA, QUESTIONS, TOPICS, byTopic, dicas, figuraAlt, plural, topicInfo, type Option, type Question } from "./data";
 import {
-  ALL_BADGES, CHANCE_SURPRESA, DOMINIO, LEVELS, META_DIARIA, NIVEIS_DOMINIO, SIMULADOS, XP, badgeLabel, dominioSub, dominioTema, dueReviews, folgaDisponivel,
+  ALL_BADGES, CHANCE_SURPRESA, DOMINIO, LEVELS, META_DIARIA, NIVEIS_DOMINIO, SIMULADOS, XP, addDays, badgeLabel, dominioSub, dominioTema, dueReviews, folgaDisponivel,
   levelOf, xpTotal, load, missoes, nivelDominio, practiceSet, proximoPasso, registerAnswer, registerPomodoro, registerSimulado, POMO_LIMITES, type PomoCfg, reviewSet, save, scheduledReviews, simuladoDisponivel,
-  simuladoSet, smartSet, missaoSet, subtemas, temaMaisFraco, topicStats, type Gain, type SimKind, type State,
+  simuladoSet, smartSet, missaoSet, subtemas, temaMaisFraco, topicStats, weekId, type Gain, type SimKind, type State,
 } from "./game";
 import { estruturar } from "./resolucao";
 import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada } from "./retomar";
@@ -757,6 +757,83 @@ function Temas({ state, onBack, onPick }: { state: State; onBack: () => void; on
 }
 
 /* ---------- DOMÍNIO ---------- */
+function avancosDaSemana(log: State["log"], agora: Date) {
+  const inicioAtual = weekId(agora);
+  const inicioAnterior = addDays(-7, new Date(`${inicioAtual}T12:00:00`));
+  const hoje = addDays(0, agora);
+  const atual = new Map<string, Map<string, boolean>>();
+  const anterior = new Map<string, Map<string, boolean>>();
+
+  for (const { id, area, ok, t } of log) {
+    const data = new Date(t);
+    if (!Number.isFinite(data.getTime())) continue;
+    const dia = addDays(0, data);
+    if (dia < inicioAnterior || dia > hoje) continue;
+    const semana = dia >= inicioAtual ? atual : anterior;
+    const questoes = semana.get(area) ?? new Map<string, boolean>();
+    // O histórico está em ordem de resposta. Para cada questão, vale a última da semana.
+    questoes.set(id, ok);
+    semana.set(area, questoes);
+  }
+
+  const percentual = (questoes: Map<string, boolean>) =>
+    Math.round([...questoes.values()].filter(Boolean).length * 100 / questoes.size);
+
+  return TOPICS.flatMap(({ name, emoji }) => {
+    const antes = anterior.get(name);
+    const depois = atual.get(name);
+    if (!antes || antes.size < 3 || !depois || depois.size < 3) return [];
+    const de = percentual(antes);
+    const para = percentual(depois);
+    return para > de ? [{ name, emoji, de, para }] : [];
+  }).sort((a, b) => (b.para - b.de) - (a.para - a.de)).slice(0, 3);
+}
+
+function EvolucaoSemana({ state }: { state: State }) {
+  const hoje = new Date();
+  const semana = state.week.id === weekId(hoje) ? state.week : null;
+  const avancos = avancosDaSemana(state.log, hoje);
+  const indicadores = [
+    { rotulo: "questões respondidas", valor: semana?.answered ?? 0 },
+    { rotulo: "dias de estudo", valor: semana?.days.length ?? 0 },
+    { rotulo: "acertos em revisão", valor: semana?.revisaoAcertos ?? 0 },
+  ];
+  return (
+    <section aria-labelledby="evolucao-titulo" data-testid="evolucao-semana"
+      className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
+      <h2 id="evolucao-titulo" className="flex items-center gap-2 font-titulo text-xl font-extrabold text-noite">
+        <CalendarCheck aria-hidden="true" className="h-5 w-5 shrink-0 text-azul" />
+        Minha semana
+      </h2>
+      <p className="mt-0.5 text-xs font-semibold text-tinta/80">{MATERIA.nome} · desde segunda-feira</p>
+      <dl className="mt-3 grid grid-cols-3 gap-2">
+        {indicadores.map(({ rotulo, valor }) => (
+          <div key={rotulo} className="min-w-0 rounded-2xl bg-azul-claro px-2 py-2.5 text-center text-noite">
+            <dt className="break-words text-xs font-semibold leading-4">{rotulo}</dt>
+            <dd className="font-titulo text-2xl font-extrabold">{valor}</dd>
+          </div>
+        ))}
+      </dl>
+      {avancos.length > 0 ? (
+        <div className="mt-4 border-t border-borda pt-3">
+          <h3 className="text-sm font-extrabold text-noite">Maiores avanços</h3>
+          <ul className="mt-1 space-y-1">
+            {avancos.map(({ name, emoji, de, para }) => (
+              <li key={name} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm font-semibold">
+                <span>{emoji} {name}</span>
+                <span className="whitespace-nowrap text-teal">De {de}% para {para}%</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-tinta/80">Compara o histórico recente com a semana passada. Cada tema precisa de 3 questões diferentes em cada semana.</p>
+        </div>
+      ) : !semana?.answered && (
+        <p className="mt-3 text-sm text-tinta/80">O resumo da semana começa com a sua primeira resposta nesta matéria.</p>
+      )}
+    </section>
+  );
+}
+
 function Dominio({ state, onBack, onPick, onRevisao, onSimulado }: { state: State; onBack: () => void; onPick: (t: string) => void; onRevisao: () => void; onSimulado: () => void }) {
   const fraco = temaMaisFraco(state);
   const [aberto, setAberto] = useState<string | null>(null);
@@ -798,6 +875,7 @@ function Dominio({ state, onBack, onPick, onRevisao, onSimulado }: { state: Stat
           </button>
         </div>
       </div>
+      <EvolucaoSemana state={state} />
       <div className="rounded-3xl bg-papel p-3 text-[0.75rem] leading-4 text-tinta shadow-sm ring-1 ring-borda" data-testid="regras-nivel">
         <div className="mb-1.5 font-extrabold text-noite">Como o nível de cada tema é calculado</div>
         <p className="mb-2">Conta só as suas <b>últimas {DOMINIO.janelaTema} questões diferentes</b> de cada tema: responder mais não sobe o nível, acertar sim.</p>
