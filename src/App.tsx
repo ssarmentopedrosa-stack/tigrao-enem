@@ -53,7 +53,7 @@ function registrarRespostaDaTurma(q: Question, acerto: boolean) {
   registrarAtividade({ tipo: "resposta", materia, tema: tema.trim().slice(0, 100) || materia, acerto });
 }
 
-export default function App({ onTrocar, onTurmas }: { onTrocar?: () => void; onTurmas?: () => void }) {
+export default function App({ onTrocar, onTurmas, onCaca }: { onTrocar?: () => void; onTurmas?: () => void; onCaca?: () => void }) {
   const [state, setState] = useState<State>(() => load());
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [pendente, setPendente] = useState<Retomada | null>(() => lerRetomada((m) => SIMULADOS[m as SimKind]?.segundos ?? 0));
@@ -154,7 +154,7 @@ export default function App({ onTrocar, onTurmas }: { onTrocar?: () => void; onT
       {screen.name === "home" && (
         <Home state={state} onTemas={() => setScreen({ name: "temas" })} onSimulado={startSimulado} onRevisao={startRevisao} onMix={() => startPratica(null)}
           onInteligente={startInteligente} onRapido={startRapido} setState={setState} onConquistas={() => setScreen({ name: "conquistas" })} onDominio={() => setScreen({ name: "dominio" })}
-          onAjustes={() => setScreen({ name: "ajustes" })} onTurmas={onTurmas} onTrocar={onTrocar} onPomodoro={comecarFoco} onMissao={startMissao} onRpg={abrirRpg} onArmario={() => setScreen({ name: "armario" })} />
+          onAjustes={() => setScreen({ name: "ajustes" })} onTurmas={onTurmas} onCaca={onCaca} onTrocar={onTrocar} onPomodoro={comecarFoco} onMissao={startMissao} onRpg={abrirRpg} onArmario={() => setScreen({ name: "armario" })} />
       )}
       {screen.name === "mapa-rpg" && <MapaRpg onBack={home} onPick={startRpg} onEstacao={() => setScreen({ name: "estacao" })} />}
       {screen.name === "estacao" && <Estacao onBack={abrirRpg} />}
@@ -573,7 +573,7 @@ function LegendaFaixas() {
 /* ---------- HOME ---------- */
 function Home(p: {
   state: State; onTemas: () => void; onSimulado: (k: SimKind) => void; onRevisao: () => void; onMix: () => void; onInteligente: () => void;
-  onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onTurmas?: () => void; onPomodoro: () => void; onMissao: () => void; onRpg: () => void; onArmario: () => void;
+  onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onTurmas?: () => void; onCaca?: () => void; onPomodoro: () => void; onMissao: () => void; onRpg: () => void; onArmario: () => void;
 }) {
   const { state } = p;
   const ex = useExtras();
@@ -699,6 +699,9 @@ function Home(p: {
         </span>
         <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0" />
       </button>
+
+      {p.onCaca && <BigButton wide onClick={p.onCaca} cor="bg-roxo" icon={<span aria-hidden="true" className="text-2xl">🔎</span>}
+        titulo="Caça-palavras do Tigrão" sub="Jogue o desafio do dia ou escolha uma disciplina." />}
 
       {p.onTurmas && <button type="button" onClick={p.onTurmas} className="min-h-11 w-full rounded-2xl bg-papel px-4 py-2 text-left text-sm font-extrabold text-noite ring-1 ring-borda">Turmas e Painel do Professor</button>}
 
