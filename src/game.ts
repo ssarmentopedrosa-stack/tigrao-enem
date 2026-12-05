@@ -50,6 +50,7 @@ export type Answer = { correct: boolean; attempts: number; everCorrect: boolean;
 export type ReviewItem = { box: number; due: string };
 export type SimuladoResult = { date: string; score: number; total: number; seconds: number; kind: SimKind };
 export type LogItem = { id: string; area: string; content: string | null; ok: boolean; t: string };
+export type AcertosSemana = { respondidas: number; acertos: number };
 export type Week = { id: string; answered: number; days: string[]; simulados: number; revisaoAcertos: number; paid: string[]; focus: string; focusAcertos: number; pomoMaxDia?: number };
 /** Durações do Pomodoro em minutos (ajustáveis em Ajustes). */
 export type PomoCfg = { foco: number; pausa: number; longa: number };
@@ -71,6 +72,7 @@ export type State = {
   recent: string[];
   log: LogItem[];
   week: Week;
+  acertosPorSemana: Record<string, AcertosSemana>;
   prefs: { fonte: 0 | 1 | 2; pomo: PomoCfg };
   /** Pomodoros concluídos (ciclos de foco completos): hoje e no total. */
   pomodoro: { date: string; hoje: number; total: number };
@@ -92,6 +94,43 @@ export const weekId = (d = new Date()) => {
   return iso(x);
 };
 
+export function semanasDeEstudo(hoje = new Date()) {
+  const segunda = new Date(`${weekId(hoje)}T12:00:00`);
+  return Array.from({ length: 8 }, (_, indice) => addDays((indice - 7) * 7, segunda));
+}
+
+function contarRespostaSemanal(semana: AcertosSemana | undefined, acertou: boolean): AcertosSemana {
+  return {
+    respondidas: (semana?.respondidas ?? 0) + 1,
+    acertos: (semana?.acertos ?? 0) + Number(acertou),
+  };
+}
+
+function normalizarAcertosPorSemana(historico: State["acertosPorSemana"] | undefined, log: LogItem[]) {
+  const semanas = new Set(semanasDeEstudo());
+  const totais: State["acertosPorSemana"] = {};
+  if (historico && typeof historico === "object" && !Array.isArray(historico)) {
+    for (const semana of semanas) {
+      const total = historico[semana];
+      if (total && Number.isSafeInteger(total.respondidas) && Number.isSafeInteger(total.acertos)
+        && total.respondidas > 0 && total.acertos >= 0 && total.acertos <= total.respondidas) {
+        totais[semana] = total;
+      }
+    }
+    return totais;
+  }
+
+  // Progresso anterior ao gráfico só tem os registros que ainda estão no histórico.
+  for (const resposta of log) {
+    if (typeof resposta?.t !== "string" || typeof resposta.ok !== "boolean") continue;
+    const data = new Date(resposta.t);
+    if (!Number.isFinite(data.getTime())) continue;
+    const semana = weekId(data);
+    if (semanas.has(semana)) totais[semana] = contarRespostaSemanal(totais[semana], resposta.ok);
+  }
+  return totais;
+}
+
 export const emptyState = (): State => ({
   schema: 2,
   xp: 0,
@@ -105,6 +144,7 @@ export const emptyState = (): State => ({
   superados: [],
   recent: [],
   log: [],
+  acertosPorSemana: {},
   week: { id: weekId(), answered: 0, days: [], simulados: 0, revisaoAcertos: 0, paid: [], focus: TOPICS[0].name, focusAcertos: 0 },
   prefs: { fonte: 0, pomo: { ...POMO_PADRAO } },
   pomodoro: { date: today(), hoje: 0, total: 0 },
@@ -208,6 +248,7 @@ export function normalize(raw: Partial<State> & Record<string, unknown>): State 
       .map(([id, a]) => ({ id, area: qById.get(id)!.area, content: qById.get(id)!.content, ok: a.correct, t: a.lastAt }))
       .sort((x, y) => x.t.localeCompare(y.t));
   }
+  s.acertosPorSemana = normalizarAcertosPorSemana(raw.acertosPorSemana, s.log);
   s.simulados = (s.simulados ?? []).map((r) => ({ ...r, kind: r.kind ?? "mini" }));
   s.review = s.review ?? {};
   if (!Array.isArray(raw.superados)) s.superados = Object.entries(s.review).filter(([, r]) => r.box >= 1).map(([id]) => id);
@@ -365,13 +406,17 @@ export function registerAnswer(prev: State, q: Question, correct: boolean, orige
   const lvlBefore = levelOf(xpTotal(prev)).index;
   const domAntes = nivelDominio(dominioTema(s, q.area));
   const a = s.answers[q.id];
-  const t = today();
+  const agora = new Date();
+  const t = iso(agora);
+  const momento = agora.toISOString();
+  const semana = weekId(agora);
   s.answers[q.id] = {
-    correct, attempts: (a?.attempts ?? 0) + 1, everCorrect: Boolean(a?.everCorrect) || correct, lastAt: new Date().toISOString(),
+    correct, attempts: (a?.attempts ?? 0) + 1, everCorrect: Boolean(a?.everCorrect) || correct, lastAt: momento,
     hist: [...(a?.hist ?? []), correct].slice(-3),
   };
   s.recent = [q.id, ...s.recent.filter((x) => x !== q.id)].slice(0, 40);
-  s.log = [...s.log, { id: q.id, area: q.area, content: q.content, ok: correct, t: new Date().toISOString() }].slice(-400);
+  s.log = [...s.log, { id: q.id, area: q.area, content: q.content, ok: correct, t: momento }].slice(-400);
+  s.acertosPorSemana[semana] = contarRespostaSemanal(s.acertosPorSemana[semana], correct);
 
   // revisão espaçada dos erros
   const r = s.review[q.id];
