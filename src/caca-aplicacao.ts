@@ -265,6 +265,62 @@ const CASOS: Record<string, Caso> = {
   ],
 };
 
+const CASOS_ALTERNATIVOS: Record<string, Caso> = {
+  Constituição: [
+    "Uma redação discute a falta de material acessível para estudantes com deficiência. Como o direito à educação pode fortalecer o argumento?",
+    "Relacionando o direito às adaptações que permitem estudar em condições de acesso.", "Concluindo que a matrícula, sozinha, garante a inclusão.", "Colocando o artigo no texto sem relacioná-lo às barreiras.",
+    "Reconheça o direito e explique que adaptações e recursos tornam possível exercê-lo em situações concretas.",
+  ],
+  "Quarto de Despejo": [
+    "O enunciado pede um argumento sobre moradia precária nas cidades. Como usar o diário de Carolina Maria de Jesus?",
+    "Associando o relato da vida na favela à exclusão urbana e à falta de serviços básicos.", "Tratando o diário como um censo de todas as cidades brasileiras.", "Mencionando apenas que Carolina Maria de Jesus foi uma escritora famosa.",
+    "A experiência narrada dá concretude ao problema social. A análise precisa mostrar sua ligação com a moradia e a estrutura da cidade.",
+  ],
+  "Paulo Freire": [
+    "Um grêmio quer melhorar a participação dos alunos nas decisões da escola. Qual ação se aproxima da ideia de diálogo de Paulo Freire?",
+    "Criar rodas de escuta e construir propostas a partir dos problemas relatados pelos estudantes.", "Deixar que somente a direção defina as propostas da turma.", "Pedir aos alunos que copiem regras de participação já prontas.",
+    "O diálogo cria espaço para ouvir experiências, investigar problemas em conjunto e construir soluções.",
+  ],
+  "Milton Santos": [
+    "Um município passou a vender pela internet, mas negócios sem conexão estável continuam excluídos. Qual leitura pode ser sustentada com Milton Santos?",
+    "A integração ao mercado pode gerar oportunidades e aprofundar diferenças de acesso ao mesmo tempo.", "A venda online distribui oportunidades de modo idêntico em qualquer território.", "A conexão resolve todas as desigualdades sem outras ações.",
+    "A globalização aproxima mercados, mas as oportunidades dependem da infraestrutura e da posição de cada grupo nesse processo.",
+  ],
+  Estatuto: [
+    "Uma redação trata de adolescentes que não conseguem atendimento de saúde perto de casa. Como usar o Estatuto da Criança e do Adolescente?",
+    "Ligar a proteção integral à necessidade de garantir acesso efetivo aos serviços de saúde.", "Concluir que citar a lei basta para demonstrar que o atendimento funciona.", "Tratar o acesso à saúde como uma questão apenas de preferência individual.",
+    "O Estatuto ajuda a fundamentar a garantia de direitos. Para aplicar o repertório, ligue essa garantia ao obstáculo concreto discutido no texto.",
+  ],
+  "Ailton Krenak": [
+    "Uma redação discute os efeitos de um garimpo sobre a água e a vida de comunidades. Qual argumento se aproxima de Ailton Krenak?",
+    "Considerar a integridade do ambiente e o modo de vida das comunidades como questões interligadas.", "Reduzir a questão a quanto ouro pode ser extraído.", "Avaliar os efeitos sobre a água como irrelevantes para as pessoas.",
+    "O pensamento de Krenak permite discutir a interdependência entre ambiente, cultura e vida coletiva.",
+  ],
+  Desenvolvimento: [
+    "Um município gera empregos, mas o transporte caro dificulta o acesso a eles. Qual pergunta dialoga com Amartya Sen?",
+    "Quem consegue transformar a existência de vagas em oportunidades reais de trabalho?", "Quantas vagas existem, independentemente de quem consegue chegar até elas?", "Qual empresa é a mais conhecida da cidade?",
+    "A existência formal de vagas não garante a liberdade efetiva de ocupá-las. As condições de acesso fazem parte da análise.",
+  ],
+  Modernidade: [
+    "Uma redação discute a instabilidade de vínculos nas redes sociais. Qual uso do conceito de Bauman é mais pertinente?",
+    "Vincular a ideia de fluidez a exemplos de vínculos que se formam e se desfazem rapidamente.", "Afirmar que vínculos estáveis desapareceram de toda a sociedade.", "Trocar a explicação do problema pelo nome do autor.",
+    "O repertório funciona ao iluminar o fenômeno discutido com exemplos concretos, sem transformar o conceito em uma explicação universal.",
+  ],
+};
+
+function alternativasDoCaso(caso: Caso, variacao: string) {
+  const [enunciado, certa, distrator1, distrator2, explicacao] = caso;
+  const alternativas = [certa, distrator1, distrator2];
+  const rotacao = [...variacao].reduce((n, c) => (31 * n + c.charCodeAt(0)) % 3, 0);
+  return { enunciado, certa, explicacao, alternativas: [...alternativas.slice(rotacao), ...alternativas.slice(0, rotacao)] };
+}
+
+export function perguntaRevanche(termo: string, recuperado: boolean, dia: string) {
+  if (!Object.hasOwn(CASOS, termo)) return null;
+  const caso = !recuperado && Object.hasOwn(CASOS_ALTERNATIVOS, termo) ? CASOS_ALTERNATIVOS[termo] : CASOS[termo];
+  return alternativasDoCaso(caso, termo + dia);
+}
+
 export function escolherAplicacao(desafio: DesafioCaca, grade: GradeCaca) {
   const disponiveis = grade.termos.filter((palavra) => Object.hasOwn(CASOS, palavra.termo));
   // O repertório aparece em todas as rodadas diárias. Os treinos usam a disciplina escolhida.

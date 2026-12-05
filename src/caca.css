@@ -39,6 +39,7 @@
   background: linear-gradient(125deg, #473070, #352153);
 }
 
+.caca-revanche-menu { background: #2e254b; border-color: #74589f; }
 .caca-recorde { color: #ffe0a1; font-size: .84rem; font-weight: 800; }
 .caca-categorias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .65rem; }
 .caca-categorias button, .caca-acao, .caca-secundario {

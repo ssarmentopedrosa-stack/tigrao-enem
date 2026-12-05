@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import CacaResultado from "./CacaResultado";
+import CacaRevanche from "./CacaRevanche";
+import { agendarRevanche, listarRevanches, type Revanche } from "./caca-revanche";
 import { escolherAplicacao } from "./caca-aplicacao";
 import { categoriaCaca, DISCIPLINAS_CACA, type DisciplinaCaca } from "./caca-banco";
 import { codigoCaca, diaCaca, gerarTreinoCaca, identificarCaca, linhaCaca, montarGradeCaca, type DesafioCaca } from "./caca-grade";
@@ -29,8 +31,21 @@ function salvarRecorde(dia: string, resultado: Recorde) {
 export default function CacaPalavras({ inicial, onBack }: { inicial: DesafioCaca | null; onBack: () => void }) {
   const [desafio, setDesafio] = useState<DesafioCaca | null>(inicial);
   const [rodada, setRodada] = useState(0);
+  const [revanche, setRevanche] = useState<Revanche[] | null>(null);
   const hoje = diaCaca();
-  const recorde = recordeLocal(hoje);
+  const recorde = !desafio && !revanche ? recordeLocal(hoje) : null;
+  const itens = !desafio && !revanche ? listarRevanches() : [];
+  const pendentes = itens.filter((item) => item.etapa < 2 && item.disponivel <= hoje);
+  const marcas = itens.filter((item) => item.etapa === 2).length;
+  const futura = itens.find((item) => item.etapa < 2 && item.disponivel > hoje);
+  function abrirRevanche(termo?: string) {
+    const fila = listarRevanches().filter((item) => item.etapa < 2 && item.disponivel <= diaCaca());
+    if (!fila.length) return;
+    const prioridade = fila.findIndex((item) => item.termo === termo);
+    if (prioridade > 0) fila.unshift(...fila.splice(prioridade, 1));
+    abrir(null);
+    setRevanche(fila);
+  }
   function abrir(proximo: DesafioCaca | null) {
     setDesafio(proximo);
     setRodada((r) => r + 1);
@@ -43,13 +58,15 @@ export default function CacaPalavras({ inicial, onBack }: { inicial: DesafioCaca
         <div className="caca-apresentacao">
           <div>
             <h1>Caça-palavras do Tigrão</h1>
-            {!desafio && <p>Fareje seis palavras escondidas e descubra como cada uma pode ajudar na prova.</p>}
+            {!desafio && !revanche && <p>Fareje seis palavras escondidas e descubra como cada uma pode ajudar na prova.</p>}
           </div>
           <img src="./tigrao/acena.webp" width={104} height={104} alt="" />
         </div>
       </header>
-      {desafio ? (
-        <Partida key={rodada} desafio={desafio} onBack={() => abrir(null)} onRepetir={() => abrir(desafio)} />
+      {revanche ? (
+        <CacaRevanche itens={revanche} onBack={() => { setRevanche(null); window.scrollTo(0, 0); }} />
+      ) : desafio ? (
+        <Partida key={rodada} desafio={desafio} onBack={() => abrir(null)} onRepetir={() => abrir(desafio)} onRevanche={abrirRevanche} />
       ) : (
         <>
           <section className="caca-diario" aria-labelledby="caca-hoje">
@@ -59,6 +76,17 @@ export default function CacaPalavras({ inicial, onBack }: { inicial: DesafioCaca
               {recorde && <p className="caca-recorde">Seu melhor resultado hoje · {visualTempo(recorde.segundos)} · {plural(recorde.dicas, "pista")}</p>}
             </div>
             <button type="button" className="caca-acao" onClick={() => abrir({ formato: "diario", dia: hoje })}>Jogar desafio do dia</button>
+          </section>
+          <section className="caca-diario caca-revanche-menu" aria-labelledby="caca-revanche-menu">
+            <div>
+              <h2 id="caca-revanche-menu">Revanche do Tigrão</h2>
+              <p>{pendentes.length
+                ? `${plural(pendentes.length, "conceito")} para recuperar em rodadas de até três perguntas.`
+                : futura ? `Sua próxima revisão fica disponível em ${futura.disponivel.split("-").slice(1).reverse().join("/")}.`
+                : "Errou a questão de aplicação? Tente recuperar o conceito em uma rodada curta."}</p>
+              {!!marcas && <p className="caca-recorde">🏅 {marcas} {marcas === 1 ? "marca" : "marcas"} de domínio</p>}
+            </div>
+            {!!pendentes.length && <button type="button" className="caca-acao" onClick={() => abrirRevanche()}>Jogar revanche</button>}
           </section>
           <section aria-labelledby="caca-escolher">
             <h2 id="caca-escolher">Escolha um tema</h2>
@@ -77,7 +105,7 @@ export default function CacaPalavras({ inicial, onBack }: { inicial: DesafioCaca
   );
 }
 
-function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack: () => void; onRepetir: () => void }) {
+function Partida({ desafio, onBack, onRepetir, onRevanche }: { desafio: DesafioCaca; onBack: () => void; onRepetir: () => void; onRevanche: (termo: string) => void }) {
   const grade = useMemo(() => montarGradeCaca(desafio), [desafio]);
   const [encontradas, setEncontradas] = useState<Record<number, number[]>>({});
   const [ancora, setAncora] = useState<number | null>(null);
@@ -87,6 +115,7 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
   const [dicas, setDicas] = useState(0);
   const [aviso, setAviso] = useState("");
   const [respostaAplicacao, setRespostaAplicacao] = useState<string | null>(null);
+  const [revancheAgendada, setRevancheAgendada] = useState<Revanche | null>(null);
   const [segundos, setSegundos] = useState(0);
   const [terminou, setTerminou] = useState(false);
   const inicioTempo = useRef(Date.now());
@@ -111,6 +140,12 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
   }, [terminou]);
 
   useEffect(() => { if (terminou) final.current?.focus(); }, [terminou]);
+
+  function responderAplicacao(alternativa: string) {
+    if (!aplicacao || respostaAplicacao !== null) return;
+    setRespostaAplicacao(alternativa);
+    if (alternativa !== aplicacao.certa) setRevancheAgendada(agendarRevanche(aplicacao.termo, aplicacao.materia));
+  }
 
   function conferir(primeira: number, ultima: number) {
     if (terminou) return;
@@ -219,7 +254,7 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
                   return (
                     <button type="button" key={alternativa} className="caca-secundario"
                       aria-disabled={respostaAplicacao !== null} data-avaliacao={certa ? "certa" : escolhida ? "incorreta" : undefined}
-                      onClick={() => { if (respostaAplicacao === null) setRespostaAplicacao(alternativa); }}>
+                      onClick={() => responderAplicacao(alternativa)}>
                       {alternativa}{certa && <small>✓ Resposta correta</small>}{escolhida && !certa && <small>Sua resposta</small>}
                     </button>
                   );
@@ -230,6 +265,9 @@ function Partida({ desafio, onBack, onRepetir }: { desafio: DesafioCaca; onBack:
                 <p>{aplicacao.explicacao}</p>
                 <p><small>Palavra da rodada · {aplicacao.termo}</small></p>
               </div>}
+              {revancheAgendada && revancheAgendada.etapa < 2 && revancheAgendada.disponivel <= diaCaca() && (
+                <button type="button" className="caca-secundario caca-rejogar" onClick={() => onRevanche(revancheAgendada.termo)}>Jogar revanche agora</button>
+              )}
             </section>
           )}
           <CacaResultado titulo={titulo} tempo={visualTempo(segundos)} dicas={dicas} palavras={grade.termos.length} link={url.href} />
