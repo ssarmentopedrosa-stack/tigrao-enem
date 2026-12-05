@@ -1,4 +1,4 @@
-export const SETORES = [
+export const SETORES_ESTACAO = [
   {
     nome: "Suporte de vida", materia: "Biologia", x: 2, y: 2, cor: "#64efba",
     objetivo: "O filtro de CO₂ parou. A estufa pode ajudar a recuperar o ar da estação.",
@@ -28,8 +28,42 @@ export const SETORES = [
   },
 ] as const;
 
+const SETORES_MARTE = [
+  {
+    nome: "Depósito de gelo", materia: "Física", x: 3, y: 2, cor: "#93dfff",
+    objetivo: "Leve o Tigrão até o depósito de gelo. O reservatório do abrigo precisa de água líquida.",
+    concluido: "Água disponível. O abrigo já pode abastecer o gerador de oxigênio.",
+    desafios: [
+      { pergunta: "Para derreter 200 g de gelo que já está a 0 °C dentro do abrigo pressurizado, o equipamento fornece 334 J por grama. Quanto calor é necessário, desprezando perdas?", opcoes: ["33,4 kJ", "66,8 kJ", "668 kJ"], certa: 1, explicacao: "Multiplique a massa pelo calor latente de fusão. São 200 g × 334 J/g = 66.800 J, ou 66,8 kJ." },
+      { pergunta: "O aquecedor do reservatório foi desligado. Qual revestimento ajuda a reduzir a perda de calor por condução?", opcoes: ["Uma chapa de cobre em contato com o tanque", "Uma camada de alumínio em contato com o tanque", "Uma espuma isolante com ar preso em pequenas células"], certa: 2, explicacao: "A espuma com ar aprisionado tem baixa condutividade térmica. O cobre e o alumínio conduzem calor com mais facilidade." },
+    ],
+  },
+  {
+    nome: "Gerador de oxigênio", materia: "Química", x: 9, y: 2, cor: "#83f1cb",
+    objetivo: "Conecte a água recuperada ao gerador do abrigo e prepare uma reserva de oxigênio.",
+    concluido: "Reserva de oxigênio disponível. A estufa pode operar com o abrigo abastecido.",
+    desafios: [
+      { pergunta: "O gerador usa eletricidade para decompor a água em hidrogênio e oxigênio. Como se chama esse processo?", opcoes: ["Eletrólise", "Destilação", "Neutralização"], certa: 0, explicacao: "A eletrólise usa corrente elétrica para provocar uma reação química. Neste caso, ela decompõe a água em hidrogênio e oxigênio." },
+      { pergunta: "A equação balanceada é 2 H₂O → 2 H₂ + O₂. Se o gerador produzir 12 mol de hidrogênio, quantos mol de oxigênio também serão produzidos?", opcoes: ["24 mol", "12 mol", "6 mol"], certa: 2, explicacao: "A equação indica 1 mol de O₂ para cada 2 mol de H₂. Para 12 mol de H₂, são formados 6 mol de O₂." },
+    ],
+  },
+  {
+    nome: "Estufa do abrigo", materia: "Biologia", x: 7.5, y: 6.1, cor: "#ffe095",
+    objetivo: "As sementes chegaram intactas. Ajuste a estufa para começar a produzir alimento.",
+    concluido: "Estufa em funcionamento. Água, oxigênio e alimento assegurados para a missão.",
+    desafios: [
+      { pergunta: "A maioria das sementes testadas germina melhor com umidade e oxigênio. Qual bandeja oferece essas condições sem encharcar o substrato?", opcoes: ["Bandeja seca ao ar livre no abrigo", "Bandeja úmida com substrato poroso", "Bandeja totalmente submersa"], certa: 1, explicacao: "A água inicia a germinação e os poros mantêm o acesso ao oxigênio, usado na respiração celular da semente." },
+      { pergunta: "As plantas têm luz, água e CO₂ suficientes, mas as folhas mais velhas ficam amareladas. A análise mostra pouco nitrato. Por que repor esse nutriente ajuda?", opcoes: ["Ele permite crescer sem luz", "Ele substitui o oxigênio na respiração", "Ele fornece nitrogênio para formar aminoácidos e clorofila"], certa: 2, explicacao: "O nitrogênio absorvido como nitrato participa da produção de aminoácidos e de clorofila. Sua falta pode causar amarelecimento das folhas." },
+    ],
+  },
+] as const;
+
 export type Ponto = { x: number; y: number };
-export const PARTIDA: Ponto = { x: 2, y: 6 };
+export type Fase = "estacao" | "marte";
+export const CAMPANHAS = {
+  estacao: { setores: SETORES_ESTACAO, partida: { x: 2, y: 6 }, chave: "tigrao-enem:estacao-aurora:v1" },
+  marte: { setores: SETORES_MARTE, partida: { x: 1.5, y: 6.2 }, chave: "tigrao-enem:estacao-aurora:marte:v1" },
+} as const;
 export const LARGURA = 11;
 export const PROFUNDIDADE = 8;
 

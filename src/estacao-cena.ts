@@ -1,4 +1,4 @@
-import { LARGURA, PROFUNDIDADE, SETORES, setorDaEtapa, type Ponto } from "./estacao-dados";
+import { CAMPANHAS, LARGURA, PROFUNDIDADE, setorDaEtapa, type Fase, type Ponto } from "./estacao-dados";
 
 export const CENA = { largura: 720, altura: 432 };
 const origem = { x: 307, y: 141 };
@@ -103,12 +103,81 @@ function piso(ctx: CanvasRenderingContext2D) {
   }
 }
 
-function terminal(ctx: CanvasRenderingContext2D, indice: number, acertos: number, tempo: number) {
-  const setor = SETORES[indice];
+function fundoMarte(ctx: CanvasRenderingContext2D, concluida: boolean) {
+  const ceu = ctx.createLinearGradient(0, 0, 0, CENA.altura);
+  ceu.addColorStop(0, "#251c2e");
+  ceu.addColorStop(.48, "#9b4e48");
+  ceu.addColorStop(1, "#3c232d");
+  ctx.fillStyle = ceu;
+  ctx.fillRect(0, 0, CENA.largura, CENA.altura);
+  const sol = ctx.createRadialGradient(555, 70, 7, 555, 70, 75);
+  sol.addColorStop(0, "#ffd6a5");
+  sol.addColorStop(.18, "#ffc18f");
+  sol.addColorStop(.2, "#eea27a88");
+  sol.addColorStop(1, "#eea27a00");
+  ctx.fillStyle = sol;
+  ctx.fillRect(480, 0, 150, 147);
+  for (let camada = 0; camada < 3; camada++) {
+    ctx.beginPath();
+    ctx.moveTo(0, CENA.altura);
+    for (let x = 0; x <= CENA.largura; x += 24) {
+      const y = 117 + camada * 24 + Math.sin(x * .018 + camada) * 17 + (x * 13 % 29) * .85;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(CENA.largura, CENA.altura);
+    ctx.closePath();
+    ctx.fillStyle = ["#6c3e49", "#603744", "#492a38"][camada];
+    ctx.fill();
+  }
+  ctx.fillStyle = concluida ? "#96f0c9" : "#ffdbad";
+  ctx.fillRect(25, 26, 7, 7);
+  ctx.font = "bold 12px system-ui";
+  ctx.fillText(concluida ? "ABRIGO OPERACIONAL" : "PLANÍCIE DE ATERRISSAGEM", 42, 33);
+}
+
+function terrenoMarte(ctx: CanvasRenderingContext2D) {
+  caixa(ctx, 0, 0, -.63, LARGURA, PROFUNDIDADE, .63, ["#aa603f", "#64363d", "#82443c"]);
+  const rochas = ["#ad6446", "#b5704d", "#b06748", "#a66048", "#bc7651"];
+  for (let x = 0; x < LARGURA; x++) {
+    for (let y = 0; y < PROFUNDIDADE; y++) {
+      const meio: Vertice = [x + .4 + (x % 3) * .12, y + .55, 0];
+      const cor = (x * 43 + y * 17) % rochas.length;
+      poligono(ctx, [[x,y,0], [x+1,y,0], [x+1,y+1,0], meio, [x,y+1,0]], rochas[cor]);
+      poligono(ctx, [[x,y+1,0], meio, [x+1,y+1,0]], rochas[(cor + 2) % rochas.length]);
+    }
+  }
+  for (let i = 0; i < 36; i++) {
+    const x = .18 + (i * 73 % 103) / 10;
+    const y = .17 + (i * i * 17 % 73) / 10;
+    const ponto = projetar(x, y);
+    ctx.fillStyle = i % 3 ? "#7f473e" : "#d59665";
+    ctx.fillRect(ponto.x, ponto.y, 2 + i % 4, 1 + i % 2);
+  }
+}
+
+function marcoMarte(ctx: CanvasRenderingContext2D, indice: number, { x, y }: Ponto) {
+  if (indice === 0) {
+    const gelo: Cores = ["#b8e5ed", "#759bb1", "#98c4cf"];
+    caixa(ctx, x-.81, y-.49, 0, .66, .58, .18, gelo);
+    caixa(ctx, x-.64, y-.36, .18, .31, .28, .32, gelo);
+    caixa(ctx, x+.38, y-.33, 0, .52, .34, .29, gelo);
+  } else if (indice === 1) {
+    caixa(ctx, x-.63, y-.75, 0, 1.31, .53, .27, metal);
+    caixa(ctx, x-.57, y-.73, .27, 1.18, .48, .16, visor);
+    caixa(ctx, x+.39, y-.32, 0, .26, .62, .63, traje);
+  } else {
+    caixa(ctx, x-.78, y-.67, 0, 1.53, .75, .45, ["#94baa0", "#48786a", "#5e9983"]);
+    caixa(ctx, x-.65, y-.56, .45, 1.27, .56, .32, ["#b8dfaf", "#598674", "#81b59a"]);
+  }
+}
+
+function terminal(ctx: CanvasRenderingContext2D, fase: Fase, indice: number, acertos: number, tempo: number) {
+  const setor = CAMPANHAS[fase].setores[indice];
   const { x, y } = setor;
   const etapa = setorDaEtapa(acertos);
   const ativo = indice === etapa;
   const cor = indice <= etapa ? setor.cor : "#667a97";
+  if (fase === "marte") marcoMarte(ctx, indice, setor);
   caixa(ctx, x-.63, y-.58, 0, 1.26, 1.16, .13, [cor, "#22344b", "#3b5775"]);
   caixa(ctx, x-.37, y-.36, .13, .74, .72, .61, metal);
   caixa(ctx, x-.26, y-.26, .74, .52, .52, indice === 2 ? .65 : .39, [cor, "#36556a", "#658594"]);
@@ -150,10 +219,17 @@ function tigrao(ctx: CanvasRenderingContext2D, { x, y }: Ponto, sentido: number,
   caixa(ctx, x+.24, frente+.56, .83 + flutua, .065, .095, .08, preto);
 }
 
-export function desenharEstacao(ctx: CanvasRenderingContext2D, posicao: Ponto, acertos: number, sentido: number, andando: boolean, tempo: number) {
-  fundo(ctx, tempo, acertos >= SETORES.length * 2);
-  piso(ctx);
-  const objetos = SETORES.map((setor, i) => ({ ordem: setor.x + setor.y, desenhar: () => terminal(ctx, i, acertos, tempo) }));
+export function desenharEstacao(ctx: CanvasRenderingContext2D, fase: Fase, posicao: Ponto, acertos: number, sentido: number, andando: boolean, tempo: number) {
+  const setores = CAMPANHAS[fase].setores;
+  const concluida = acertos >= setores.length * 2;
+  if (fase === "marte") {
+    fundoMarte(ctx, concluida);
+    terrenoMarte(ctx);
+  } else {
+    fundo(ctx, tempo, concluida);
+    piso(ctx);
+  }
+  const objetos = setores.map((setor, i) => ({ ordem: setor.x + setor.y, desenhar: () => terminal(ctx, fase, i, acertos, tempo) }));
   objetos.push({ ordem: posicao.x + posicao.y, desenhar: () => tigrao(ctx, posicao, sentido, andando, tempo) });
   objetos.sort((a, b) => a.ordem - b.ordem).forEach((objeto) => objeto.desenhar());
 }

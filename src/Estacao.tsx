@@ -1,46 +1,84 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CENA, desenharEstacao, pontoNoPiso } from "./estacao-cena";
-import { limitarPonto, PARTIDA, passoNaEstacao, pertoDoTerminal, SETORES, setorDaEtapa, type Ponto } from "./estacao-dados";
+import { CAMPANHAS, limitarPonto, passoNaEstacao, pertoDoTerminal, setorDaEtapa, type Fase, type Ponto } from "./estacao-dados";
 import "./estacao.css";
 
-const SALVO = "tigrao-enem:estacao-aurora:v1";
-const TOTAL = SETORES.length * 2;
+const FASE_ATUAL = "tigrao-enem:estacao-aurora:fase";
+const POUSO_LIBERADO = "tigrao-enem:estacao-aurora:pouso";
+const RECURSOS_MARTE = ["Água", "Oxigênio", "Alimento"];
 const DIRECOES: Record<string, Ponto> = {
   arrowup: { x: -1, y: -1 }, arrowdown: { x: 1, y: 1 },
   arrowleft: { x: -1, y: 1 }, arrowright: { x: 1, y: -1 },
   w: { x: -1, y: -1 }, s: { x: 1, y: 1 }, a: { x: -1, y: 1 }, d: { x: 1, y: -1 },
 };
 
-function lerProgresso() {
+function lerSalvo(chave: string) {
   try {
-    const valor = Number(localStorage.getItem(SALVO));
-    return Number.isInteger(valor) && valor >= 0 && valor <= TOTAL ? valor : 0;
+    return localStorage.getItem(chave);
   } catch {
-    return 0;
+    return null;
   }
 }
 
+function salvar(chave: string, valor: string) {
+  try { localStorage.setItem(chave, valor); } catch { /* O jogo continua sem armazenamento. */ }
+}
+
+function lerProgresso(fase: Fase) {
+  const campanha = CAMPANHAS[fase];
+  const valor = Number(lerSalvo(campanha.chave));
+  return Number.isInteger(valor) && valor >= 0 && valor <= campanha.setores.length * 2 ? valor : 0;
+}
+
 export default function Estacao({ onBack }: { onBack: () => void }) {
-  const [acertos, setAcertos] = useState(lerProgresso);
+  const [marteLiberado, setMarteLiberado] = useState(() =>
+    lerSalvo(POUSO_LIBERADO) === "1" || setorDaEtapa(lerProgresso("estacao")) === CAMPANHAS.estacao.setores.length);
+  const [fase, setFase] = useState<Fase>(() => marteLiberado && lerSalvo(FASE_ATUAL) === "marte" ? "marte" : "estacao");
+  useEffect(() => {
+    if (marteLiberado) salvar(POUSO_LIBERADO, "1");
+  }, [marteLiberado]);
+
+  function trocarFase(proxima: Fase) {
+    if (proxima === "marte" && !marteLiberado) return;
+    salvar(FASE_ATUAL, proxima);
+    setFase(proxima);
+    window.scrollTo(0, 0);
+  }
+  function liberarPouso() {
+    setMarteLiberado(true);
+  }
+
+  return <Campanha key={fase} fase={fase} onBack={onBack} onTrocar={trocarFase} marteLiberado={marteLiberado} onLiberarPouso={liberarPouso} />;
+}
+
+function Campanha({ fase, onBack, onTrocar, marteLiberado, onLiberarPouso }: {
+  fase: Fase; onBack: () => void; onTrocar: (fase: Fase) => void; marteLiberado: boolean; onLiberarPouso: () => void;
+}) {
+  const { setores, partida, chave } = CAMPANHAS[fase];
+  const emMarte = fase === "marte";
+  const [acertos, setAcertos] = useState(() => lerProgresso(fase));
   const etapa = setorDaEtapa(acertos);
-  const setor = SETORES[etapa];
+  const setor = setores[etapa];
   const desafio = setor?.desafios[acertos % 2];
   const [terminalAberto, setTerminalAberto] = useState(false);
   const [resposta, setResposta] = useState<number | null>(null);
   const [noticia, setNoticia] = useState("");
-  const [perto, setPerto] = useState(() => lerProgresso() % 2 === 1);
+  const [perto, setPerto] = useState(() => acertos % 2 === 1);
   const canvas = useRef<HTMLCanvasElement>(null);
   const quadro = useRef<HTMLDivElement>(null);
+  const tituloFase = useRef<HTMLHeadingElement>(null);
   const tituloTerminal = useRef<HTMLHeadingElement>(null);
   const botaoContinuar = useRef<HTMLButtonElement>(null);
-  const posicao = useRef<Ponto>(acertos ? SETORES[Math.floor((acertos - 1) / 2)] : PARTIDA);
+  const posicao = useRef<Ponto>(acertos ? setores[setorDaEtapa(acertos - 1)] : partida);
   const destino = useRef<Ponto | null>(null);
   const sentido = useRef(-1);
   const teclas = useRef(new Set<string>());
 
+  useEffect(() => { tituloFase.current?.focus({ preventScroll: true }); }, []);
+
   useEffect(() => {
-    try { localStorage.setItem(SALVO, String(acertos)); } catch { /* O jogo continua sem armazenamento. */ }
-  }, [acertos]);
+    salvar(chave, String(acertos));
+  }, [acertos, chave]);
 
   useEffect(() => {
     const mover = canvas.current;
@@ -79,7 +117,7 @@ export default function Estacao({ onBack }: { onBack: () => void }) {
         setPerto(agoraPerto);
       }
       if (contexto && (tempo - ultimaPintura >= 32 || ultimaPintura < 0)) {
-        desenharEstacao(contexto, posicao.current, acertos, sentido.current, andando && !pausaAnimacao.matches, pausaAnimacao.matches ? 0 : tempo);
+        desenharEstacao(contexto, fase, posicao.current, acertos, sentido.current, andando && !pausaAnimacao.matches, pausaAnimacao.matches ? 0 : tempo);
         ultimaPintura = tempo;
       }
       quadroId = requestAnimationFrame(atualizar);
@@ -91,7 +129,7 @@ export default function Estacao({ onBack }: { onBack: () => void }) {
       cancelAnimationFrame(quadroId);
       window.removeEventListener("blur", limparTeclas);
     };
-  }, [acertos, setor, terminalAberto]);
+  }, [acertos, fase, setor, terminalAberto]);
 
   useEffect(() => {
     if (terminalAberto) tituloTerminal.current?.focus();
@@ -124,6 +162,7 @@ export default function Estacao({ onBack }: { onBack: () => void }) {
     }
     const seguinte = acertos + 1;
     setAcertos(seguinte);
+    if (!emMarte && setorDaEtapa(seguinte) === setores.length) onLiberarPouso();
     if (setorDaEtapa(seguinte) !== etapa) {
       setNoticia(setor.concluido);
       voltarAoMapa();
@@ -150,7 +189,7 @@ export default function Estacao({ onBack }: { onBack: () => void }) {
 
   function reiniciar() {
     destino.current = null;
-    posicao.current = PARTIDA;
+    posicao.current = partida;
     sentido.current = -1;
     setNoticia("");
     setAcertos(0);
@@ -158,15 +197,20 @@ export default function Estacao({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <main className="estacao">
+    <main className="estacao" data-fase={fase}>
       <header className="estacao-cabecalho">
-        <button type="button" className="estacao-secundario" onClick={onBack}>← Voltar ao RPG</button>
-        <p className="estacao-orbita">ÓRBITA DE MARTE</p>
-        <h1>Estação Aurora</h1>
-        <p>Uma pane derrubou os sistemas da estação. Ajude o Tigrão a recuperar o ar, a água e a energia.</p>
+        <div className="estacao-navegacao">
+          <button type="button" className="estacao-secundario" onClick={onBack}>← Voltar ao RPG</button>
+          {emMarte && <button type="button" className="estacao-secundario" onClick={() => onTrocar("estacao")}>Ver estação</button>}
+        </div>
+        <p className="estacao-orbita">{emMarte ? "FASE 2 · SUPERFÍCIE DE MARTE" : "FASE 1 · ÓRBITA DE MARTE"}</p>
+        <h1 ref={tituloFase} tabIndex={-1}>{emMarte ? "Sobreviver em Marte" : "Estação Aurora"}</h1>
+        <p>{emMarte
+          ? "Tigrão pousou perto de um abrigo de pesquisa. Explore a planície e garanta água, oxigênio e alimento."
+          : "Uma pane derrubou os sistemas da estação. Ajude o Tigrão a recuperar o ar, a água e a energia."}</p>
       </header>
 
-      <div className="estacao-palco" ref={quadro} tabIndex={0} aria-label="Mapa 3D da Estação Aurora"
+      <div className="estacao-palco" ref={quadro} tabIndex={0} aria-label={emMarte ? "Mapa 3D da superfície de Marte" : "Mapa 3D da Estação Aurora"}
         aria-describedby={setor && !terminalAberto ? "estacao-instrucoes" : undefined} onKeyDown={aoPressionar} onKeyUp={(e) => teclas.current.delete(e.key.toLowerCase())}
         onBlur={() => teclas.current.clear()}>
         <canvas ref={canvas} width={CENA.largura} height={CENA.altura}
@@ -182,25 +226,34 @@ export default function Estacao({ onBack }: { onBack: () => void }) {
             quadro.current?.focus({ preventScroll: true });
           }} />
       </div>
-      <ol className="estacao-sistemas" aria-label="Sistemas da estação">
-        {SETORES.map((s, i) => (
+      <ol className="estacao-sistemas" aria-label={emMarte ? "Recursos de sobrevivência" : "Sistemas da estação"}>
+        {setores.map((s, i) => (
           <li key={s.nome} data-status={i < etapa ? "online" : i === etapa ? "atual" : "bloqueado"}>
-            <strong>{s.nome}</strong>
-            <span>{i < etapa ? "Restaurado" : i === etapa ? `${acertos % 2}/2 diagnósticos` : "Bloqueado"}</span>
+            <strong>{emMarte ? RECURSOS_MARTE[i] : s.nome}</strong>
+            <span>{i < etapa ? emMarte ? "Disponível" : "Restaurado" : i === etapa ? `${acertos % 2}/2 desafios` : "Bloqueado"}</span>
           </li>
         ))}
       </ol>
       {noticia && <p className="estacao-noticia" role="status">{noticia}</p>}
       {!setor ? (
         <section className="estacao-cartao">
-          <h2>Estação recuperada</h2>
-          <p>Você usou Biologia, Química e Física para religar os três sistemas essenciais. Boa, cadete!</p>
-          <button className="estacao-acao" type="button" onClick={reiniciar}>Jogar novamente</button>
+          <h2>{emMarte ? "Abrigo operacional" : "Estação recuperada"}</h2>
+          <p>{emMarte
+            ? "Tigrão tem água líquida, reserva de oxigênio e uma estufa pronta para produzir alimento. A missão de sobrevivência foi concluída."
+            : "O ar, a água e a energia voltaram. Tigrão já pode descer a Marte para preparar o abrigo de pesquisa."}</p>
+          {!emMarte && (
+            <button className="estacao-acao" type="button" onClick={() => onTrocar("marte")}>
+              {lerProgresso("marte") > 0 ? "Voltar a Marte" : "Descer a Marte"}
+            </button>
+          )}
+          <button className={emMarte ? "estacao-acao" : "estacao-secundario"} type="button" onClick={reiniciar}>
+            {emMarte ? "Rejogar fase de Marte" : "Rejogar estação"}
+          </button>
         </section>
       ) : terminalAberto && desafio ? (
         <section className="estacao-cartao" aria-labelledby="estacao-terminal">
           <button type="button" className="estacao-secundario" onClick={voltarAoMapa}>← Voltar à exploração</button>
-          <p className="estacao-orbita">{setor.materia} · Diagnóstico {acertos % 2 + 1}/2</p>
+          <p className="estacao-orbita">{setor.materia} · {emMarte ? "Desafio" : "Diagnóstico"} {acertos % 2 + 1}/2</p>
           <h2 id="estacao-terminal" tabIndex={-1} ref={tituloTerminal}>{setor.nome}</h2>
           <p>{desafio.pergunta}</p>
           <div className="estacao-opcoes">
@@ -210,10 +263,12 @@ export default function Estacao({ onBack }: { onBack: () => void }) {
           </div>
           {resposta !== null && (
             <div className="estacao-resposta" data-acerto={resposta === desafio.certa}>
-              <strong>{resposta === desafio.certa ? "Diagnóstico correto!" : "Tigrão encontrou uma pista"}</strong>
+              <strong>{resposta === desafio.certa ? emMarte ? "Solução correta!" : "Diagnóstico correto!" : "Tigrão encontrou uma pista"}</strong>
               <p>{desafio.explicacao}</p>
               <button type="button" className="estacao-acao" ref={botaoContinuar} onClick={continuar}>
-                {resposta !== desafio.certa ? "Tentar novamente" : acertos % 2 ? "Restaurar sistema" : "Próximo diagnóstico"}
+                {resposta !== desafio.certa ? "Tentar novamente" :
+                  emMarte ? acertos % 2 ? "Confirmar recurso" : "Próximo desafio" :
+                  acertos % 2 ? "Restaurar sistema" : "Próximo diagnóstico"}
               </button>
             </div>
           )}
@@ -229,10 +284,11 @@ export default function Estacao({ onBack }: { onBack: () => void }) {
             ))}
           </div>
           {perto ? (
-            <button className="estacao-acao" type="button" onClick={abrirTerminal}>Acessar terminal</button>
+            <button className="estacao-acao" type="button" onClick={abrirTerminal}>{emMarte ? "Examinar local" : "Acessar terminal"}</button>
           ) : (
-            <button className="estacao-acao" type="button" onClick={() => { destino.current = { x: setor.x, y: setor.y + 1 }; }}>Ir ao terminal</button>
+            <button className="estacao-acao" type="button" onClick={() => { destino.current = { x: setor.x, y: setor.y + 1 }; }}>{emMarte ? "Ir até o local" : "Ir ao terminal"}</button>
           )}
+          {!emMarte && marteLiberado && <button className="estacao-secundario" type="button" onClick={() => onTrocar("marte")}>Ir à fase de Marte</button>}
         </section>
       )}
     </main>
