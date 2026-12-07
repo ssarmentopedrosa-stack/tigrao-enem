@@ -870,6 +870,7 @@ function QuizView(p: Quiz & {
   const [left, setLeft] = useState(() => total - Math.round((Date.now() - start.current) / 1000));
   const finished = useRef(false);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const resolucaoRef = useRef<HTMLDivElement>(null);
   const frase = useMemo(() => ({ ok: pick(frasesAcerto()), erro: pick(FRASES_ERRO), sorte: Math.random() }), [i]);
   const q = questions[i];
   const ultima = i === questions.length - 1;
@@ -1106,6 +1107,8 @@ function QuizView(p: Quiz & {
         </div>
       )}
 
+      {!sim && !revealed && <GuiaTigrao key={q.id} temFigura={q.figures.length > 0} />}
+
       {sim && <p className="mt-3 text-center text-[0.6875rem] font-semibold text-tinta/75">Modo prova: gabarito e resolução só aparecem no final.</p>}
 
       {longa && !altsVisiveis && !revealed && !chosen && (
@@ -1147,8 +1150,8 @@ function QuizView(p: Quiz & {
 
       {revealed && (
         <div ref={feedbackRef} className="anim-pop mt-4 scroll-mt-3 space-y-3">
-          <ReacaoTigrao q={q} correct={correct} gain={gain} sorte={frase.sorte} titulo={correct ? frase.ok : frase.erro} nDicas={nDicas} marco={marco} />
-          <Resolucao q={q} />
+          <ReacaoTigrao q={q} correct={correct} gain={gain} sorte={frase.sorte} titulo={correct ? frase.ok : frase.erro} nDicas={nDicas} marco={marco} onReview={() => resolucaoRef.current?.focus()} />
+          <div ref={resolucaoRef} tabIndex={-1} role="region" aria-label="Resolução da questão" className="scroll-mt-4 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azul-texto"><Resolucao q={q} /></div>
         </div>
       )}
 
@@ -1240,6 +1243,27 @@ function Resolucao({ q }: { q: Question }) {
   );
 }
 
+/** Ajuda de leitura, sem pistas sobre a resposta nem alterações de XP. */
+function GuiaTigrao({ temFigura }: { temFigura: boolean }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <aside className="mt-3 rounded-2xl bg-papel p-2.5 ring-1 ring-borda" aria-label="Ajuda de leitura do Tigrão" data-testid="guia-tigrao">
+      <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-xl text-left text-titulo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azul-texto"
+        aria-expanded={aberto} aria-controls="tigrao-guia-leitura" onClick={() => setAberto(!aberto)}>
+        <span className="grid h-11 w-11 shrink-0 place-items-center">
+          <Vestido fonte="0.52rem"><img src={T + "acena.webp"} alt="" className={`tigrao-guia-avatar h-10 w-10 rounded-full object-cover ring-2 ring-azul-claro ${aberto ? "tigrao-guia-aberto" : ""}`} /></Vestido>
+        </span>
+        <span className="min-w-0 flex-1"><span className="block text-[0.6875rem] font-extrabold uppercase tracking-wide text-azul-texto">Tigrão copiloto</span><span className="block text-sm font-bold">{aberto ? "Fechar meu conselho" : "Por onde eu começo?"}</span></span>
+        <ChevronRight aria-hidden="true" className={`mr-1 h-4 w-4 shrink-0 ${aberto ? "rotate-90" : ""}`} />
+      </button>
+      <p id="tigrao-guia-leitura" hidden={!aberto} className="mt-2 rounded-xl bg-ceu px-3 py-2 text-[0.8125rem] font-semibold leading-5 text-tinta">
+        {temFigura ? "Primeiro, acha o que a questão está pedindo. Depois volta pra figura: título, rótulos e unidades ajudam a decidir o que vale observar."
+          : "Começa pela última pergunta do enunciado. Sabendo o que ela quer, volta ao texto e separa só os dados que ajudam a responder."}
+      </p>
+    </aside>
+  );
+}
+
 /* ---------- reações do Tigrão (acerto, erro, sequência, erro recuperado, meta do dia, bônus surpresa) ---------- */
 type Reacao = "acerto" | "erro" | "sequencia" | "recuperou" | "meta" | "surpresa";
 function tipoReacao(correct: boolean, g: Gain | null): Reacao {
@@ -1283,7 +1307,7 @@ function falaTigrao(tipo: Reacao, q: Question, g: Gain | null, sorte: number): {
       return { fala: um([`Arretado! Mandou bem em ${q.area}.`, c ? `Isso aí! Você pegou a ideia: ${c}.` : "Isso aí! Raciocínio no ponto.", "Massa! Leu com calma e acertou. Na prova é assim."]) };
   }
 }
-function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Question; correct: boolean; gain: Gain | null; sorte: number; titulo: string; nDicas: number; marco?: ReturnType<typeof marcoCombo> }) {
+function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco, onReview }: { q: Question; correct: boolean; gain: Gain | null; sorte: number; titulo: string; nDicas: number; marco?: ReturnType<typeof marcoCombo>; onReview: () => void }) {
   const tipo = tipoReacao(correct, gain);
   const v = VISUAL[tipo];
   const f = falaTigrao(tipo, q, gain, sorte);
@@ -1310,7 +1334,10 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Q
         </div>
       </div>
       <div className={`relative mt-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold leading-5 ${correct ? "bg-papel/95 text-tinta" : "bg-papel text-tinta"}`} data-testid="fala-tigrao">
-        🐾 {f.fala}
+        <p><span className="font-extrabold text-azul-texto">Tigrão:</span> {f.fala}</p>
+        {q.explanation && <button type="button" onClick={onReview} className="mt-1 min-h-10 rounded-xl px-1 font-extrabold text-azul-texto underline decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-azul-texto">
+          {correct ? "Conferir o raciocínio" : "Rever comigo"}
+        </button>}
       </div>
       <div className="relative mt-2 flex flex-wrap gap-1.5 text-[0.75rem] font-extrabold">
         {marco && <span className={`anim-pop rounded-full px-2.5 py-1 ${marco.nivel === 3 ? "bg-noite text-ouro-destaque ring-2 ring-laranja text-sm" : marco.nivel === 2 ? "bg-laranja text-white ring-2 ring-ouro-claro" : "bg-laranja-claro text-laranja-texto"}`} data-testid="combo" data-nivel={marco.nivel}>{marco.texto}</span>}
@@ -1357,6 +1384,8 @@ function Resultado(p: {
   const otimo = pct >= 70;
   const baixo = pct < 40;
   const [aberta, setAberta] = useState<string | null>(null);
+  const primeiraRevisao = p.items.find((it) => it.chosen !== it.q.answer);
+  const primeiraRevisaoRef = useRef<HTMLButtonElement>(null);
   const msg = pct === 100 ? "GABARITOU! Que sessão, hein? 💯"
     : otimo ? MATERIA.fraseOtimo
       : !baixo ? "Tá no caminho! Revisa as resoluções e volta mais forte."
@@ -1367,6 +1396,7 @@ function Resultado(p: {
   }).filter((x) => x.n > 0);
   const tituloModo = sim ? `Resultado do ${SIMULADOS[p.mode as SimKind].nome}` : p.mode === "revisao" ? "Revisão concluída" : p.mode === "inteligente" ? "Treino inteligente" : p.mode === "rapido" ? "Treino rápido de 5" : p.mode === "missao" ? "Missão de hoje" : p.mode === "enem2026" ? "Treino ENEM 2026" : p.mode === "aula" ? "Missão da aula" : p.topic ?? "Mistão do dia";
   const faixa = faixaPct(pct);
+  const terminouAula = p.mode === "aula" && total > 0 && total === p.sessao?.questions.length;
   return (
     <div className="space-y-4">
       <div className={`relative overflow-hidden rounded-[28px] p-5 text-center text-white shadow-md ${baixo ? "bg-azul" : "bg-noite"}`}>
@@ -1380,7 +1410,17 @@ function Resultado(p: {
         <div className="relative text-sm font-bold text-white/90">
           {plural(score, "acerto", "acertos")} · <span className={`rounded-full px-2 py-0.5 font-extrabold ${faixa.chip}`} data-testid="pct-geral" data-faixa={faixa.id}>{pct}%</span>{sim ? ` · ${fmt(p.seconds)}` : ""}{sim && brancos ? ` · ${brancos} em branco` : ""}
         </div>
-        <Balao className="sem-rabo relative mx-auto mt-3 w-fit">{msg}</Balao>
+        <Balao className="sem-rabo relative mx-auto mt-3 w-fit">
+          {terminouAula && <span className="mb-1 block font-extrabold text-azul-texto" data-testid="tigrao-missao-final">Missão da aula concluída! 🐾</span>}
+          {msg}
+        </Balao>
+        {primeiraRevisao && (
+          <button type="button" onClick={() => { setAberta(primeiraRevisao.q.id); primeiraRevisaoRef.current?.focus(); }}
+            className="relative mx-auto mt-3 min-h-11 rounded-full bg-papel px-4 py-2 text-sm font-extrabold text-azul-texto shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            data-testid="tigrao-revisar-primeira">
+            {primeiraRevisao.chosen ? "Revisar meu primeiro erro" : "Revisar a primeira questão em branco"}
+          </button>
+        )}
       </div>
 
       {p.missaoOk && (
@@ -1433,7 +1473,7 @@ function Resultado(p: {
             const open = aberta === it.q.id;
             return (
               <div key={it.q.id} className={`rounded-2xl p-2.5 ${ok ? "bg-teal-claro" : "bg-vermelho-claro"}`}>
-                <button className="flex w-full items-center gap-2 text-left" onClick={() => setAberta(open ? null : it.q.id)}>
+                <button ref={primeiraRevisao?.q.id === it.q.id ? primeiraRevisaoRef : undefined} aria-expanded={open} className="flex w-full scroll-mt-4 items-center gap-2 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-azul-texto" onClick={() => setAberta(open ? null : it.q.id)}>
                   <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-white ${ok ? "bg-teal" : "bg-vermelho"}`}>{ok ? <Check className="h-4 w-4" /> : <X className="h-4 w-4" />}</span>
                   <span className="min-w-0 flex-1 text-[0.8125rem]">
                     <b>{k + 1}. {it.q.area}</b> · ENEM {it.q.year} Q{it.q.number}

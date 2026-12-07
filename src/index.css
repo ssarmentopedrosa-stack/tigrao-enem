@@ -108,3 +108,14 @@ body {
   .anim-pop, .anim-shake, .anim-float, .anim-pulo, .anim-pensa, .anim-brilho, .anim-giro, .anim-sobe, .anim-estrela { animation: none !important; }
   .confete { display: none !important; }
 }
+
+
+/* O gesto do copiloto é curto e só acontece quando o aluno pede ajuda. */
+@media (prefers-reduced-motion: no-preference) {
+  .tigrao-guia-aberto { animation: tigrao-copiloto 420ms ease-out both; }
+  @keyframes tigrao-copiloto {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    38% { transform: translateY(-3px) rotate(-9deg); }
+    70% { transform: translateY(-1px) rotate(6deg); }
+  }
+}
