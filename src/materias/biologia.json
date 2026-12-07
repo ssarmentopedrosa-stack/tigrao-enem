@@ -20,7 +20,8 @@
    "2022": 12,
    "2023": 15,
    "2024": 8,
-   "2025": 9
+   "2025": 9,
+   "2026": 16
   },
   "foraPorAno": {
    "2010": 1,
@@ -37,18 +38,18 @@
    "2021": 2,
    "2022": 3
   },
-  "total": 214,
+  "total": 230,
   "fora": {
    "texto incompleto em relação à prova oficial": 24,
    "anulada pelo Inep": 1
   },
   "porArea": {
-   "Corpo Humano e Saúde": 55,
-   "Botânica e Zoologia": 49,
-   "Citologia e Bioquímica": 38,
-   "Ecologia e Meio Ambiente": 35,
-   "Genética e Biotecnologia": 33,
-   "Evolução": 4
+   "Corpo Humano e Saúde": 58,
+   "Genética e Biotecnologia": 36,
+   "Citologia e Bioquímica": 40,
+   "Ecologia e Meio Ambiente": 40,
+   "Botânica e Zoologia": 50,
+   "Evolução": 6
   },
   "doPdfOficial": 26,
   "comExplicacao": 214,
@@ -9505,6 +9506,358 @@
     "reviewed": false
    },
    "textoDoPdf": true
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q93",
+   "year": 2026,
+   "area": "Ecologia e Meio Ambiente",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 93 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q93-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 93 — original do caderno azul",
+     "width": 735,
+     "height": 790
+    }
+   ],
+   "number": 93,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q96",
+   "year": 2026,
+   "area": "Evolução",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 96 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q96-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 96 — original do caderno azul",
+     "width": 729,
+     "height": 746
+    }
+   ],
+   "number": 96,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q103",
+   "year": 2026,
+   "area": "Genética e Biotecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 103 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q103-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 103 — original do caderno azul",
+     "width": 735,
+     "height": 1869
+    }
+   ],
+   "number": 103,
+   "booklet": 7,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q107",
+   "year": 2026,
+   "area": "Ecologia e Meio Ambiente",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 107 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q107-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 107 — original do caderno azul",
+     "width": 735,
+     "height": 527
+    }
+   ],
+   "number": 107,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q109",
+   "year": 2026,
+   "area": "Evolução",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 109 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q109-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 109 — original do caderno azul",
+     "width": 729,
+     "height": 488
+    }
+   ],
+   "number": 109,
+   "booklet": 7,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q114",
+   "year": 2026,
+   "area": "Ecologia e Meio Ambiente",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 114 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q114-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 114 — original do caderno azul",
+     "width": 735,
+     "height": 716
+    }
+   ],
+   "number": 114,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q117",
+   "year": 2026,
+   "area": "Citologia e Bioquímica",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 117 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q117-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 117 — original do caderno azul",
+     "width": 729,
+     "height": 732
+    }
+   ],
+   "number": 117,
+   "booklet": 7,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q118",
+   "year": 2026,
+   "area": "Corpo Humano e Saúde",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 118 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q118-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 118 — original do caderno azul",
+     "width": 735,
+     "height": 627
+    }
+   ],
+   "number": 118,
+   "booklet": 7,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q120",
+   "year": 2026,
+   "area": "Citologia e Bioquímica",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 120 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q120-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 120 — original do caderno azul",
+     "width": 729,
+     "height": 835
+    }
+   ],
+   "number": 120,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q123",
+   "year": 2026,
+   "area": "Genética e Biotecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 123 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q123-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 123 — original do caderno azul",
+     "width": 1460,
+     "height": 640
+    }
+   ],
+   "number": 123,
+   "booklet": 7,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q124",
+   "year": 2026,
+   "area": "Botânica e Zoologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 124 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q124-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 124 — original do caderno azul",
+     "width": 735,
+     "height": 603
+    }
+   ],
+   "number": 124,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q126",
+   "year": 2026,
+   "area": "Genética e Biotecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 126 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q126-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 126 — original do caderno azul",
+     "width": 729,
+     "height": 606
+    }
+   ],
+   "number": 126,
+   "booklet": 7,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q128",
+   "year": 2026,
+   "area": "Ecologia e Meio Ambiente",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 128 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q128-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 128 — original do caderno azul",
+     "width": 735,
+     "height": 1246
+    }
+   ],
+   "number": 128,
+   "booklet": 7,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q129",
+   "year": 2026,
+   "area": "Ecologia e Meio Ambiente",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 129 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q129-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 129 — original do caderno azul",
+     "width": 735,
+     "height": 622
+    }
+   ],
+   "number": 129,
+   "booklet": 7,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q130",
+   "year": 2026,
+   "area": "Corpo Humano e Saúde",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 130 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q130-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 130 — original do caderno azul",
+     "width": 729,
+     "height": 734
+    }
+   ],
+   "number": 130,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q131",
+   "year": 2026,
+   "area": "Corpo Humano e Saúde",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 131 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q131-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 131 — original do caderno azul",
+     "width": 729,
+     "height": 1135
+    }
+   ],
+   "number": 131,
+   "booklet": 7,
+   "answer": "E",
+   "explanation": null
   }
  ]
 }

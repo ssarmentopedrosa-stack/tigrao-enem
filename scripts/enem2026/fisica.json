@@ -1,0 +1,749 @@
+[
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q95",
+    "year": 2026,
+    "area": "Eletricidade e Magnetismo",
+    "content": "CIRCUITOS",
+    "demand": "MODERATE",
+    "statement": "Em uma maquete de uma sala, foram instaladas duas lâmpadas (A e B) nas paredes e duas lâmpadas (C e D) no teto, conforme a figura. Essas lâmpadas são alimentadas por duas baterias idênticas em série. Todas as lâmpadas são incandescentes e brilham igualmente quando conectadas individualmente a uma das baterias. Considere ideais todos os elementos do circuito. Os amperímetros indicam a corrente elétrica que passa no fio no qual estão inseridos.\n\n[[FIG 0]]\n\nAs correntes medidas nos amperímetros serão iguais e não nulas quando a(s)",
+    "options": [
+      {
+        "letter": "A",
+        "text": "lâmpadas A, B, C e D estiverem ligadas."
+      },
+      {
+        "letter": "B",
+        "text": "lâmpada A estiver queimada."
+      },
+      {
+        "letter": "C",
+        "text": "lâmpada B estiver queimada."
+      },
+      {
+        "letter": "D",
+        "text": "lâmpada C estiver queimada."
+      },
+      {
+        "letter": "E",
+        "text": "lâmpada D estiver queimada."
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q95-1.webp",
+        "kind": "enunciado",
+        "label": "Figura original do enunciado",
+        "width": 769,
+        "height": 528
+      }
+    ],
+    "number": 95,
+    "booklet": 7,
+    "answer": "C",
+    "explanation": {
+      "markdown": "No desenho, o amperímetro 1 mede a corrente no ramo da lâmpada A. O amperímetro 2 mede a soma das correntes dos ramos A e B, pois está no trecho comum que inclui C e D. Se B queimar, esse ramo abre, e a corrente pelo ramo A continua a passar pelos dois amperímetros. As leituras ficam iguais e não nulas.\n\n**Resposta: C**",
+      "keyConcept": "Correntes por ramo e lei dos nós",
+      "commonMistake": "Tratar toda lâmpada queimada como interrupção de todos os ramos.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q97",
+    "year": 2026,
+    "area": "Física Moderna",
+    "content": "ELETROSTATICA",
+    "demand": "MODERATE",
+    "statement": "O modelo de Rutherford para o átomo consiste em um núcleo bastante denso, pequeno e carregado positivamente, ao redor do qual orbitam partículas negativas. A interação atrativa entre o núcleo e os elétrons foi explicada posteriormente pela existência de uma força centrípeta de origem elétrica, cujo módulo, segundo a lei de Coulomb, é proporcional à constante eletrostática e ao quadrado da carga elementar, e inversamente proporcional ao quadrado da distância entre o núcleo e os elétrons. No entanto, o modelo planetário proposto por Rutherford não concorda com a teoria eletromagnética clássica, segundo a qual os elétrons descreveriam um movimento em espiral e se chocariam com o núcleo, o que não corresponde à realidade. Qual gráfico apresenta a força de atração entre o núcleo e o elétron, em função do tempo para o átomo de hidrogênio, levando em consideração a teoria eletromagnética clássica?",
+    "options": null,
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q97-1.webp",
+        "kind": "alternativas",
+        "label": "Cinco gráficos, alternativas A a E",
+        "width": 769,
+        "height": 1062
+      }
+    ],
+    "number": 97,
+    "booklet": 7,
+    "answer": "D",
+    "explanation": {
+      "markdown": "No modelo clássico proposto no enunciado, o elétron perde energia e a distância r ao núcleo diminui com o tempo. Pela lei de Coulomb, F = ke²/r². Portanto, a atração cresce, acentuando-se à medida que r diminui. Isso é uma previsão do modelo clássico, não uma descrição de um átomo estável.\n\n**Resposta: D**",
+      "keyConcept": "Força elétrica e distância no modelo clássico",
+      "commonMistake": "Achar que a força diminui junto com a distância.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q98",
+    "year": 2026,
+    "area": "Termologia",
+    "content": "CALORIMETRIA",
+    "demand": "MODERATE",
+    "statement": "O quadro lista o resultado da simulação feita por uma engenheira para dimensionar as fontes de calor no interior de um escritório onde trabalham 20 pessoas. Todos os equipamentos e as pessoas dissipam calor de acordo com os valores no quadro. Para manter constante a temperatura do escritório, ela precisa de um aparelho de ar-condicionado o mais econômico possível. Considere as paredes isolantes e o fator de conversão 1 Btu/h = 0,3 W.\n\n[[FIG 0]]\n\nQual é a capacidade de refrigeração, em British thermal unit por hora, do aparelho selecionado?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "7 000 Btu/h"
+      },
+      {
+        "letter": "B",
+        "text": "10 000 Btu/h"
+      },
+      {
+        "letter": "C",
+        "text": "12 000 Btu/h"
+      },
+      {
+        "letter": "D",
+        "text": "24 000 Btu/h"
+      },
+      {
+        "letter": "E",
+        "text": "30 000 Btu/h"
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q98-1.webp",
+        "kind": "enunciado",
+        "label": "Tabela de fontes de calor",
+        "width": 769,
+        "height": 279
+      }
+    ],
+    "number": 98,
+    "booklet": 7,
+    "answer": "E",
+    "explanation": {
+      "markdown": "Some as potências térmicas: 10 × 100 + 20 × 150 + 2 × 500 + 20 × 200 = 9 000 W. Com a conversão dada na prova, divida por 0,3: são necessários 30 000 Btu/h para retirar calor à mesma taxa.\n\n**Resposta: E**",
+      "keyConcept": "Balanço de potência térmica",
+      "commonMistake": "Somar apenas os aparelhos e esquecer o calor dissipado pelas pessoas.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q99",
+    "year": 2026,
+    "area": "Eletricidade e Magnetismo",
+    "content": "ENERGIA",
+    "demand": "MODERATE",
+    "statement": "Resíduos sólidos urbanos Segundo a Associação Brasileira de Resíduos e Meio Ambiente, em 2022, foram geradas cerca de 211 mil toneladas de resíduos sólidos urbanos (RSU) por dia no país. Aproximadamente 93% desses resíduos são coletados, o que equivale a 196 mil toneladas de RSU por dia. Desse montante, os resíduos secos recicláveis representam 34%, e os resíduos orgânicos são a maioria e representam 45% do total coletado. A situação parece sob controle, se desconsiderarmos que 40% dos RSU coletados são dispostos irregularmente em lixões ou a céu aberto, enquanto 60% é encaminhado para aterros sanitários. Nos aterros sanitários, parte dos RSU podem ser utilizados na produção de biogás para alimentar usinas termelétricas. Cerca de 20 kg de resíduos orgânicos produzem 1 metro cúbico de biogás, o qual pode gerar 1,2 kWh de energia elétrica. Disponível em: www.abrema.org.br. Acesso em: 9 abr. 2026 (adaptado). Se todos os resíduos orgânicos coletados fossem utilizados para geração de biogás, aproximadamente quanta energia elétrica, em quilowatt-hora, poderia ser gerada por dia?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "1,2 × 10⁷ kWh"
+      },
+      {
+        "letter": "B",
+        "text": "7,1 × 10⁶ kWh"
+      },
+      {
+        "letter": "C",
+        "text": "5,3 × 10⁶ kWh"
+      },
+      {
+        "letter": "D",
+        "text": "3,2 × 10⁶ kWh"
+      },
+      {
+        "letter": "E",
+        "text": "2,1 × 10⁶ kWh"
+      }
+    ],
+    "figures": [],
+    "number": 99,
+    "booklet": 7,
+    "answer": "C",
+    "explanation": {
+      "markdown": "Use a massa coletada, 196 mil toneladas por dia. A parcela orgânica é 45% disso: 88,2 milhões de kg. Dividindo por 20 kg por metro cúbico, obtêm-se 4,41 milhões de m³ de biogás. A 1,2 kWh por m³, isso rende cerca de 5,3 milhões de kWh por dia.\n\n**Resposta: C**",
+      "keyConcept": "Conversão de resíduos em energia",
+      "commonMistake": "Aplicar o percentual dos aterros quando a pergunta supõe o uso de toda a parcela orgânica coletada.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q104",
+    "year": 2026,
+    "area": "Ondulatória",
+    "content": "SOM",
+    "demand": "MODERATE",
+    "statement": "O comprimento da parte oscilante da corda de um violão determina a nota musical emitida. No braço do violão, são colocadas peças metálicas espaçadas chamadas trastes. Quando as cordas são pressionadas entre os trastes, os comprimentos de suas partes oscilantes são reduzidos, gerando ondas de diferentes frequências. Algumas notas com os valores aproximados de suas frequências são apresentadas no quadro. A figura ilustra um violão com cordas de comprimento total vibrante (Lₜ) igual a 60 cm. Considere o modo de vibração fundamental (n = 1) e que as frequências de vibração são inversamente proporcionais ao comprimento da parte oscilante da corda. Sabe-se que a primeira corda oscila com frequência de 660 Hz (a nota mi) quando não pressionada (corda livre).\n\n[[FIG 0]]\n\nOLIVEIRA, Leonardo M.; VEIT, Eliane A.; SCHNEIDER, Claúdio. Oitavas e notas. Disponível em: www.if.ufrgs.br. Acesso em: 6 nov. 2023 (adaptado). Ao pressionar a primeira corda, de forma que a sua parte oscilante tenha 45 centímetros, e fazê-la vibrar, qual é a nota emitida pela corda?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Dó."
+      },
+      {
+        "letter": "B",
+        "text": "Mi."
+      },
+      {
+        "letter": "C",
+        "text": "Sol."
+      },
+      {
+        "letter": "D",
+        "text": "Lá."
+      },
+      {
+        "letter": "E",
+        "text": "Si."
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q104-1.webp",
+        "kind": "enunciado",
+        "label": "Esquema do violão e tabela de frequências",
+        "width": 769,
+        "height": 735
+      }
+    ],
+    "number": 104,
+    "booklet": 7,
+    "answer": "D",
+    "explanation": {
+      "markdown": "Na mesma corda, o enunciado usa f ∝ 1/L. Logo, f₂ = 660 × 60/45 = 880 Hz. Na tabela, 880 Hz corresponde à nota lá. A mudança não é de uma oitava: para isso a frequência teria de dobrar.\n\n**Resposta: D**",
+      "keyConcept": "Frequência fundamental de uma corda",
+      "commonMistake": "Tomar a frequência como diretamente proporcional ao comprimento.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q106",
+    "year": 2026,
+    "area": "Eletricidade e Magnetismo",
+    "content": "ENERGIA",
+    "demand": "LOW",
+    "statement": "A busca por fontes alternativas de energia é uma das grandes preocupações da humanidade devido ao possível esgotamento dos combustíveis fósseis e à degradação ambiental causada por eles. Como a demanda de energia cresce significativamente, há um grande investimento em outros tipos de geração de energia, tais como hidrelétrica, nuclear, solar, termelétrica a biomassa e eólica. BIZERRA, Ayla M. C.; QUEIROZ, Jorge L. A.; COUTINHO, Demétrios A. M. O impacto ambiental dos combustíveis fósseis e dos biocombustíveis: as concepções de estudantes do ensino médio sobre o tema. Revbea, n. 3, 2018 (adaptado).\n\n[[FIG 0]]\n\nDentre as fontes de energia citadas, o tipo de energia oriunda de uma fonte não renovável, que independe das condições climáticas para ser obtida, é a",
+    "options": [
+      {
+        "letter": "A",
+        "text": "nuclear, gerada pela fissão nuclear do urânio."
+      },
+      {
+        "letter": "B",
+        "text": "hidrelétrica, gerada pela movimentação da água."
+      },
+      {
+        "letter": "C",
+        "text": "solar, gerada pelo uso de células fotovoltaicas."
+      },
+      {
+        "letter": "D",
+        "text": "termelétrica, produzida pela combustão de biomassa."
+      },
+      {
+        "letter": "E",
+        "text": "eólica, produzida pelo movimento das pás de aerogeradores."
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q106-1.webp",
+        "kind": "enunciado",
+        "label": "Figura original do enunciado",
+        "width": 1576,
+        "height": 453
+      }
+    ],
+    "number": 106,
+    "booklet": 7,
+    "answer": "A",
+    "explanation": {
+      "markdown": "A fissão usa urânio, um recurso mineral não renovável. Sua fonte primária, ao contrário do Sol, do vento ou do ciclo hidrológico, não é determinada pelo tempo meteorológico. Isso não significa que uma usina nunca possa sofrer limitações operacionais por clima.\n\n**Resposta: A**",
+      "keyConcept": "Fontes renováveis e não renováveis",
+      "commonMistake": "Confundir biomassa com combustível fóssil ou chamar toda fonte térmica de não renovável.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q108",
+    "year": 2026,
+    "area": "Termologia",
+    "content": "MUDANCA_DE_FASE",
+    "demand": "MODERATE",
+    "statement": "A água é uma substância essencial à vida e pode ser encontrada na natureza em três estados físicos: sólido, líquido e gasoso. As propriedades físico-químicas que definem cada um desses estados estão representadas no diagrama de fases, em que as curvas em vermelho representam o estado de equilíbrio entre duas fases. Por meio dele, é possível determinar qual é o estado físico de uma substância em um dado valor de pressão (p) e de temperatura (T).\n\n[[FIG 0]]\n\nATKINS, Peter; JONES, Loretta. Princípios de química: questionando a vida moderna e o meio ambiente. Porto Alegre: Bookman, 2006 (adaptado). Qual é a mudança de estado físico que ocorre com a água quando, à pressão constante, a temperatura varia de A para B ao longo do trajeto tracejado?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "Fusão, a água muda do estado sólido para o líquido."
+      },
+      {
+        "letter": "B",
+        "text": "Ebulição, a água muda do estado líquido para o gasoso."
+      },
+      {
+        "letter": "C",
+        "text": "Sublimação, a água muda do estado sólido para o gasoso."
+      },
+      {
+        "letter": "D",
+        "text": "Solidificação, a água muda do estado líquido para o sólido."
+      },
+      {
+        "letter": "E",
+        "text": "Condensação, a água muda do estado gasoso para o líquido."
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q108-1.webp",
+        "kind": "enunciado",
+        "label": "Figura original do enunciado",
+        "width": 769,
+        "height": 405
+      }
+    ],
+    "number": 108,
+    "booklet": 7,
+    "answer": "C",
+    "explanation": {
+      "markdown": "No gráfico, siga a linha horizontal de A até B, pois a pressão não muda. Nesse trajeto a água parte da região sólida e vai diretamente à região gasosa, sem cruzar a região líquida. A passagem direta é sublimação.\n\n**Resposta: C**",
+      "keyConcept": "Sublimação no diagrama de fases",
+      "commonMistake": "Chamar de ebulição qualquer passagem para o estado gasoso, mesmo sem fase líquida inicial.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q111",
+    "year": 2026,
+    "area": "Física Moderna",
+    "content": "IMPULSO_QUANTIDADE_MOVIMENTO",
+    "demand": "HIGH",
+    "statement": "Em um reator de fusão nuclear, é necessário produzir plasma a um milhão de graus centígrados para desencadear reações de fusão nuclear controladas. O plasma é formado por um gás ionizado que contém inicialmente deutério D+ e trítio T + (isótopos do hidrogênio, com um e dois nêutrons, respectivamente). Nesse plasma, a energia térmica é suficientemente alta para desencadear uma reação de fusão nuclear na qual o núcleo do deutério, partícula D+, e o núcleo de trítio, partícula T +, colidem para formar uma partícula α e um nêutron n. A representação dessa reação de fusão é D+ + T + → α + n A partícula α é formada por dois prótons e dois nêutrons. A energia liberada pela fusão é dividida na forma de energia cinética entre a partícula α e o nêutron n. Considere as massas do próton e do nêutron iguais, que o momento linear total das partículas reagentes é nulo e também que a energia cinética dos produtos é de 20 MeV. Disponível em: www.scientificamerican.com. Acesso em: 11 nov. 2019 (adaptado). Nessa reação de fusão, a energia cinética do nêutron, em megaelétron-volt, é",
+    "options": [
+      {
+        "letter": "A",
+        "text": "4,0 MeV."
+      },
+      {
+        "letter": "B",
+        "text": "10 MeV."
+      },
+      {
+        "letter": "C",
+        "text": "13 MeV."
+      },
+      {
+        "letter": "D",
+        "text": "15 MeV."
+      },
+      {
+        "letter": "E",
+        "text": "16 MeV."
+      }
+    ],
+    "figures": [],
+    "number": 111,
+    "booklet": 7,
+    "answer": "E",
+    "explanation": {
+      "markdown": "O momento inicial é nulo, então os produtos têm momentos opostos de mesmo módulo p. Como Eₖ = p²/(2m) e a partícula alfa tem quatro vezes a massa do nêutron na aproximação dada, o nêutron tem quatro vezes a energia da alfa. Os 20 MeV se dividem em cinco partes: quatro para o nêutron, ou 16 MeV.\n\n**Resposta: E**",
+      "keyConcept": "Conservação do momento linear e energia cinética",
+      "commonMistake": "Dividir a energia igualmente porque os momentos têm o mesmo módulo.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q112",
+    "year": 2026,
+    "area": "Eletricidade e Magnetismo",
+    "content": "CIRCUITOS",
+    "demand": "HIGH",
+    "statement": "A mudança da resistência elétrica de alguns materiais em função da temperatura é utilizada para construir sensores que podem medir desde a temperatura ambiente até a de fornos. A figura representa um circuito elétrico usado para fazer a correspondência entre temperatura e tensão elétrica, na qual a resistência elétrica Rₛ varia com a temperatura segundo a expressão Rₛ = 20[1 + 0,002(T – 300)]. A temperatura é medida em Kelvin.\n\n[[FIG 0]]\n\nA tensão elétrica, em volt, entre os pontos A e B da figura, quando o sensor estiver à temperatura de 800 K é de",
+    "options": [
+      {
+        "letter": "A",
+        "text": "5,0 V."
+      },
+      {
+        "letter": "B",
+        "text": "4,0 V."
+      },
+      {
+        "letter": "C",
+        "text": "3,0 V."
+      },
+      {
+        "letter": "D",
+        "text": "2,0 V."
+      },
+      {
+        "letter": "E",
+        "text": "1,0 V."
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q112-1.webp",
+        "kind": "enunciado",
+        "label": "Figura original do enunciado",
+        "width": 769,
+        "height": 519
+      }
+    ],
+    "number": 112,
+    "booklet": 7,
+    "answer": "D",
+    "explanation": {
+      "markdown": "A 800 K, Rₛ = 20[1 + 0,002(800 − 300)] = 40 Ω. Usando o nó inferior como referência de 0 V, o divisor do ramo esquerdo dá Vₐ = 12 × 40/(40 + 40) = 6 V. No direito, Vᵦ = 12 × 20/(40 + 20) = 4 V. Portanto, Vₐ − Vᵦ = 2 V.\n\n**Resposta: D**",
+      "keyConcept": "Divisor de tensão com resistência dependente da temperatura",
+      "commonMistake": "Tratar Rₛ como constante ou usar a queda em um único resistor como sendo a diferença entre A e B.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q113",
+    "year": 2026,
+    "area": "Ondulatória",
+    "content": "ONDAS_ELETROMAGNETICAS",
+    "demand": "MODERATE",
+    "statement": "Uma instalação de radar, usada para rastrear aviões, emite ondas eletromagnéticas com velocidade estimada de 300 mil quilômetros por segundo. Um avião que saiu da rota foi localizado em um raio de 75 quilômetros do aeroporto onde fica o radar. O operador usou o tempo dispendido para enviar e receber a resposta com a finalidade de estimar a localização do avião.\n\n[[FIG 0]]\n\nDisponível em: www.pasternack.com. Acesso em: 1 abr. 2026 (adaptado). O tempo, em segundo, medido foi de",
+    "options": [
+      {
+        "letter": "A",
+        "text": "2,0 × 10³ s."
+      },
+      {
+        "letter": "B",
+        "text": "4,0 × 10⁰ s."
+      },
+      {
+        "letter": "C",
+        "text": "5,0 × 10⁻¹ s."
+      },
+      {
+        "letter": "D",
+        "text": "1,5 × 10⁻³ s."
+      },
+      {
+        "letter": "E",
+        "text": "5,0 × 10⁻⁴ s."
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q113-1.webp",
+        "kind": "enunciado",
+        "label": "Figura original do enunciado",
+        "width": 769,
+        "height": 753
+      }
+    ],
+    "number": 113,
+    "booklet": 7,
+    "answer": "E",
+    "explanation": {
+      "markdown": "O tempo medido inclui ida e volta do sinal. Assim, Δt = (2 × 75 km)/(300 000 km/s) = 0,0005 s = 5,0 × 10⁻⁴ s.\n\n**Resposta: E**",
+      "keyConcept": "Tempo de ida e volta de um pulso eletromagnético",
+      "commonMistake": "Calcular apenas o tempo de ida até o avião.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q116",
+    "year": 2026,
+    "area": "Mecânica",
+    "content": "HIDROSTATICA",
+    "demand": "HIGH",
+    "statement": "A figura ilustra uma forma de medir a densidade relativa de dois líquidos, A e B, imiscíveis, colocando-os em um tubo em forma de U. Atingido o equilíbrio hidrostático, medem-se as alturas, hₐ₁ e hᵦ₁, das colunas dos líquidos, a partir de sua superfície até o nível da linha de separação entre eles. Considere que um volume adicional de líquido A é colocado na coluna esquerda do tubo, conforme a figura. Após o equilíbrio ser restabelecido, medem-se as novas alturas, hₐ₂ e hᵦ₂, da mesma maneira, comparando-as com as alturas anteriores.\n\n[[FIG 0]]\n\nA comparação entre as novas alturas e as anteriores revela que",
+    "options": [
+      {
+        "letter": "A",
+        "text": "hₐ₂ = hₐ₁ e hᵦ₂ = hᵦ₁."
+      },
+      {
+        "letter": "B",
+        "text": "hₐ₂ > hₐ₁ e hᵦ₂ = hᵦ₁."
+      },
+      {
+        "letter": "C",
+        "text": "hₐ₂ > hₐ₁ e hᵦ₂ > hᵦ₁."
+      },
+      {
+        "letter": "D",
+        "text": "hₐ₂ < hₐ₁ e hᵦ₂ > hᵦ₁."
+      },
+      {
+        "letter": "E",
+        "text": "hₐ₂ = hₐ₁ e hᵦ₂ > hᵦ₁."
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q116-1.webp",
+        "kind": "enunciado",
+        "label": "Figura original do enunciado",
+        "width": 769,
+        "height": 513
+      }
+    ],
+    "number": 116,
+    "booklet": 7,
+    "answer": "A",
+    "explanation": {
+      "markdown": "O líquido B permanece em uma só coluna, de seção constante, e seu volume não muda. Logo, sua altura acima da interface também não muda. Na horizontal da interface, o equilíbrio exige ρₐ g hₐ = ρᵦ g hᵦ. Como hᵦ e as densidades permanecem iguais, hₐ também permanece igual. A interface pode mudar de posição em relação ao fundo, sem alterar as alturas medidas a partir dela.\n\n**Resposta: A**",
+      "keyConcept": "Pressão e volume no tubo em U",
+      "commonMistake": "Medir a altura em relação ao fundo em vez de usar a referência de nível do desenho.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q119",
+    "year": 2026,
+    "area": "Eletricidade e Magnetismo",
+    "content": "ENERGIA_ELETRICA",
+    "demand": "MODERATE",
+    "statement": "O quadro foi retirado de um manual que apresenta as especificações e a potência de um aparelho de TV.\n\n[[FIG 0]]\n\nSe uma pessoa assistiu à TV durante 4 horas e no restante do dia o aparelho permaneceu em espera, qual é a porcentagem da energia utilizada em espera quando comparada com o total de energia utilizado?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "0,2%"
+      },
+      {
+        "letter": "B",
+        "text": "0,6%"
+      },
+      {
+        "letter": "C",
+        "text": "1,0%"
+      },
+      {
+        "letter": "D",
+        "text": "3,0%"
+      },
+      {
+        "letter": "E",
+        "text": "20%"
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q119-1.webp",
+        "kind": "enunciado",
+        "label": "Tabela de potência da TV",
+        "width": 769,
+        "height": 180
+      }
+    ],
+    "number": 119,
+    "booklet": 7,
+    "answer": "D",
+    "explanation": {
+      "markdown": "A TV gasta 158 W × 4 h = 632 Wh ligada e 1 W × 20 h = 20 Wh em espera. A fração procurada usa o consumo total no denominador: 20/(632 + 20) × 100 ≈ 3,1%, ou 3,0% na lista.\n\n**Resposta: D**",
+      "keyConcept": "Energia elétrica consumida em espera",
+      "commonMistake": "Comparar apenas potências ou esquecer que o tempo de espera é de 20 horas.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q122",
+    "year": 2026,
+    "area": "Mecânica",
+    "content": "ENERGIA",
+    "demand": "MODERATE",
+    "statement": "Uma fabricante de automóveis anunciou o plano de eletrificar toda a sua frota até o ano 2030. Determinado protótipo é parte fundamental dessa estratégia por ter autonomia de 1 000 km e um gasto energético de 1 kWh para cada 10 km, quando ocupado por quatro pessoas. O gráfico apresenta, para vários meios de transporte, o gasto energético por passageiro, considerado como um dos fatores determinantes para o desenvolvimento de políticas públicas de regulação dos meios de transporte.\n\n[[FIG 0]]\n\nDisponível em: https://quatrorodas.abril.com.br. Acesso em: 2 dez. 2021 (adaptado). De acordo com o gráfico, quantos meios de transporte apresentam maior eficiência energética que esse protótipo?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "1"
+      },
+      {
+        "letter": "B",
+        "text": "2"
+      },
+      {
+        "letter": "C",
+        "text": "4"
+      },
+      {
+        "letter": "D",
+        "text": "5"
+      },
+      {
+        "letter": "E",
+        "text": "7"
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q122-1.webp",
+        "kind": "enunciado",
+        "label": "Figura original do enunciado",
+        "width": 1555,
+        "height": 774
+      }
+    ],
+    "number": 122,
+    "booklet": 7,
+    "answer": "B",
+    "explanation": {
+      "markdown": "O protótipo usa 1 kWh a cada 10 km para quatro pessoas: 0,025 kWh por quilômetro por passageiro. Como 1 kWh = 3,6 milhões de joules, isso resulta em 90 J por metro por passageiro. Só o velomóvel (18) e a bicicleta (60) aparecem no gráfico abaixo de 90 J/m por passageiro.\n\n**Resposta: B**",
+      "keyConcept": "Energia por distância e por passageiro",
+      "commonMistake": "Comparar o consumo do veículo inteiro com valores por passageiro.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q125",
+    "year": 2026,
+    "area": "Óptica",
+    "content": "NATUREZA_DA_LUZ",
+    "demand": "HIGH",
+    "statement": "Um estudante acende uma lâmpada de 6 W de luz vermelha (comprimento de onda igual a 650 nm) em um quarto escuro. A 1,0 m de distância dessa lâmpada, encontra-se uma planta cujas folhas têm área de 4,0 cm². Em uma rápida pesquisa na internet, o estudante verifica que plantas dessa mesma espécie possuem espectro de absorção conforme ilustrado no gráfico, que apresenta a porcentagem de luz incidente absorvida em função do comprimento de onda.\n\n[[FIG 0]]\n\nConsidere a lâmpada como uma fonte puntiforme cuja intensidade luminosa é dada pela razão entre a sua potência e a área da superfície esférica formada a uma distância r da fonte. Utilize 3 como valor aproximado para π. Com base nessas informações e no gráfico, qual é o valor mais próximo da energia, em joule, que cada folha absorverá a cada segundo?",
+    "options": [
+      {
+        "letter": "A",
+        "text": "3,8 × 10⁻⁴ J"
+      },
+      {
+        "letter": "B",
+        "text": "4,8 × 10⁻⁴ J"
+      },
+      {
+        "letter": "C",
+        "text": "2,0 × 10⁻⁴ J"
+      },
+      {
+        "letter": "D",
+        "text": "1,8 × 10⁻⁴ J"
+      },
+      {
+        "letter": "E",
+        "text": "1,2 × 10⁻⁴ J"
+      }
+    ],
+    "figures": [
+      {
+        "src": "./figuras/2026/ENEM-CN-2026-REG-D2-C7-Q125-1.webp",
+        "kind": "enunciado",
+        "label": "Figura original do enunciado",
+        "width": 769,
+        "height": 477
+      }
+    ],
+    "number": 125,
+    "booklet": 7,
+    "answer": "E",
+    "explanation": {
+      "markdown": "A 1 m, a área da esfera é 4πr² ≈ 12 m². A intensidade é 6/12 = 0,5 W/m². A folha tem 4,0 × 10⁻⁴ m², recebendo 2,0 × 10⁻⁴ J por segundo. A curva indica cerca de 60% de absorção a 650 nm: a folha então absorve 1,2 × 10⁻⁴ J por segundo.\n\n**Resposta: E**",
+      "keyConcept": "Intensidade e absorção de luz",
+      "commonMistake": "Usar a energia total incidente como se toda ela fosse absorvida.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q132",
+    "year": 2026,
+    "area": "Óptica",
+    "content": "NATUREZA_DA_LUZ",
+    "demand": "LOW",
+    "statement": "Ao trafegar à noite, é necessário manter os faróis dos veículos acesos. Quando a umidade relativa do ar é baixa, o motorista consegue ter boa visibilidade da pista. No entanto, em noites em que há neblina, essa visibilidade é reduzida. Nessa situação, a visibilidade reduzida deve-se à",
+    "options": [
+      {
+        "letter": "A",
+        "text": "dispersão da luz pelas gotículas de água suspensas no ar."
+      },
+      {
+        "letter": "B",
+        "text": "polarização da luz pelas gotículas de água dispersas no ar."
+      },
+      {
+        "letter": "C",
+        "text": "condensação das gotículas de água na superfície do farol."
+      },
+      {
+        "letter": "D",
+        "text": "solubilização das gotículas de água presentes no ar."
+      },
+      {
+        "letter": "E",
+        "text": "redução da potência da luz emitida pelo farol."
+      }
+    ],
+    "figures": [],
+    "number": 132,
+    "booklet": 7,
+    "answer": "A",
+    "explanation": {
+      "markdown": "As gotículas da neblina espalham luz para várias direções. Parte da luz do farol volta em direção ao motorista e parte deixa de iluminar a pista diretamente, reduzindo o contraste. A prova chama esse efeito de dispersão pelas gotículas; aqui é espalhamento, não separação de cores por prisma.\n\n**Resposta: A**",
+      "keyConcept": "Espalhamento da luz em gotículas",
+      "commonMistake": "Achar que a potência da lâmpada necessariamente diminui.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  },
+  {
+    "id": "ENEM-CN-2026-REG-D2-C7-Q134",
+    "year": 2026,
+    "area": "Mecânica",
+    "content": "DINAMICA",
+    "demand": "LOW",
+    "statement": "Um jardineiro está irrigando as plantas de um jardim com uma mangueira. Ele estica completamente a mangueira para se aproximar de algumas flores mais afastadas, sem, no entanto, alcançá-las. Daí, ocorre-lhe que obstruir a extremidade da mangueira com o polegar faz com que o jato de água atinja uma distância maior, comparativamente com a situação sem essa ação, permitindo-lhe molhar aquelas flores mais afastadas. Essa alteração no alcance do jato de água deve-se ao aumento do(a)",
+    "options": [
+      {
+        "letter": "A",
+        "text": "velocidade da água lançada."
+      },
+      {
+        "letter": "B",
+        "text": "densidade da água lançada."
+      },
+      {
+        "letter": "C",
+        "text": "volume da água lançada."
+      },
+      {
+        "letter": "D",
+        "text": "massa da água lançada."
+      },
+      {
+        "letter": "E",
+        "text": "vazão da água lançada."
+      }
+    ],
+    "figures": [],
+    "number": 134,
+    "booklet": 7,
+    "answer": "A",
+    "explanation": {
+      "markdown": "Com a abertura parcialmente obstruída, o jato sai mais rápido na situação descrita. A maior velocidade de saída explica o alcance maior, mantida a direção aproximadamente igual. Isso não significa que a vazão também tenha aumentado: ela depende da velocidade e da área de passagem.\n\n**Resposta: A**",
+      "keyConcept": "Hidrodinâmica: velocidade do jato e alcance",
+      "commonMistake": "Confundir velocidade de saída com a vazão total.",
+      "lowConfidence": false,
+      "author": "IA",
+      "reviewed": false
+    }
+  }
+]

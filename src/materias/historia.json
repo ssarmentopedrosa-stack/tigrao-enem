@@ -18,7 +18,8 @@
    "2020": 12,
    "2021": 9,
    "2022": 11,
-   "2023": 14
+   "2023": 14,
+   "2026": 17
   },
   "foraPorAno": {
    "2011": 1,
@@ -28,18 +29,18 @@
    "2021": 7,
    "2022": 1
   },
-  "total": 227,
+  "total": 244,
   "fora": {},
   "porArea": {
-   "Brasil Império": 44,
-   "Antiguidade e Idade Média": 38,
-   "Brasil República: da República Velha à Era Vargas": 29,
-   "África, América e Povos Originários": 27,
-   "Cultura, Memória e Cidadania": 23,
-   "Brasil Colônia": 21,
-   "Brasil: Ditadura e Redemocratização": 19,
+   "Antiguidade e Idade Média": 40,
    "Mundo Contemporâneo: Guerras e Guerra Fria": 13,
-   "Idade Moderna, Iluminismo e Revoluções": 13
+   "Cultura, Memória e Cidadania": 32,
+   "Brasil Colônia": 23,
+   "Brasil República: da República Velha à Era Vargas": 29,
+   "África, América e Povos Originários": 28,
+   "Brasil Império": 44,
+   "Idade Moderna, Iluminismo e Revoluções": 14,
+   "Brasil: Ditadura e Redemocratização": 21
   },
   "doPdfOficial": 0,
   "comExplicacao": 226,
@@ -9795,6 +9796,415 @@
     "author": "IA",
     "reviewed": false
    }
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q47",
+   "year": 2026,
+   "area": "Cultura, Memória e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 47 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q47-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1773
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q47-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 47 — original do caderno azul",
+     "width": 735,
+     "height": 398
+    }
+   ],
+   "number": 47,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q49",
+   "year": 2026,
+   "area": "Cultura, Memória e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 49 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q49-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1773
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q49-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 49 — original do caderno azul",
+     "width": 735,
+     "height": 391
+    }
+   ],
+   "number": 49,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q50",
+   "year": 2026,
+   "area": "Cultura, Memória e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 50 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q50-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1773
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q50-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 50 — original do caderno azul",
+     "width": 735,
+     "height": 357
+    }
+   ],
+   "number": 50,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q58",
+   "year": 2026,
+   "area": "Brasil Colônia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 58 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q58-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 58 — original do caderno azul",
+     "width": 735,
+     "height": 936
+    }
+   ],
+   "number": 58,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q60",
+   "year": 2026,
+   "area": "Cultura, Memória e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 60 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q60-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 60 — original do caderno azul",
+     "width": 729,
+     "height": 1164
+    }
+   ],
+   "number": 60,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q61",
+   "year": 2026,
+   "area": "Cultura, Memória e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 61 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q61-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 61 — original do caderno azul",
+     "width": 735,
+     "height": 1869
+    }
+   ],
+   "number": 61,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q62",
+   "year": 2026,
+   "area": "Antiguidade e Idade Média",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 62 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q62-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 62 — original do caderno azul",
+     "width": 729,
+     "height": 824
+    }
+   ],
+   "number": 62,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q65",
+   "year": 2026,
+   "area": "Brasil: Ditadura e Redemocratização",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 65 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q65-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 65 — original do caderno azul",
+     "width": 735,
+     "height": 678
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q65-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 65 — original do caderno azul (continuação)",
+     "width": 720,
+     "height": 661
+    }
+   ],
+   "number": 65,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q66",
+   "year": 2026,
+   "area": "África, América e Povos Originários",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 66 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q66-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 66 — original do caderno azul",
+     "width": 729,
+     "height": 1211
+    }
+   ],
+   "number": 66,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q68",
+   "year": 2026,
+   "area": "Cultura, Memória e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 68 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q68-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 68 — original do caderno azul",
+     "width": 735,
+     "height": 536
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q68-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 68 — original do caderno azul (continuação)",
+     "width": 721,
+     "height": 289
+    }
+   ],
+   "number": 68,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q73",
+   "year": 2026,
+   "area": "Idade Moderna, Iluminismo e Revoluções",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 73 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q73-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 73 — original do caderno azul",
+     "width": 729,
+     "height": 700
+    }
+   ],
+   "number": 73,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q78",
+   "year": 2026,
+   "area": "Antiguidade e Idade Média",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 78 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q78-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 78 — original do caderno azul",
+     "width": 729,
+     "height": 689
+    }
+   ],
+   "number": 78,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q79",
+   "year": 2026,
+   "area": "Cultura, Memória e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 79 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q79-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 79 — original do caderno azul",
+     "width": 729,
+     "height": 887
+    }
+   ],
+   "number": 79,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q82",
+   "year": 2026,
+   "area": "Brasil: Ditadura e Redemocratização",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 82 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q82-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 82 — original do caderno azul",
+     "width": 729,
+     "height": 705
+    }
+   ],
+   "number": 82,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q84",
+   "year": 2026,
+   "area": "Cultura, Memória e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 84 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q84-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 84 — original do caderno azul",
+     "width": 735,
+     "height": 1018
+    }
+   ],
+   "number": 84,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q87",
+   "year": 2026,
+   "area": "Brasil Colônia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 87 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q87-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 87 — original do caderno azul",
+     "width": 729,
+     "height": 670
+    }
+   ],
+   "number": 87,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q89",
+   "year": 2026,
+   "area": "Cultura, Memória e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 89 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q89-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 89 — original do caderno azul",
+     "width": 735,
+     "height": 1018
+    }
+   ],
+   "number": 89,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
   }
  ]
 }

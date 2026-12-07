@@ -18,14 +18,15 @@
    "2020": 4,
    "2021": 3,
    "2022": 2,
-   "2023": 5
+   "2023": 5,
+   "2026": 8
   },
-  "total": 50,
+  "total": 58,
   "fora": {},
   "porArea": {
-   "Artes Visuais": 30,
-   "Música": 12,
-   "Teatro e Dança": 8
+   "Artes Visuais": 35,
+   "Música": 13,
+   "Teatro e Dança": 10
   },
   "doPdfOficial": 0,
   "comExplicacao": 49,
@@ -2375,6 +2376,196 @@
     "author": "IA",
     "reviewed": false
    }
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q6",
+   "year": 2026,
+   "area": "Teatro e Dança",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 6 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q6-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 6 — original do caderno azul",
+     "width": 735,
+     "height": 1499
+    }
+   ],
+   "number": 6,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q7",
+   "year": 2026,
+   "area": "Artes Visuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 7 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q7-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 7 — original do caderno azul",
+     "width": 735,
+     "height": 370
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q7-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 7 — original do caderno azul (continuação)",
+     "width": 720,
+     "height": 1009
+    }
+   ],
+   "number": 7,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q16",
+   "year": 2026,
+   "area": "Artes Visuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 16 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q16-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 16 — original do caderno azul",
+     "width": 735,
+     "height": 1869
+    }
+   ],
+   "number": 16,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q21",
+   "year": 2026,
+   "area": "Música",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 21 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q21-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 21 — original do caderno azul",
+     "width": 729,
+     "height": 1110
+    }
+   ],
+   "number": 21,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q24",
+   "year": 2026,
+   "area": "Artes Visuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 24 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q24-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 24 — original do caderno azul",
+     "width": 729,
+     "height": 1869
+    }
+   ],
+   "number": 24,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q27",
+   "year": 2026,
+   "area": "Artes Visuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 27 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q27-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 27 — original do caderno azul",
+     "width": 729,
+     "height": 1869
+    }
+   ],
+   "number": 27,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q29",
+   "year": 2026,
+   "area": "Teatro e Dança",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 29 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q29-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 29 — original do caderno azul",
+     "width": 735,
+     "height": 634
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q29-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 29 — original do caderno azul (continuação)",
+     "width": 721,
+     "height": 328
+    }
+   ],
+   "number": 29,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q37",
+   "year": 2026,
+   "area": "Artes Visuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 37 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q37-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 37 — original do caderno azul",
+     "width": 735,
+     "height": 1869
+    }
+   ],
+   "number": 37,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
   }
  ]
 }

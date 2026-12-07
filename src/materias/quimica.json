@@ -20,7 +20,8 @@
    "2022": 9,
    "2023": 10,
    "2024": 3,
-   "2025": 5
+   "2025": 5,
+   "2026": 13
   },
   "foraPorAno": {
    "2009": 2,
@@ -39,7 +40,7 @@
    "2022": 4,
    "2023": 3
   },
-  "total": 159,
+  "total": 172,
   "fora": {
    "texto incompleto em relação à prova oficial": 62,
    "gabarito do dataset diverge do oficial": 1,
@@ -48,13 +49,13 @@
    "figura ausente": 1
   },
   "porArea": {
-   "Química Geral e Ambiental": 47,
-   "Química Orgânica": 32,
-   "Equilíbrio Químico e pH": 27,
-   "Estequiometria e Cálculos": 20,
+   "Química Geral e Ambiental": 52,
+   "Química Orgânica": 37,
+   "Equilíbrio Químico e pH": 28,
+   "Eletroquímica": 12,
    "Soluções e Concentração": 18,
-   "Eletroquímica": 11,
-   "Termoquímica e Cinética": 4
+   "Termoquímica e Cinética": 4,
+   "Estequiometria e Cálculos": 21
   },
   "doPdfOficial": 25,
   "comExplicacao": 158,
@@ -7450,6 +7451,292 @@
     "reviewed": false
    },
    "textoDoPdf": true
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q91",
+   "year": 2026,
+   "area": "Química Orgânica",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 91 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q91-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 91 — original do caderno azul",
+     "width": 1460,
+     "height": 982
+    }
+   ],
+   "number": 91,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q92",
+   "year": 2026,
+   "area": "Química Geral e Ambiental",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 92 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q92-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 92 — original do caderno azul",
+     "width": 1460,
+     "height": 790
+    }
+   ],
+   "number": 92,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q94",
+   "year": 2026,
+   "area": "Química Geral e Ambiental",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 94 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q94-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 94 — original do caderno azul",
+     "width": 735,
+     "height": 1079
+    }
+   ],
+   "number": 94,
+   "booklet": 7,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q100",
+   "year": 2026,
+   "area": "Equilíbrio Químico e pH",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 100 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q100-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 100 — original do caderno azul",
+     "width": 1480,
+     "height": 390
+    }
+   ],
+   "number": 100,
+   "booklet": 7,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q101",
+   "year": 2026,
+   "area": "Química Orgânica",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 101 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q101-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 101 — original do caderno azul",
+     "width": 1480,
+     "height": 965
+    }
+   ],
+   "number": 101,
+   "booklet": 7,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q102",
+   "year": 2026,
+   "area": "Química Orgânica",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 102 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q102-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 102 — original do caderno azul",
+     "width": 1480,
+     "height": 514
+    }
+   ],
+   "number": 102,
+   "booklet": 7,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q105",
+   "year": 2026,
+   "area": "Química Orgânica",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 105 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q105-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 105 — original do caderno azul",
+     "width": 1480,
+     "height": 863
+    }
+   ],
+   "number": 105,
+   "booklet": 7,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q110",
+   "year": 2026,
+   "area": "Química Geral e Ambiental",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 110 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q110-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 110 — original do caderno azul",
+     "width": 729,
+     "height": 1381
+    }
+   ],
+   "number": 110,
+   "booklet": 7,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q115",
+   "year": 2026,
+   "area": "Estequiometria e Cálculos",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 115 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q115-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 115 — original do caderno azul",
+     "width": 735,
+     "height": 1153
+    }
+   ],
+   "number": 115,
+   "booklet": 7,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q121",
+   "year": 2026,
+   "area": "Química Geral e Ambiental",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 121 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q121-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 121 — original do caderno azul",
+     "width": 729,
+     "height": 1034
+    }
+   ],
+   "number": 121,
+   "booklet": 7,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q127",
+   "year": 2026,
+   "area": "Química Geral e Ambiental",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 127 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q127-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 127 — original do caderno azul",
+     "width": 729,
+     "height": 1263
+    }
+   ],
+   "number": 127,
+   "booklet": 7,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q133",
+   "year": 2026,
+   "area": "Química Orgânica",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 133 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q133-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 133 — original do caderno azul",
+     "width": 735,
+     "height": 1409
+    }
+   ],
+   "number": 133,
+   "booklet": 7,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CN-2026-REG-D2-C7-Q135",
+   "year": 2026,
+   "area": "Eletroquímica",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 135 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CN-2026-REG-D2-C7-Q135-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 135 — original do caderno azul",
+     "width": 729,
+     "height": 1275
+    }
+   ],
+   "number": 135,
+   "booklet": 7,
+   "answer": "E",
+   "explanation": null
   }
  ]
 }

@@ -18,17 +18,18 @@
    "2020": 27,
    "2021": 15,
    "2022": 23,
-   "2023": 26
+   "2023": 26,
+   "2026": 28
   },
-  "total": 412,
+  "total": 440,
   "fora": {},
   "porArea": {
-   "Literatura": 123,
-   "Interpretação e Gêneros Textuais": 100,
-   "Variação Linguística": 73,
-   "Linguagem, Mídia e Tecnologia": 56,
+   "Variação Linguística": 77,
+   "Linguagem, Mídia e Tecnologia": 63,
    "Funções da Linguagem e Figuras": 31,
-   "Gramática e Norma-Padrão": 29
+   "Interpretação e Gêneros Textuais": 109,
+   "Literatura": 130,
+   "Gramática e Norma-Padrão": 30
   },
   "doPdfOficial": 0,
   "comExplicacao": 410,
@@ -17845,6 +17846,685 @@
     "author": "IA",
     "reviewed": false
    }
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q8",
+   "year": 2026,
+   "area": "Variação Linguística",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 8 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q8-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 8 — original do caderno azul",
+     "width": 729,
+     "height": 866
+    }
+   ],
+   "number": 8,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q9",
+   "year": 2026,
+   "area": "Literatura",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 9 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q9-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1880
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q9-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 9 — original do caderno azul",
+     "width": 735,
+     "height": 361
+    }
+   ],
+   "number": 9,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q10",
+   "year": 2026,
+   "area": "Literatura",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 10 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q10-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1880
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q10-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 10 — original do caderno azul",
+     "width": 735,
+     "height": 361
+    }
+   ],
+   "number": 10,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q11",
+   "year": 2026,
+   "area": "Variação Linguística",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 11 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q11-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1880
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q11-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 11 — original do caderno azul",
+     "width": 735,
+     "height": 397
+    }
+   ],
+   "number": 11,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q12",
+   "year": 2026,
+   "area": "Gramática e Norma-Padrão",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 12 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q12-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1880
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q12-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 12 — original do caderno azul",
+     "width": 735,
+     "height": 397
+    }
+   ],
+   "number": 12,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q13",
+   "year": 2026,
+   "area": "Literatura",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 13 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q13-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1880
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q13-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 13 — original do caderno azul",
+     "width": 735,
+     "height": 351
+    }
+   ],
+   "number": 13,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q15",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 15 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q15-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 15 — original do caderno azul",
+     "width": 729,
+     "height": 917
+    }
+   ],
+   "number": 15,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q18",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 18 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q18-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 18 — original do caderno azul",
+     "width": 729,
+     "height": 878
+    }
+   ],
+   "number": 18,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q19",
+   "year": 2026,
+   "area": "Literatura",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 19 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q19-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 19 — original do caderno azul",
+     "width": 735,
+     "height": 1322
+    }
+   ],
+   "number": 19,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q20",
+   "year": 2026,
+   "area": "Literatura",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 20 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q20-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 20 — original do caderno azul",
+     "width": 735,
+     "height": 546
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q20-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 20 — original do caderno azul (continuação)",
+     "width": 720,
+     "height": 762
+    }
+   ],
+   "number": 20,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q22",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 22 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q22-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 22 — original do caderno azul",
+     "width": 735,
+     "height": 1079
+    }
+   ],
+   "number": 22,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q23",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 23 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q23-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 23 — original do caderno azul",
+     "width": 735,
+     "height": 789
+    }
+   ],
+   "number": 23,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q25",
+   "year": 2026,
+   "area": "Literatura",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 25 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q25-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 25 — original do caderno azul",
+     "width": 735,
+     "height": 1011
+    }
+   ],
+   "number": 25,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q28",
+   "year": 2026,
+   "area": "Literatura",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 28 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q28-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 28 — original do caderno azul",
+     "width": 735,
+     "height": 1235
+    }
+   ],
+   "number": 28,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q30",
+   "year": 2026,
+   "area": "Linguagem, Mídia e Tecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 30 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q30-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 30 — original do caderno azul",
+     "width": 729,
+     "height": 1544
+    }
+   ],
+   "number": 30,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q31",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 31 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q31-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 31 — original do caderno azul",
+     "width": 735,
+     "height": 1252
+    }
+   ],
+   "number": 31,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q32",
+   "year": 2026,
+   "area": "Variação Linguística",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 32 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q32-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 32 — original do caderno azul",
+     "width": 735,
+     "height": 616
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q32-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 32 — original do caderno azul (continuação)",
+     "width": 720,
+     "height": 295
+    }
+   ],
+   "number": 32,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q33",
+   "year": 2026,
+   "area": "Linguagem, Mídia e Tecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 33 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q33-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 33 — original do caderno azul",
+     "width": 729,
+     "height": 1577
+    }
+   ],
+   "number": 33,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q34",
+   "year": 2026,
+   "area": "Linguagem, Mídia e Tecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 34 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q34-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 34 — original do caderno azul",
+     "width": 735,
+     "height": 1214
+    }
+   ],
+   "number": 34,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q35",
+   "year": 2026,
+   "area": "Linguagem, Mídia e Tecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 35 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q35-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 35 — original do caderno azul",
+     "width": 735,
+     "height": 654
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q35-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 35 — original do caderno azul (continuação)",
+     "width": 721,
+     "height": 625
+    }
+   ],
+   "number": 35,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q36",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 36 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q36-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 36 — original do caderno azul",
+     "width": 729,
+     "height": 1248
+    }
+   ],
+   "number": 36,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q38",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 38 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q38-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 38 — original do caderno azul",
+     "width": 729,
+     "height": 1869
+    }
+   ],
+   "number": 38,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q39",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 39 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q39-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 39 — original do caderno azul",
+     "width": 735,
+     "height": 1016
+    }
+   ],
+   "number": 39,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q40",
+   "year": 2026,
+   "area": "Linguagem, Mídia e Tecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 40 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q40-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 40 — original do caderno azul",
+     "width": 735,
+     "height": 853
+    }
+   ],
+   "number": 40,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q41",
+   "year": 2026,
+   "area": "Linguagem, Mídia e Tecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 41 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q41-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 41 — original do caderno azul",
+     "width": 729,
+     "height": 800
+    }
+   ],
+   "number": 41,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q43",
+   "year": 2026,
+   "area": "Variação Linguística",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 43 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q43-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 43 — original do caderno azul",
+     "width": 735,
+     "height": 1035
+    }
+   ],
+   "number": 43,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q44",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 44 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q44-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 44 — original do caderno azul",
+     "width": 735,
+     "height": 834
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q44-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 44 — original do caderno azul (continuação)",
+     "width": 720,
+     "height": 362
+    }
+   ],
+   "number": 44,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q45",
+   "year": 2026,
+   "area": "Linguagem, Mídia e Tecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 45 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q45-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 45 — original do caderno azul",
+     "width": 729,
+     "height": 1510
+    }
+   ],
+   "number": 45,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
   }
  ]
 }
