@@ -1107,7 +1107,7 @@ function QuizView(p: Quiz & {
         </div>
       )}
 
-      {!sim && !revealed && <GuiaTigrao key={q.id} temFigura={q.figures.length > 0} />}
+      {!sim && !revealed && <GuiaTigrao key={q.id} q={q} />}
 
       {sim && <p className="mt-3 text-center text-[0.6875rem] font-semibold text-tinta/75">Modo prova: gabarito e resolução só aparecem no final.</p>}
 
@@ -1243,23 +1243,49 @@ function Resolucao({ q }: { q: Question }) {
   );
 }
 
-/** Ajuda de leitura, sem pistas sobre a resposta nem alterações de XP. */
-function GuiaTigrao({ temFigura }: { temFigura: boolean }) {
+/** Estratégias de leitura; não revelam alternativa nem contam como dica pontuada. */
+function segundaEtapaTigrao(q: Question) {
+  if (q.id === "ENEM-CN-2026-REG-D2-C7-Q104") {
+    return "Pense na mesma corda, com a mesma tensão. Quando o dedo aperta o traste, que trecho da corda fica livre para vibrar? Compare esse trecho nas duas situações antes de escolher.";
+  }
+  if (q.figures.length > 0) return "Cruze a figura com o comando: que rótulo, medida ou tendência confirma sua leitura? Teste uma alternativa usando esse detalhe.";
+  if (MATERIA.id === "fisica" || MATERIA.id === "matematica") return "Se houver números, confira as unidades ou faça uma estimativa. Se não houver, teste cada explicação com uma condição que o enunciado dá.";
+  return "Escolha uma alternativa e procure no enunciado um trecho que a sustente ou contradiga. Depois faça o mesmo com outra que pareça plausível.";
+}
+
+function GuiaTigrao({ q }: { q: Question }) {
   const [aberto, setAberto] = useState(false);
+  const [passo2, setPasso2] = useState(false);
+  const controle = useRef<HTMLButtonElement>(null);
+  const texto1 = q.figures.length > 0
+    ? "Primeiro, acha o que a questão está pedindo. Depois volta pra figura: título, rótulos e unidades ajudam a decidir o que vale observar."
+    : "Começa pela última pergunta do enunciado. Sabendo o que ela quer, volta ao texto e separa só os dados que ajudam a responder.";
+  const texto2 = segundaEtapaTigrao(q);
+  function fechar() {
+    setAberto(false);
+    setPasso2(false);
+    controle.current?.focus();
+  }
   return (
-    <aside className="mt-3 rounded-2xl bg-papel p-2.5 ring-1 ring-borda" aria-label="Ajuda de leitura do Tigrão" data-testid="guia-tigrao">
-      <button type="button" className="flex min-h-11 w-full items-center gap-2 rounded-xl text-left text-titulo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azul-texto"
-        aria-expanded={aberto} aria-controls="tigrao-guia-leitura" onClick={() => setAberto(!aberto)}>
+    <aside className="mt-3 rounded-2xl bg-papel p-2.5 ring-1 ring-borda" aria-label="Ajuda de leitura do Tigrão" data-testid="guia-tigrao"
+      onKeyDown={(e) => { if (aberto && e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); } }}>
+      <button ref={controle} type="button" className="flex min-h-11 w-full items-center gap-2 rounded-xl text-left text-titulo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-azul-texto"
+        aria-expanded={aberto} aria-controls="tigrao-guia-leitura" onClick={() => { if (aberto) fechar(); else setAberto(true); }}>
         <span className="grid h-11 w-11 shrink-0 place-items-center">
           <Vestido fonte="0.52rem"><img src={T + "acena.webp"} alt="" className={`tigrao-guia-avatar h-10 w-10 rounded-full object-cover ring-2 ring-azul-claro ${aberto ? "tigrao-guia-aberto" : ""}`} /></Vestido>
         </span>
         <span className="min-w-0 flex-1"><span className="block text-[0.6875rem] font-extrabold uppercase tracking-wide text-azul-texto">Tigrão copiloto</span><span className="block text-sm font-bold">{aberto ? "Fechar meu conselho" : "Por onde eu começo?"}</span></span>
         <ChevronRight aria-hidden="true" className={`mr-1 h-4 w-4 shrink-0 ${aberto ? "rotate-90" : ""}`} />
       </button>
-      <p id="tigrao-guia-leitura" hidden={!aberto} className="mt-2 rounded-xl bg-ceu px-3 py-2 text-[0.8125rem] font-semibold leading-5 text-tinta">
-        {temFigura ? "Primeiro, acha o que a questão está pedindo. Depois volta pra figura: título, rótulos e unidades ajudam a decidir o que vale observar."
-          : "Começa pela última pergunta do enunciado. Sabendo o que ela quer, volta ao texto e separa só os dados que ajudam a responder."}
-      </p>
+      <span className="sr-only" aria-live="polite" aria-atomic="true">{aberto ? passo2 ? `Passo 2. ${texto2}` : `Passo 1. ${texto1}` : ""}</span>
+      <div id="tigrao-guia-leitura" hidden={!aberto} className="mt-2 rounded-xl bg-ceu px-3 py-2 text-[0.8125rem] font-semibold leading-5 text-tinta">
+        <p><strong>1. Leia o comando.</strong> {texto1}</p>
+        <button type="button" className="mt-1 min-h-11 rounded-lg px-1 text-left font-extrabold text-azul-texto underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-azul-texto"
+          aria-expanded={passo2} aria-controls="tigrao-guia-estrategia" onClick={() => setPasso2(!passo2)}>
+          {passo2 ? "Ocultar o passo 2" : "Quero uma estratégia"}
+        </button>
+        <p id="tigrao-guia-estrategia" hidden={!passo2} data-testid="tigrao-passo-2" className="mt-1"><strong>2. Teste seu raciocínio.</strong> {texto2}</p>
+      </div>
     </aside>
   );
 }
@@ -1275,13 +1301,13 @@ function tipoReacao(correct: boolean, g: Gain | null): Reacao {
   return "acerto";
 }
 /** Cada reação usa uma arte/expressão diferente do Tigrão (mesmas artes de public/tigrao, variando recorte, moldura e animação). */
-const VISUAL: Record<Reacao, { clip?: Clip; img: string; anim: string; emoji: string; moldura: string; fundo: string; alt: string }> = {
-  acerto: { clip: "anim_acerto", img: "avatar.webp", anim: "anim-pulo", emoji: "🎉", moldura: "", fundo: "bg-teal text-white", alt: "Tigrão comemorando" },
-  surpresa: { clip: "anim_acerto", img: "avatar.webp", anim: "anim-pulo", emoji: "🎁", moldura: "ring-4 ring-ouro-claro", fundo: "bg-teal text-white", alt: "Tigrão com um presente" },
-  erro: { clip: "anim_erro", img: "busto.webp", anim: "anim-pensa", emoji: "🤔", moldura: "", fundo: "bg-vermelho-claro text-tinta ring-2 ring-vermelho/40", alt: "Tigrão pensativo, dando força" },
-  sequencia: { img: "avatar.webp", anim: "anim-brilho", emoji: "🔥", moldura: "ring-4 ring-laranja", fundo: "bg-gradient-to-r from-laranja-escuro to-laranja text-white", alt: "Tigrão animado com a sequência" },
-  recuperou: { img: "acena.webp", anim: "anim-giro", emoji: "💪", moldura: "ring-4 ring-white", fundo: "bg-gradient-to-r from-teal to-azul text-white", alt: "Tigrão vibrando com o erro recuperado" },
-  meta: { img: "cena.webp", anim: "anim-brilho", emoji: "🏆", moldura: "ring-4 ring-ouro-claro", fundo: "bg-gradient-to-r from-noite to-azul text-white", alt: "Tigrão no laboratório comemorando a meta" },
+const VISUAL: Record<Reacao, { img: string; emoji: string; moldura: string; fundo: string; alt: string }> = {
+  acerto: { img: "avatar.webp", emoji: "🎉", moldura: "", fundo: "bg-teal text-white", alt: "Tigrão comemorando" },
+  surpresa: { img: "avatar.webp", emoji: "🎁", moldura: "ring-4 ring-ouro-claro", fundo: "bg-teal text-white", alt: "Tigrão com um presente" },
+  erro: { img: "busto.webp", emoji: "🤔", moldura: "", fundo: "bg-vermelho-claro text-tinta ring-2 ring-vermelho/40", alt: "Tigrão pensativo, dando força" },
+  sequencia: { img: "avatar.webp", emoji: "🔥", moldura: "ring-4 ring-laranja", fundo: "bg-gradient-to-r from-laranja-escuro to-laranja text-white", alt: "Tigrão animado com a sequência" },
+  recuperou: { img: "acena.webp", emoji: "💪", moldura: "ring-4 ring-white", fundo: "bg-gradient-to-r from-teal to-azul text-white", alt: "Tigrão vibrando com o erro recuperado" },
+  meta: { img: "cena.webp", emoji: "🏆", moldura: "ring-4 ring-ouro-claro", fundo: "bg-gradient-to-r from-noite to-azul text-white", alt: "Tigrão no laboratório comemorando a meta" },
 };
 function falaTigrao(tipo: Reacao, q: Question, g: Gain | null, sorte: number): { titulo?: string; fala: string } {
   const c = q.explanation?.keyConcept?.replace(/\.$/, "");
@@ -1289,6 +1315,7 @@ function falaTigrao(tipo: Reacao, q: Question, g: Gain | null, sorte: number): {
   const um = (xs: string[]) => xs[Math.floor(sorte * xs.length) % xs.length];
   switch (tipo) {
     case "erro":
+      if (!q.explanation) return { fala: `Oxe, essa pegou! O gabarito é ${q.answer}. Volta ao enunciado e procura um dado que ajude a testar essa alternativa.` };
       return { fala: um([
         c ? `Oxe, essa pegou! O pulo do gato aqui é: ${c}.` : "Oxe, essa pegou! Bora ver a resolução juntos.",
         `Vixe, quase! O gabarito é ${q.answer}. Lê a resolução comigo, sem aperreio.`,
@@ -1314,15 +1341,11 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco, onReview
   const festa = tipo === "meta" || tipo === "sequencia" || tipo === "recuperou" || !!gain?.dominioUp;
   const cls = `h-24 w-24 rounded-2xl object-cover ${v.moldura}`;
   return (
-    <div className={`relative overflow-hidden rounded-3xl p-3 ${v.fundo}`} data-testid="reacao-tigrao" data-reacao={tipo}>
+    <div className={`relative overflow-hidden rounded-3xl p-3 ${v.fundo}`} data-testid="reacao-tigrao" data-reacao={tipo} data-gesto={correct ? "acerto" : "erro"}>
       {correct && <Confete n={festa ? 26 : 14} />}
       <div className="relative flex items-center gap-3">
         <div className="relative shrink-0">
-          <Vestido fonte="0.75rem">{v.clip ? (
-            <TigraoAnimado clip={v.clip} poster={v.img} alt={v.alt} className={"block " + cls + (tipo === "erro" ? " w-28" : "")} imgClassName={v.anim} />
-          ) : (
-            <img src={T + v.img} alt={v.alt} className={`block ${cls} ${v.anim}`} data-expressao={tipo} />
-          )}</Vestido>
+          <Vestido fonte="0.75rem" className="tigrao-gesto" ><img src={T + v.img} alt={v.alt} className={`block ${cls}`} data-expressao={tipo} /></Vestido>
           <span className="anim-estrela absolute -right-2 -top-2 text-2xl">{v.emoji}</span>
         </div>
         <div className="min-w-0">
@@ -1335,7 +1358,7 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco, onReview
       </div>
       <div className={`relative mt-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold leading-5 ${correct ? "bg-papel/95 text-tinta" : "bg-papel text-tinta"}`} data-testid="fala-tigrao">
         <p><span className="font-extrabold text-azul-texto">Tigrão:</span> {f.fala}</p>
-        {q.explanation && <button type="button" onClick={onReview} className="mt-1 min-h-10 rounded-xl px-1 font-extrabold text-azul-texto underline decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-azul-texto">
+        {q.explanation && <button type="button" onClick={onReview} className="mt-1 min-h-11 rounded-xl px-1 font-extrabold text-azul-texto underline decoration-2 underline-offset-4 focus-visible:outline-2 focus-visible:outline-azul-texto">
           {correct ? "Conferir o raciocínio" : "Rever comigo"}
         </button>}
       </div>

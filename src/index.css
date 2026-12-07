@@ -119,3 +119,20 @@ body {
     70% { transform: translateY(-1px) rotate(6deg); }
   }
 }
+
+/* Um gesto por resposta, sem reprodução de áudio ou vídeo neste cartão. */
+[data-gesto="acerto"] .tigrao-gesto { outline: 2px solid var(--color-teal-texto); outline-offset: 2px; border-radius: 1rem; }
+[data-gesto="erro"] .tigrao-gesto { outline: 2px solid var(--color-vermelho-texto); outline-offset: 2px; border-radius: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-gesto="acerto"] .tigrao-gesto { animation: tigrao-copiloto-pulo 400ms ease-out 1; }
+  [data-gesto="erro"] .tigrao-gesto { animation: tigrao-copiloto-inclina 420ms ease-out 1; }
+  @keyframes tigrao-copiloto-pulo {
+    0%, 100% { transform: translateY(0); }
+    42% { transform: translateY(-7px) scale(1.03); }
+    72% { transform: translateY(1px); }
+  }
+  @keyframes tigrao-copiloto-inclina {
+    0%, 100% { transform: rotate(0); }
+    45% { transform: rotate(-8deg); }
+  }
+}
