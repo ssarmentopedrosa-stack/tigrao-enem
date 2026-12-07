@@ -18,15 +18,16 @@
    "2020": 4,
    "2021": 2,
    "2022": 4,
-   "2023": 5
+   "2023": 5,
+   "2026": 4
   },
-  "total": 49,
+  "total": 53,
   "fora": {},
   "porArea": {
-   "Esporte e Sociedade": 19,
-   "Saúde e Qualidade de Vida": 13,
+   "Saúde e Qualidade de Vida": 15,
+   "Corpo, Mídia e Padrões de Beleza": 8,
    "Danças, Lutas, Jogos e Brincadeiras": 9,
-   "Corpo, Mídia e Padrões de Beleza": 8
+   "Esporte e Sociedade": 21
   },
   "doPdfOficial": 0,
   "comExplicacao": 47,
@@ -2125,6 +2126,94 @@
     "author": "IA",
     "reviewed": false
    }
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q14",
+   "year": 2026,
+   "area": "Esporte e Sociedade",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 14 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q14-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 14 — original do caderno azul",
+     "width": 729,
+     "height": 951
+    }
+   ],
+   "number": 14,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q17",
+   "year": 2026,
+   "area": "Saúde e Qualidade de Vida",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 17 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q17-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 17 — original do caderno azul",
+     "width": 729,
+     "height": 991
+    }
+   ],
+   "number": 17,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q26",
+   "year": 2026,
+   "area": "Saúde e Qualidade de Vida",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 26 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q26-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 26 — original do caderno azul",
+     "width": 735,
+     "height": 857
+    }
+   ],
+   "number": 26,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q42",
+   "year": 2026,
+   "area": "Esporte e Sociedade",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 42 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q42-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 42 — original do caderno azul",
+     "width": 729,
+     "height": 1069
+    }
+   ],
+   "number": 42,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
   }
  ]
 }

@@ -18,7 +18,8 @@
    "2020": 7,
    "2021": 5,
    "2022": 6,
-   "2023": 7
+   "2023": 7,
+   "2026": 5
   },
   "foraPorAno": {
    "2011": 1,
@@ -30,14 +31,14 @@
    "2022": 2,
    "2023": 3
   },
-  "total": 89,
+  "total": 94,
   "fora": {},
   "porArea": {
-   "Política, Estado e Cidadania": 32,
-   "Trabalho e Sociedade": 23,
-   "Cultura, Identidade e Diversidade": 15,
-   "Globalização, Mídia e Tecnologia": 12,
-   "Movimentos Sociais e Desigualdades": 7
+   "Cultura, Identidade e Diversidade": 16,
+   "Política, Estado e Cidadania": 33,
+   "Globalização, Mídia e Tecnologia": 13,
+   "Trabalho e Sociedade": 24,
+   "Movimentos Sociais e Desigualdades": 8
   },
   "doPdfOficial": 0,
   "comExplicacao": 88,
@@ -3831,6 +3832,116 @@
     "author": "IA",
     "reviewed": false
    }
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q52",
+   "year": 2026,
+   "area": "Trabalho e Sociedade",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 52 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q52-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 52 — original do caderno azul",
+     "width": 729,
+     "height": 704
+    }
+   ],
+   "number": 52,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q56",
+   "year": 2026,
+   "area": "Globalização, Mídia e Tecnologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 56 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q56-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 56 — original do caderno azul",
+     "width": 729,
+     "height": 789
+    }
+   ],
+   "number": 56,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q63",
+   "year": 2026,
+   "area": "Cultura, Identidade e Diversidade",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 63 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q63-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 63 — original do caderno azul",
+     "width": 729,
+     "height": 1045
+    }
+   ],
+   "number": 63,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q67",
+   "year": 2026,
+   "area": "Movimentos Sociais e Desigualdades",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 67 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q67-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 67 — original do caderno azul",
+     "width": 735,
+     "height": 1333
+    }
+   ],
+   "number": 67,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q75",
+   "year": 2026,
+   "area": "Política, Estado e Cidadania",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 75 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q75-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 75 — original do caderno azul",
+     "width": 735,
+     "height": 597
+    }
+   ],
+   "number": 75,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
   }
  ]
 }

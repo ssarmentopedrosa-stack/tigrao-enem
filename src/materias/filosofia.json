@@ -18,7 +18,8 @@
    "2020": 7,
    "2021": 2,
    "2022": 7,
-   "2023": 5
+   "2023": 5,
+   "2026": 7
   },
   "foraPorAno": {
    "2010": 1,
@@ -27,15 +28,15 @@
    "2021": 3,
    "2023": 2
   },
-  "total": 88,
+  "total": 95,
   "fora": {},
   "porArea": {
-   "Filosofia Política": 32,
+   "Filosofia Política": 33,
+   "Ética e Moral": 16,
    "Filosofia Moderna: Razão e Conhecimento": 23,
-   "Ética e Moral": 14,
-   "Filosofia Antiga": 11,
+   "Filosofia Antiga": 14,
    "Filosofia Medieval": 4,
-   "Filosofia Contemporânea": 4
+   "Filosofia Contemporânea": 5
   },
   "doPdfOficial": 0,
   "comExplicacao": 88,
@@ -3738,6 +3739,174 @@
     "author": "IA",
     "reviewed": false
    }
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q48",
+   "year": 2026,
+   "area": "Filosofia Antiga",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 48 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q48-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1773
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q48-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 48 — original do caderno azul",
+     "width": 735,
+     "height": 332
+    }
+   ],
+   "number": 48,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q51",
+   "year": 2026,
+   "area": "Filosofia Política",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 51 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q51-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 51 — original do caderno azul",
+     "width": 729,
+     "height": 1165
+    }
+   ],
+   "number": 51,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q54",
+   "year": 2026,
+   "area": "Filosofia Contemporânea",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 54 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q54-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 54 — original do caderno azul",
+     "width": 735,
+     "height": 1145
+    }
+   ],
+   "number": 54,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q59",
+   "year": 2026,
+   "area": "Filosofia Antiga",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 59 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q59-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 59 — original do caderno azul",
+     "width": 729,
+     "height": 705
+    }
+   ],
+   "number": 59,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q69",
+   "year": 2026,
+   "area": "Ética e Moral",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 69 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q69-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 69 — original do caderno azul",
+     "width": 729,
+     "height": 649
+    }
+   ],
+   "number": 69,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q71",
+   "year": 2026,
+   "area": "Ética e Moral",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 71 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q71-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 71 — original do caderno azul",
+     "width": 735,
+     "height": 1375
+    }
+   ],
+   "number": 71,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q77",
+   "year": 2026,
+   "area": "Filosofia Antiga",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 77 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q77-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 77 — original do caderno azul",
+     "width": 735,
+     "height": 406
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q77-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 77 — original do caderno azul (continuação)",
+     "width": 721,
+     "height": 295
+    }
+   ],
+   "number": 77,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
   }
  ]
 }

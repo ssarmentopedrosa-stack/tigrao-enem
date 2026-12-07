@@ -20,20 +20,21 @@
    "2022": 14,
    "2023": 13,
    "2024": 10,
-   "2025": 9
+   "2025": 9,
+   "2026": 16
   },
   "foraPorAno": {},
-  "total": 229,
+  "total": 245,
   "fora": {},
   "porArea": {
-   "Indústria, Economia e Globalização": 44,
-   "Urbanização e População": 42,
-   "Espaço Agrário": 31,
-   "Meio Ambiente e Recursos": 29,
-   "Relevo, Solos e Geologia": 29,
+   "Geopolítica e Conflitos": 18,
+   "Indústria, Economia e Globalização": 45,
+   "Urbanização e População": 44,
+   "Espaço Agrário": 35,
+   "Meio Ambiente e Recursos": 34,
    "Clima e Hidrografia": 27,
-   "Geopolítica e Conflitos": 17,
-   "Cartografia e Geotecnologias": 10
+   "Relevo, Solos e Geologia": 30,
+   "Cartografia e Geotecnologias": 12
   },
   "doPdfOficial": 20,
   "comExplicacao": 229,
@@ -10067,6 +10068,372 @@
     "reviewed": false
    },
    "textoDoPdf": true
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q46",
+   "year": 2026,
+   "area": "Meio Ambiente e Recursos",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 46 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q46-1.webp",
+     "kind": "enunciado",
+     "label": "Texto-base compartilhado",
+     "width": 1465,
+     "height": 1773
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q46-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 46 — original do caderno azul",
+     "width": 735,
+     "height": 390
+    }
+   ],
+   "number": 46,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q53",
+   "year": 2026,
+   "area": "Meio Ambiente e Recursos",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 53 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q53-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 53 — original do caderno azul",
+     "width": 735,
+     "height": 723
+    }
+   ],
+   "number": 53,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q55",
+   "year": 2026,
+   "area": "Cartografia e Geotecnologias",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 55 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q55-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 55 — original do caderno azul",
+     "width": 729,
+     "height": 1080
+    }
+   ],
+   "number": 55,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q57",
+   "year": 2026,
+   "area": "Meio Ambiente e Recursos",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 57 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q57-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 57 — original do caderno azul",
+     "width": 735,
+     "height": 932
+    }
+   ],
+   "number": 57,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q64",
+   "year": 2026,
+   "area": "Geopolítica e Conflitos",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 64 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q64-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 64 — original do caderno azul",
+     "width": 735,
+     "height": 1191
+    }
+   ],
+   "number": 64,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q70",
+   "year": 2026,
+   "area": "Relevo, Solos e Geologia",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 70 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q70-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 70 — original do caderno azul",
+     "width": 729,
+     "height": 936
+    }
+   ],
+   "number": 70,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q72",
+   "year": 2026,
+   "area": "Espaço Agrário",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 72 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q72-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 72 — original do caderno azul",
+     "width": 735,
+     "height": 494
+    },
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q72-2.webp",
+     "kind": "alternativas",
+     "label": "Questão 72 — original do caderno azul (continuação)",
+     "width": 720,
+     "height": 297
+    }
+   ],
+   "number": 72,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q74",
+   "year": 2026,
+   "area": "Meio Ambiente e Recursos",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 74 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q74-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 74 — original do caderno azul",
+     "width": 729,
+     "height": 873
+    }
+   ],
+   "number": 74,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q76",
+   "year": 2026,
+   "area": "Espaço Agrário",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 76 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q76-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 76 — original do caderno azul",
+     "width": 735,
+     "height": 864
+    }
+   ],
+   "number": 76,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q80",
+   "year": 2026,
+   "area": "Espaço Agrário",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 80 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q80-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 80 — original do caderno azul",
+     "width": 735,
+     "height": 850
+    }
+   ],
+   "number": 80,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q81",
+   "year": 2026,
+   "area": "Indústria, Economia e Globalização",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 81 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q81-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 81 — original do caderno azul",
+     "width": 735,
+     "height": 1018
+    }
+   ],
+   "number": 81,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q83",
+   "year": 2026,
+   "area": "Urbanização e População",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 83 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q83-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 83 — original do caderno azul",
+     "width": 729,
+     "height": 1164
+    }
+   ],
+   "number": 83,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q85",
+   "year": 2026,
+   "area": "Urbanização e População",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 85 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q85-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 85 — original do caderno azul",
+     "width": 735,
+     "height": 851
+    }
+   ],
+   "number": 85,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q86",
+   "year": 2026,
+   "area": "Meio Ambiente e Recursos",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 86 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q86-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 86 — original do caderno azul",
+     "width": 729,
+     "height": 1199
+    }
+   ],
+   "number": 86,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q88",
+   "year": 2026,
+   "area": "Espaço Agrário",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 88 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q88-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 88 — original do caderno azul",
+     "width": 735,
+     "height": 850
+    }
+   ],
+   "number": 88,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-CH-2026-REG-D1-C1-Q90",
+   "year": 2026,
+   "area": "Cartografia e Geotecnologias",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 90 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-CH-2026-REG-D1-C1-Q90-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 90 — original do caderno azul",
+     "width": 729,
+     "height": 1869
+    }
+   ],
+   "number": 90,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
   }
  ]
 }

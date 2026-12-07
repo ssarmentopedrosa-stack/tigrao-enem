@@ -14,15 +14,16 @@
    "2019": 4,
    "2020": 5,
    "2022": 4,
-   "2023": 3
+   "2023": 3,
+   "2026": 5
   },
-  "total": 48,
+  "total": 53,
   "fora": {},
   "porArea": {
-   "Interpretação e Gêneros Textuais": 20,
-   "Literatura e Canção": 14,
-   "Cultura e Sociedade": 8,
-   "Vocabulário e Expressões": 6
+   "Literatura e Canção": 15,
+   "Interpretação e Gêneros Textuais": 21,
+   "Cultura e Sociedade": 10,
+   "Vocabulário e Expressões": 7
   },
   "doPdfOficial": 0,
   "comExplicacao": 43,
@@ -2098,6 +2099,116 @@
     "author": "IA",
     "reviewed": false
    }
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q1-INGLES",
+   "year": 2026,
+   "area": "Vocabulário e Expressões",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 1 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q1-INGLES-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 1 — original do caderno azul",
+     "width": 735,
+     "height": 636
+    }
+   ],
+   "number": 1,
+   "booklet": 1,
+   "answer": "B",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q2-INGLES",
+   "year": 2026,
+   "area": "Literatura e Canção",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 2 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q2-INGLES-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 2 — original do caderno azul",
+     "width": 735,
+     "height": 1057
+    }
+   ],
+   "number": 2,
+   "booklet": 1,
+   "answer": "A",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q3-INGLES",
+   "year": 2026,
+   "area": "Cultura e Sociedade",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 3 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q3-INGLES-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 3 — original do caderno azul",
+     "width": 729,
+     "height": 823
+    }
+   ],
+   "number": 3,
+   "booklet": 1,
+   "answer": "E",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q4-INGLES",
+   "year": 2026,
+   "area": "Cultura e Sociedade",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 4 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q4-INGLES-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 4 — original do caderno azul",
+     "width": 729,
+     "height": 1045
+    }
+   ],
+   "number": 4,
+   "booklet": 1,
+   "answer": "D",
+   "explanation": null
+  },
+  {
+   "id": "ENEM-LC-2026-REG-D1-C1-Q5-INGLES",
+   "year": 2026,
+   "area": "Interpretação e Gêneros Textuais",
+   "content": null,
+   "demand": null,
+   "statement": "Questão 5 do ENEM 2026. Leia o enunciado e as alternativas nas imagens do caderno.",
+   "options": null,
+   "figures": [
+    {
+     "src": "./figuras/2026-demais/ENEM-LC-2026-REG-D1-C1-Q5-INGLES-1.webp",
+     "kind": "alternativas",
+     "label": "Questão 5 — original do caderno azul",
+     "width": 735,
+     "height": 1869
+    }
+   ],
+   "number": 5,
+   "booklet": 1,
+   "answer": "C",
+   "explanation": null
   }
  ]
 }
