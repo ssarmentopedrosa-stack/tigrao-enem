@@ -12,6 +12,9 @@ import {
   simuladoSet, smartSet, missaoSet, subtemas, temaMaisFraco, topicStats, type Gain, type SimKind, type State,
 } from "./game";
 import { definirTema, useTema, type Tema } from "./tema";
+import MissaoAula, { MissaoAulaIntro } from "./MissaoAula";
+import { ANO_TREINO, SLOT_2026, slotDaAula, sortear2026, type LinkAula } from "./aula";
+import { dicaFisica2026 } from "./dicas2026";
 import { estruturar } from "./resolucao";
 import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada } from "./retomar";
 import { avancar, continuar, iniciarFoco, lerPomo, mmss, pausar, restante, salvarPomo, type Pomo } from "./pomodoro";
@@ -20,19 +23,20 @@ import {
   ACESSORIOS, NIVEIS_SUPERADO, POS_CLASSE, concluirMissao, equipar, extras, liberar, marcoCombo, registrarRecordes, registrarSuperado, useExtras, type Ctx,
 } from "./engaj";
 
-type Mode = "pratica" | "inteligente" | "rapido" | "missao" | "revisao" | SimKind;
+type Mode = "pratica" | "inteligente" | "rapido" | "missao" | "revisao" | "enem2026" | "aula" | SimKind;
 const isSim = (m: Mode): m is SimKind => m === "mini" || m === "completo";
-type Quiz = { mode: Mode; topic: string | null; questions: Question[]; revisao: string[]; retomada?: Retomada };
+type Quiz = { mode: Mode; topic: string | null; questions: Question[]; revisao: string[]; extra?: string; retomada?: Retomada };
 type Screen =
   | { name: "home" }
   | { name: "temas" }
+  | { name: "montar-aula" }
   | { name: "dominio" }
   | { name: "conquistas" }
   | { name: "ajustes" }
   | { name: "armario" }
   | { name: "descanso" }
   | ({ name: "quiz" } & Quiz)
-  | { name: "resultado"; mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[]; missaoOk?: boolean };
+  | { name: "resultado"; mode: Mode; topic: string | null; sessao?: Quiz; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps: string[]; missaoOk?: boolean };
 type Item = { q: Question; chosen: string | null };
 
 const T = "./tigrao/";
@@ -43,7 +47,7 @@ const frasesAcerto = () => ["Au-au! Acertou em cheio! 🎉", MATERIA.fraseAcerto
 const FRASES_ERRO = ["Opa! Essa pegou… bora entender?", "Errar aqui é treino. Lê a resolução comigo!", "Pegadinha clássica do ENEM. Na prova você acerta!", "Calma! Vou farejar onde foi o deslize."];
 const FONTES = ["100%", "112.5%", "125%"];
 
-export default function App({ onTrocar }: { onTrocar?: () => void }) {
+export default function App({ onTrocar, convite }: { onTrocar?: () => void; convite?: LinkAula }) {
   const [state, setState] = useState<State>(() => load());
   const [screen, setScreen] = useState<Screen>({ name: "home" });
   const [pendente, setPendente] = useState<Retomada | null>(() => lerRetomada((m) => SIMULADOS[m as SimKind]?.segundos ?? 0));
@@ -96,8 +100,30 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
   // recarregou no meio da pausa: volta para a tela de descanso
   useEffect(() => { if (pomo && pomo.fase !== "foco") setScreen({ name: "descanso" }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const go = (q: Quiz) => { if (!q.retomada) limparRetomada(); setPendente(null); setScreen({ name: "quiz", ...q }); };
-  const retomar = (r: Retomada) => go({ mode: r.mode as Mode, topic: r.topic, questions: questoesDe(r.ids), revisao: r.revisao, retomada: r });
+  const go = (q: Quiz) => {
+    if (!q.retomada) limparRetomada(q.extra);
+    if (!q.extra) setPendente(null);
+    setScreen({ name: "quiz", ...q });
+  };
+  const retomar = (r: Retomada, extra?: string) => go({ mode: r.mode as Mode, topic: r.topic, questions: questoesDe(r.ids), revisao: r.revisao, extra, retomada: r });
+  const qtd2026 = QUESTIONS.filter((q) => q.year === ANO_TREINO).length;
+  const respondidas2026 = QUESTIONS.filter((q) => q.year === ANO_TREINO && state.answers[q.id]).length;
+  const retAno = screen.name === "home" ? lerRetomada(undefined, SLOT_2026) : null;
+  const questoesAula = convite?.ids.map((id) => QUESTIONS.find((q) => q.id === id));
+  const aula = questoesAula?.every((q) => q !== undefined) ? questoesAula : null;
+  const slotAula = aula ? slotDaAula(aula.map((q) => q.id)) : undefined;
+  const retAula = screen.name === "home" && slotAula ? lerRetomada(undefined, slotAula) : null;
+  const startAno = () => {
+    const r = lerRetomada(undefined, SLOT_2026);
+    if (r) return retomar(r, SLOT_2026);
+    const questions = sortear2026(QUESTIONS, state.answers);
+    if (questions.length) go({ mode: "enem2026", topic: null, questions, revisao: [], extra: SLOT_2026 });
+  };
+  const startAula = () => {
+    if (!aula || !slotAula) return;
+    if (retAula) return retomar(retAula, slotAula);
+    go({ mode: "aula", topic: null, questions: aula, revisao: [], extra: slotAula });
+  };
   const descartar = () => { limparRetomada(); setPendente(null); };
   const startPratica = (topic: string | null) => go({ mode: "pratica", topic, questions: practiceSet(state, topic, 10), revisao: [] });
   const startSimulado = (kind: SimKind) => go({ mode: kind, topic: null, questions: simuladoSet(state, kind), revisao: [] });
@@ -130,6 +156,8 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
 
   return (
     <div className="mx-auto min-h-screen max-w-md px-4 pb-10 pt-3 md:max-w-[760px] md:px-6 md:pt-6">
+      {screen.name === "home" && aula && <MissaoAulaIntro questoes={aula} retomada={!!retAula} onStart={startAula} />}
+      {screen.name === "home" && convite && !aula && <p role="alert" className="mb-3 rounded-2xl bg-vermelho-claro p-3 text-vermelho-texto">Alguma questão deste link não está disponível na matéria indicada. Peça um novo link.</p>}
       {screen.name === "home" && pendente && (
         <div className="mb-3 rounded-3xl bg-ouro-claro p-3 ring-1 ring-laranja/40" data-testid="retomar-quiz" role="region" aria-label="Quiz em andamento">
           <div className="text-[0.8125rem] font-bold text-titulo">Você tem um quiz em andamento: questão {pendente.respostas.length + 1} de {pendente.ids.length}.</div>
@@ -142,19 +170,21 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
       {screen.name === "home" && (
         <Home state={state} onTemas={() => setScreen({ name: "temas" })} onSimulado={startSimulado} onRevisao={startRevisao} onMix={() => startPratica(null)}
           onInteligente={startInteligente} onRapido={startRapido} setState={setState} onConquistas={() => setScreen({ name: "conquistas" })} onDominio={() => setScreen({ name: "dominio" })}
+          onAula={() => setScreen({ name: "montar-aula" })} onAno={startAno} qtd2026={qtd2026} respondidas2026={respondidas2026} retAno={!!retAno}
           onAjustes={() => setScreen({ name: "ajustes" })} onTrocar={onTrocar} onPomodoro={comecarFoco} onMissao={startMissao} onArmario={() => setScreen({ name: "armario" })} />
       )}
+      {screen.name === "montar-aula" && <MissaoAula onBack={home} />}
       {screen.name === "temas" && <Temas state={state} onBack={home} onPick={startPratica} />}
       {screen.name === "dominio" && <Dominio state={state} onBack={home} onPick={startPratica} onRevisao={startRevisao} onSimulado={() => startSimulado("mini")} />}
       {screen.name === "conquistas" && <Conquistas state={state} onBack={home} />}
       {screen.name === "ajustes" && <Ajustes state={state} setState={setState} onBack={home} />}
       {screen.name === "quiz" && (
-        <QuizView key={screen.questions.map((q) => q.id).join()} {...screen} state={state} setState={setState} onExit={(manter?: boolean) => { if (!manter) limparRetomada(); home(); }}
-          onFinish={(r) => { limparRetomada(); setScreen({ name: "resultado", mode: screen.mode, topic: screen.topic, ...r }); }} />
+        <QuizView key={screen.questions.map((q) => q.id).join()} {...screen} state={state} setState={setState} onExit={(manter?: boolean) => { if (!manter) limparRetomada(screen.extra); home(); }}
+          onFinish={(r) => { limparRetomada(screen.extra); setScreen({ name: "resultado", mode: screen.mode, topic: screen.topic, sessao: screen.extra ? screen : undefined, ...r }); }} />
       )}
       {screen.name === "resultado" && (
         <Resultado {...screen} state={state} onHome={home}
-          onAgain={() => (isSim(screen.mode) ? startSimulado(screen.mode) : screen.mode === "revisao" ? startRevisao() : screen.mode === "inteligente" ? startInteligente() : screen.mode === "rapido" ? startRapido() : screen.mode === "missao" ? startMissao() : startPratica(screen.topic))} />
+          onAgain={() => (isSim(screen.mode) ? startSimulado(screen.mode) : screen.mode === "revisao" ? startRevisao() : screen.mode === "inteligente" ? startInteligente() : screen.mode === "rapido" ? startRapido() : screen.mode === "missao" ? startMissao() : screen.mode === "enem2026" ? startAno() : screen.sessao ? go({ ...screen.sessao, retomada: undefined }) : startPratica(screen.topic))} />
       )}
       {screen.name === "armario" && <Armario state={state} onBack={home} />}
       {screen.name === "descanso" && pomo && <Descanso pomo={pomo} agora={agora} ganho={pomoGanho} cfg={state.prefs.pomo} onFoco={comecarFoco} onParar={pararPomo} />}
@@ -355,6 +385,7 @@ function falaHome(state: State, due: number) {
 
 function Home(p: {
   state: State; onTemas: () => void; onSimulado: (k: SimKind) => void; onRevisao: () => void; onMix: () => void; onInteligente: () => void;
+  onAno: () => void; onAula: () => void; qtd2026: number; respondidas2026: number; retAno: boolean;
   onRapido: () => void; setState: (s: State) => void; onConquistas: () => void; onDominio: () => void; onAjustes: () => void; onTrocar?: () => void; onPomodoro: () => void; onMissao: () => void; onArmario: () => void;
 }) {
   const { state } = p;
@@ -391,6 +422,17 @@ function Home(p: {
             <Balao className="mt-2">{falaHome(state, due)}</Balao>
           </div>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 min-[390px]:grid-cols-2" aria-label="Novos modos de treino">
+        {p.qtd2026 > 0 && <button type="button" onClick={p.onAno} className="rounded-3xl bg-azul-claro p-4 text-left text-titulo ring-1 ring-borda" data-testid="treino-enem-2026">
+          <span className="block font-titulo text-lg font-extrabold">{p.retAno ? "Retomar ENEM 2026" : "Treinar ENEM 2026"}</span>
+          <span className="block text-xs">{p.respondidas2026} de {p.qtd2026} respondidas</span>
+        </button>}
+        <button type="button" onClick={p.onAula} className="rounded-3xl bg-teal-claro p-4 text-left text-titulo ring-1 ring-borda" data-testid="abrir-missao-aula">
+          <span className="block font-titulo text-lg font-extrabold">Missão da aula</span>
+          <span className="block text-xs">Escolha 3 a 5 questões e compartilhe</span>
+        </button>
       </div>
 
       <button onClick={p.onMissao} data-testid="missao-hoje" data-feita={missaoOk ? "sim" : "nao"}
@@ -865,9 +907,9 @@ function QuizView(p: Quiz & {
     if (finished.current) return;
     const respostas = items.map((it) => it.chosen);
     if (revealed || (sim && chosen)) respostas.push(chosen); // prática: já contou no progresso; simulado: marcada
-    if (respostas.length >= questions.length && !sim) return limparRetomada();
+    if (respostas.length >= questions.length && !sim) return limparRetomada(p.extra);
     if (!respostas.length && !ret) return;
-    salvarRetomada({ mode, topic: p.topic, ids: questions.map((qq) => qq.id), revisao: p.revisao, respostas: respostas.slice(0, questions.length - 1), nDicas: 0, xp: acc.current.xp, inicio: start.current });
+    salvarRetomada({ mode, topic: p.topic, ids: questions.map((qq) => qq.id), revisao: p.revisao, respostas: respostas.slice(0, questions.length - 1), nDicas: 0, xp: acc.current.xp, inicio: start.current }, p.extra);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, revealed, chosen]);
 
@@ -974,11 +1016,11 @@ function QuizView(p: Quiz & {
     setI(i + 1); setChosen(null); setRevealed(false); setGain(null); setNDicas(0); setMarco(null);
     window.scrollTo(0, 0);
   };
-  const tentarSair = () => (emAndamento || sim ? setSair(true) : p.onExit());
+  const tentarSair = () => (emAndamento || sim || p.extra ? setSair(true) : p.onExit());
   /** Simulado: sai guardando a tentativa para retomar depois (o relógio do simulado continua contando). */
   const pausarSimulado = () => {
     const respostas = [...items.map((it) => it.chosen), ...(chosen ? [chosen] : [])];
-    salvarRetomada({ mode, topic: p.topic, ids: questions.map((qq) => qq.id), revisao: p.revisao, respostas: respostas.slice(0, questions.length - 1), nDicas: 0, xp: acc.current.xp, inicio: start.current });
+    salvarRetomada({ mode, topic: p.topic, ids: questions.map((qq) => qq.id), revisao: p.revisao, respostas: respostas.slice(0, questions.length - 1), nDicas: 0, xp: acc.current.xp, inicio: start.current }, p.extra);
     finished.current = true;
     p.onExit(true);
   };
@@ -991,17 +1033,18 @@ function QuizView(p: Quiz & {
   };
   const correct = chosen === q.answer;
   const t = topicInfo(q.area);
-  const titulo = sim ? SIMULADOS[mode].nome : mode === "revisao" ? "Revisão de erros" : mode === "inteligente" ? "Treino inteligente" : mode === "rapido" ? "Treino rápido de 5" : mode === "missao" ? "Missão de hoje" : p.topic ?? "Mistão do dia";
+  const titulo = sim ? SIMULADOS[mode].nome : mode === "revisao" ? "Revisão de erros" : mode === "inteligente" ? "Treino inteligente" : mode === "rapido" ? "Treino rápido de 5" : mode === "missao" ? "Missão de hoje" : mode === "enem2026" ? "Treino ENEM 2026" : mode === "aula" ? "Missão da aula" : p.topic ?? "Mistão do dia";
   const letras: Option[] = q.options ?? LETTERS.map((l) => ({ letter: l, text: "" }));
-  const ds = sim ? [] : dicas(q);
+  const dica2026 = dicaFisica2026(q.id);
+  const ds = sim ? [] : dica2026 ? [dica2026] : dicas(q);
 
   return (
     <div>
       <Toasts lista={toasts} />
       {sair && (
         <Confirmar titulo={sim ? "Sair do simulado?" : "Sair agora?"} ok={sim ? "Desistir" : "Sair"} cancelar={sim ? "Continuar prova" : undefined}
-          texto={sim ? "Você pode pausar e retomar depois pela tela inicial (o relógio do simulado continua contando). Se desistir, este simulado não conta e as respostas dele são descartadas." : "Suas respostas até aqui já estão salvas. Você vai ver o resumo da sessão."}
-          extra={sim ? { label: "Pausar e retomar depois", onClick: () => { setSair(false); pausarSimulado(); } } : undefined}
+          texto={sim ? "Você pode pausar e retomar depois pela tela inicial (o relógio do simulado continua contando). Se desistir, este simulado não conta e as respostas dele são descartadas." : p.extra ? "Pause para voltar a esta sessão depois ou encerre para ver o resultado parcial. As outras partidas não serão alteradas." : "Suas respostas até aqui já estão salvas. Você vai ver o resumo da sessão."}
+          extra={sim || (p.extra && (!ultima || !revealed)) ? { label: "Pausar e retomar depois", onClick: () => { setSair(false); pausarSimulado(); } } : undefined}
           onCancel={() => setSair(false)} onOk={() => { setSair(false); sairAgora(); }} />
       )}
       <div className="mb-3 flex items-center gap-2">
@@ -1057,7 +1100,7 @@ function QuizView(p: Quiz & {
                   Mais uma dica (acerto vale {XP.acertoComDica[Math.min(nDicas + 1, 2)]} XP)
                 </button>
               )}
-              <p className="text-[0.625rem] leading-3 text-tinta/70">{q.explanation?.author === "IA" ? "Trecho da resolução gerada por IA, ainda não revisada pelo professor." : "Trecho da resolução escrita por IA (Chico), aguardando revisão do professor."}</p>
+              <p className="text-[0.625rem] leading-3 text-tinta/70">{dica2026 ? "Dica elaborada com IA, aguardando revisão do professor." : q.explanation?.author === "IA" ? "Trecho da resolução gerada por IA, ainda não revisada pelo professor." : "Trecho da resolução escrita por IA (Chico), aguardando revisão do professor."}</p>
             </div>
           )}
         </div>
@@ -1303,7 +1346,7 @@ function Confete({ n = 14 }: { n?: number }) {
 
 /* ---------- RESULTADO ---------- */
 function Resultado(p: {
-  mode: Mode; topic: string | null; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps?: string[]; missaoOk?: boolean;
+  mode: Mode; topic: string | null; sessao?: Quiz; items: Item[]; xp: number; badges: string[]; levelUp: string | null; missoes: string[]; seconds: number; dominioUps?: string[]; missaoOk?: boolean;
   state: State; onHome: () => void; onAgain: () => void;
 }) {
   const sim = isSim(p.mode);
@@ -1322,7 +1365,7 @@ function Resultado(p: {
     const its = p.items.filter((it) => it.q.area === t.name);
     return { t, n: its.length, ok: its.filter((it) => it.chosen === it.q.answer).length };
   }).filter((x) => x.n > 0);
-  const tituloModo = sim ? `Resultado do ${SIMULADOS[p.mode as SimKind].nome}` : p.mode === "revisao" ? "Revisão concluída" : p.mode === "inteligente" ? "Treino inteligente" : p.mode === "rapido" ? "Treino rápido de 5" : p.mode === "missao" ? "Missão de hoje" : p.topic ?? "Mistão do dia";
+  const tituloModo = sim ? `Resultado do ${SIMULADOS[p.mode as SimKind].nome}` : p.mode === "revisao" ? "Revisão concluída" : p.mode === "inteligente" ? "Treino inteligente" : p.mode === "rapido" ? "Treino rápido de 5" : p.mode === "missao" ? "Missão de hoje" : p.mode === "enem2026" ? "Treino ENEM 2026" : p.mode === "aula" ? "Missão da aula" : p.topic ?? "Mistão do dia";
   const faixa = faixaPct(pct);
   return (
     <div className="space-y-4">
