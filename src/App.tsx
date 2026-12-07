@@ -11,6 +11,7 @@ import {
   levelOf, xpTotal, load, missoes, nivelDominio, practiceSet, proximoPasso, registerAnswer, registerPomodoro, registerSimulado, POMO_LIMITES, type PomoCfg, reviewSet, save, scheduledReviews, simuladoDisponivel,
   simuladoSet, smartSet, missaoSet, subtemas, temaMaisFraco, topicStats, type Gain, type SimKind, type State,
 } from "./game";
+import { definirTema, useTema, type Tema } from "./tema";
 import { estruturar } from "./resolucao";
 import { lerRetomada, limparRetomada, questoesDe, salvarRetomada, type Retomada } from "./retomar";
 import { avancar, continuar, iniciarFoco, lerPomo, mmss, pausar, restante, salvarPomo, type Pomo } from "./pomodoro";
@@ -131,10 +132,10 @@ export default function App({ onTrocar }: { onTrocar?: () => void }) {
     <div className="mx-auto min-h-screen max-w-md px-4 pb-10 pt-3 md:max-w-[760px] md:px-6 md:pt-6">
       {screen.name === "home" && pendente && (
         <div className="mb-3 rounded-3xl bg-ouro-claro p-3 ring-1 ring-laranja/40" data-testid="retomar-quiz" role="region" aria-label="Quiz em andamento">
-          <div className="text-[0.8125rem] font-bold text-noite">Você tem um quiz em andamento: questão {pendente.respostas.length + 1} de {pendente.ids.length}.</div>
+          <div className="text-[0.8125rem] font-bold text-titulo">Você tem um quiz em andamento: questão {pendente.respostas.length + 1} de {pendente.ids.length}.</div>
           <div className="mt-2 flex gap-2">
             <button onClick={() => retomar(pendente)} className="rounded-full bg-azul px-4 py-2 text-[0.8125rem] font-bold text-white">Retomar</button>
-            <button onClick={descartar} className="rounded-full bg-papel px-4 py-2 text-[0.8125rem] font-bold text-noite ring-1 ring-borda">Descartar</button>
+            <button onClick={descartar} className="rounded-full bg-papel px-4 py-2 text-[0.8125rem] font-bold text-titulo ring-1 ring-borda">Descartar</button>
           </div>
         </div>
       )}
@@ -216,14 +217,14 @@ const ctxEngaj = (s: State): Ctx => {
   return { xp: xpTotal(s), nivel: levelOf(xpTotal(s)).index, streakBest: s.streak.best, superados: e.superados, combo: e.recordes.combo, missoes: e.missoesFeitas, medalhas: s.badges.length };
 };
 const COR_TOAST: Record<string, string> = {
-  combo1: "bg-laranja-claro text-laranja-escuro ring-laranja", combo2: "bg-laranja text-white ring-ouro-claro", combo3: "bg-noite text-ouro-claro ring-laranja text-base",
-  recorde: "bg-ouro-claro text-noite ring-laranja", superado: "bg-teal-claro text-noite ring-teal", dominio: "bg-ouro-claro text-noite ring-laranja", acessorio: "bg-azul-claro text-noite ring-azul",
+  combo1: "bg-laranja-claro text-laranja-texto ring-laranja", combo2: "bg-laranja text-white ring-ouro-claro", combo3: "bg-noite text-ouro-destaque ring-laranja text-base",
+  recorde: "bg-ouro-claro text-titulo ring-laranja", superado: "bg-teal-claro text-titulo ring-teal", dominio: "bg-ouro-claro text-titulo ring-laranja", acessorio: "bg-azul-claro text-titulo ring-azul",
 };
 function Toasts({ lista }: { lista: { id: number; txt: string; tipo: string }[] }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex flex-col items-center gap-2 px-4" role="status" aria-live="polite" data-testid="toasts">
       {lista.map((x) => (
-        <div key={x.id} data-testid={"toast-" + x.tipo.replace(/\d$/, "")} className={`anim-pop max-w-sm rounded-full px-4 py-2 text-center text-sm font-extrabold shadow-lg ring-2 ${COR_TOAST[x.tipo] ?? "bg-papel text-noite ring-borda"}`}>{x.txt}</div>
+        <div key={x.id} data-testid={"toast-" + x.tipo.replace(/\d$/, "")} className={`anim-pop max-w-sm rounded-full px-4 py-2 text-center text-sm font-extrabold shadow-lg ring-2 ${COR_TOAST[x.tipo] ?? "bg-papel text-titulo ring-borda"}`}>{x.txt}</div>
       ))}
     </div>
   );
@@ -246,7 +247,7 @@ function Armario({ state, onBack }: { state: State; onBack: () => void }) {
               <button disabled={!livre} onClick={() => equipar(usando ? null : a.id)} data-testid={"acess-" + a.id} aria-pressed={usando}
                 className={`flex h-full w-full flex-col items-center gap-1 rounded-3xl p-3 text-center shadow-sm ring-2 ${usando ? "bg-azul-claro ring-azul" : livre ? "bg-papel ring-borda" : "bg-desligado ring-transparent"}`}>
                 <span className={`text-4xl ${livre ? "" : "opacity-40 grayscale"}`} aria-hidden>{a.emoji}</span>
-                <span className="font-titulo text-sm font-extrabold text-noite">{a.nome}</span>
+                <span className="font-titulo text-sm font-extrabold text-titulo">{a.nome}</span>
                 <span className="text-[0.6875rem] font-semibold text-tinta/80">{usando ? "✅ Usando · toque pra tirar" : livre ? "Toque pra usar" : `🔒 ${a.req}`}</span>
               </button>
             </li>
@@ -265,7 +266,7 @@ function TopBar({ state }: { state: State }) {
     <div className="flex items-center gap-3 rounded-3xl bg-papel p-3 shadow-sm ring-1 ring-borda">
       <img src={T + "avatar.webp"} alt="Tigrão" className="h-12 w-12 rounded-full object-cover ring-2 ring-laranja" />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between text-xs font-bold text-noite">
+        <div className="flex items-center justify-between text-xs font-bold text-titulo">
           <span className="truncate">{lv.cur.emoji} {lv.cur.title}</span>
           <span data-testid="xp-total" title="XP total, somando todas as matérias">{total} XP</span>
         </div>
@@ -274,7 +275,7 @@ function TopBar({ state }: { state: State }) {
         </div>
         <div className="mt-0.5 text-[0.6875rem] text-tinta/70">{lv.next ? `Faltam ${lv.next.min - total} XP para ${lv.next.title}` : "Nível máximo: Mestre do ENEM! 🏆"} · <span data-testid="xp-materia">{state.xp} XP em {MATERIA.nome}</span></div>
       </div>
-      <div className="flex flex-col items-center rounded-2xl bg-laranja-claro px-2.5 py-1 text-laranja-escuro" title={plural(state.streak.count, "dia seguido", "dias seguidos") + " (todas as matérias)"} data-testid="streak">
+      <div className="flex flex-col items-center rounded-2xl bg-laranja-claro px-2.5 py-1 text-laranja-texto" title={plural(state.streak.count, "dia seguido", "dias seguidos") + " (todas as matérias)"} data-testid="streak">
         <Flame className="h-5 w-5" fill="currentColor" />
         <span className="text-sm font-black leading-none">{state.streak.count}</span>
       </div>
@@ -287,7 +288,7 @@ function Header({ title, onBack, right }: { title: string; onBack: () => void; r
   return (
     <div className="mb-4 flex items-center gap-2">
       <button onClick={onBack} className="rounded-full bg-papel p-2 shadow-sm ring-1 ring-borda" aria-label="Voltar"><ArrowLeft className="h-5 w-5" /></button>
-      <h1 className="flex-1 font-titulo text-2xl font-extrabold text-noite">{title}</h1>
+      <h1 className="flex-1 font-titulo text-2xl font-extrabold text-titulo">{title}</h1>
       {right}
     </div>
   );
@@ -300,8 +301,8 @@ function BotaoSom({ className = "" }: { className?: string }) {
   return (
     <button data-testid="botao-som" data-som="off" aria-pressed={!ligado} aria-label={ligado ? "Desligar som" : "Ligar som"} title={ligado ? "Som ligado" : "Som desligado"}
       onClick={() => { setSomPrefs(ligado ? { ligado: false } : { ligado: true, volume: som.volume > 0 ? som.volume : SOM_PADRAO.volume }); if (!ligado) setTimeout(() => tocar("toque"), 0); }}
-      className={`grid shrink-0 place-items-center rounded-full bg-papel p-2 text-noite shadow-sm ring-1 ring-borda ${className}`}>
-      {ligado ? (som.volume < 0.5 ? <Volume1 className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />) : <VolumeX className="h-5 w-5 text-vermelho" />}
+      className={`grid shrink-0 place-items-center rounded-full bg-papel p-2 text-titulo shadow-sm ring-1 ring-borda ${className}`}>
+      {ligado ? (som.volume < 0.5 ? <Volume1 className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />) : <VolumeX className="h-5 w-5 text-vermelho-texto" />}
     </button>
   );
 }
@@ -317,13 +318,13 @@ function Barra({ pct, cor = "bg-azul", fundo = "bg-ceu" }: { pct: number; cor?: 
 const dataCurta = (iso: string) => { const [, m, d] = iso.split("-"); return `${d}/${m}`; };
 /** Faixas de acerto com significado: abaixo de 40% vermelho, 40–69% âmbar, 70% ou mais verde. */
 const faixaPct = (pct: number) =>
-  pct < 40 ? { id: "vermelho", barra: "bg-vermelho", chip: "bg-vermelho-claro text-vermelho" }
-    : pct < 70 ? { id: "ambar", barra: "bg-ambar", chip: "bg-ambar-claro text-noite" }
-      : { id: "verde", barra: "bg-teal", chip: "bg-teal-claro text-teal" };
+  pct < 40 ? { id: "vermelho", barra: "bg-vermelho", chip: "bg-vermelho-claro text-vermelho-texto" }
+    : pct < 70 ? { id: "ambar", barra: "bg-ambar", chip: "bg-ambar-claro text-titulo" }
+      : { id: "verde", barra: "bg-teal", chip: "bg-teal-claro text-teal-texto" };
 const COR_NIVEL = [
-  { barra: "bg-vermelho", chip: "bg-vermelho-claro text-vermelho" },
-  { barra: "bg-ambar", chip: "bg-ambar-claro text-noite" },
-  { barra: "bg-teal", chip: "bg-teal-claro text-teal" },
+  { barra: "bg-vermelho", chip: "bg-vermelho-claro text-vermelho-texto" },
+  { barra: "bg-ambar", chip: "bg-ambar-claro text-titulo" },
+  { barra: "bg-teal", chip: "bg-teal-claro text-teal-texto" },
 ];
 function LegendaFaixas() {
   return (
@@ -393,7 +394,7 @@ function Home(p: {
       </div>
 
       <button onClick={p.onMissao} data-testid="missao-hoje" data-feita={missaoOk ? "sim" : "nao"}
-        className={`relative flex w-full items-center gap-3 overflow-hidden rounded-[28px] p-4 text-left shadow-lg active:scale-[.98] ${missaoOk ? "bg-teal-claro text-noite ring-2 ring-teal" : "bg-gradient-to-r from-roxo to-azul text-white ring-4 ring-azul/30"}`}>
+        className={`relative flex w-full items-center gap-3 overflow-hidden rounded-[28px] p-4 text-left shadow-lg active:scale-[.98] ${missaoOk ? "bg-teal-claro text-titulo ring-2 ring-teal" : "bg-gradient-to-r from-roxo to-azul text-white ring-4 ring-azul/30"}`}>
         <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-3xl ${missaoOk ? "bg-white" : "bg-white/25"}`} aria-hidden>{missaoOk ? "✅" : "🎯"}</span>
         <span className="flex-1">
           <span className="block font-titulo text-2xl font-extrabold leading-7">Missão de hoje</span>
@@ -409,7 +410,7 @@ function Home(p: {
         <ChevronRight className="h-7 w-7" />
       </button>
 
-      <div className="flex flex-wrap gap-1.5 text-[0.6875rem] font-bold text-noite" data-testid="recordes">
+      <div className="flex flex-wrap gap-1.5 text-[0.6875rem] font-bold text-titulo" data-testid="recordes">
         <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda" data-testid="contador-superados">💪 {plural(ex.superados, "erro superado", "erros superados")}</span>
         <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda">🏆 Recorde: {ex.recordes.combo} seguidas</span>
         <span className="rounded-full bg-papel px-2.5 py-1 ring-1 ring-borda">📅 Melhor dia: {plural(ex.recordes.dia, "questão", "questões")}</span>
@@ -428,23 +429,23 @@ function Home(p: {
 
       <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda" data-testid="card-sequencia">
         {avisoFolga && (
-          <div className="anim-pop mb-3 rounded-2xl bg-azul-claro px-3 py-2 text-[0.8125rem] font-bold text-noite ring-1 ring-azul/40" data-testid="aviso-folga">
+          <div className="anim-pop mb-3 rounded-2xl bg-azul-claro px-3 py-2 text-[0.8125rem] font-bold text-titulo ring-1 ring-azul/40" data-testid="aviso-folga">
             🛌 Usei seu dia de folga em {dataCurta(avisoFolga)}: sua sequência de {plural(state.streak.count, "dia", "dias")} tá salva!
           </div>
         )}
         <div className="flex items-center gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-laranja-claro text-laranja-escuro"><Flame className="h-7 w-7" fill="currentColor" /></span>
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-laranja-claro text-laranja-texto"><Flame className="h-7 w-7" fill="currentColor" /></span>
           <div className="min-w-0 flex-1">
-            <div className="font-titulo text-lg font-extrabold leading-6 text-noite">{plural(state.streak.count, "dia seguido", "dias seguidos")}</div>
+            <div className="font-titulo text-lg font-extrabold leading-6 text-titulo">{plural(state.streak.count, "dia seguido", "dias seguidos")}</div>
             <div className="text-[0.75rem] font-semibold text-tinta/80">{state.daily.count > 0 ? "✅ Hoje já conta! " : "Responda 1 questão hoje pra contar o dia. "}Recorde: {plural(state.streak.best, "dia", "dias")}.</div>
           </div>
         </div>
-        <div className={`mt-2 rounded-2xl px-3 py-2 text-[0.75rem] font-bold ${folgaDisponivel(state) ? "bg-teal-claro text-noite" : "bg-desligado text-tinta"}`} data-testid="folga">
+        <div className={`mt-2 rounded-2xl px-3 py-2 text-[0.75rem] font-bold ${folgaDisponivel(state) ? "bg-teal-claro text-titulo" : "bg-desligado text-tinta"}`} data-testid="folga">
           🛌 Dia de folga: {folgaDisponivel(state) ? "disponível esta semana" : `usado em ${dataCurta(state.folga.usadaEm!)} (volta na segunda)`}
           <span className="block text-[0.6875rem] font-semibold text-tinta/80">Se você ficar 1 dia sem estudar, ele é usado sozinho e a sequência não zera. 1 por semana.</span>
         </div>
         <div className="mt-3 flex items-center justify-between text-sm font-bold">
-          <span className="flex items-center gap-1.5 text-noite"><Target className="h-4 w-4" /> Meta do dia</span>
+          <span className="flex items-center gap-1.5 text-titulo"><Target className="h-4 w-4" /> Meta do dia</span>
           <span className="text-tinta/80">{Math.min(state.daily.count, META_DIARIA)}/{META_DIARIA} questões {metaOk && "✅"}</span>
         </div>
         <div className="mt-2"><Barra pct={metaPct} cor={metaOk ? "bg-teal" : "bg-laranja"} /></div>
@@ -476,7 +477,7 @@ function Home(p: {
 
       <button onClick={p.onDominio} className="w-full rounded-3xl bg-papel p-4 text-left shadow-sm ring-1 ring-borda" aria-label="Meu domínio por tema">
         <div className="flex items-center justify-between">
-          <span className="flex items-center gap-1.5 font-titulo text-lg font-extrabold text-noite"><Gauge className="h-5 w-5" /> Meu domínio</span>
+          <span className="flex items-center gap-1.5 font-titulo text-lg font-extrabold text-titulo"><Gauge className="h-5 w-5" /> Meu domínio</span>
           <ChevronRight className="h-5 w-5 text-tinta/60" />
         </div>
         {temDominio ? (
@@ -492,7 +493,7 @@ function Home(p: {
                 </div>
               );
             })}
-            <div className="pt-1 text-[0.75rem] font-bold text-noite">👉 Próximo passo: <span className="font-semibold">{proximoPasso(state).texto}</span></div>
+            <div className="pt-1 text-[0.75rem] font-bold text-titulo">👉 Próximo passo: <span className="font-semibold">{proximoPasso(state).texto}</span></div>
           </div>
         ) : (
           <div className="mt-1 text-[0.75rem] text-tinta/75">Responda pelo menos {DOMINIO.minTema} questões de um tema para ver seu domínio. Ele usa suas últimas respostas, não o volume.</div>
@@ -504,18 +505,18 @@ function Home(p: {
       <div className="grid grid-cols-2 gap-3">
         <button onClick={p.onConquistas} className="flex items-center gap-2 rounded-3xl bg-papel p-3 text-left shadow-sm ring-1 ring-borda">
           <Trophy className="h-7 w-7 shrink-0 text-laranja" />
-          <span><span className="block font-titulo text-base font-extrabold leading-5 text-noite">Conquistas</span>
+          <span><span className="block font-titulo text-base font-extrabold leading-5 text-titulo">Conquistas</span>
             <span className="text-[0.6875rem] text-tinta/75">{plural(state.badges.length, "medalha", "medalhas")} · {respondidas}/{QUESTIONS.length}</span></span>
         </button>
         <button onClick={p.onAjustes} className="flex items-center gap-2 rounded-3xl bg-papel p-3 text-left shadow-sm ring-1 ring-borda">
-          <Settings className="h-7 w-7 shrink-0 text-azul" />
-          <span><span className="block font-titulo text-base font-extrabold leading-5 text-noite">Ajustes</span>
+          <Settings className="h-7 w-7 shrink-0 text-azul-texto" />
+          <span><span className="block font-titulo text-base font-extrabold leading-5 text-titulo">Ajustes</span>
             <span className="text-[0.6875rem] text-tinta/75">fonte · backup · sobre</span></span>
         </button>
       </div>
       <button onClick={p.onArmario} data-testid="abrir-armario" className="flex w-full items-center gap-2 rounded-3xl bg-papel p-3 text-left shadow-sm ring-1 ring-borda">
         <span className="text-2xl" aria-hidden>🧥</span>
-        <span className="flex-1"><span className="block font-titulo text-base font-extrabold leading-5 text-noite">Armário do Tigrão</span>
+        <span className="flex-1"><span className="block font-titulo text-base font-extrabold leading-5 text-titulo">Armário do Tigrão</span>
           <span className="text-[0.6875rem] text-tinta/75">{ex.liberados.length}/{ACESSORIOS.length} acessórios liberados</span></span>
         <ChevronRight className="h-5 w-5 text-tinta/60" />
       </button>
@@ -531,7 +532,7 @@ function Missoes({ state }: { state: State }) {
   return (
     <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
       <div className="mb-2 flex items-center justify-between">
-        <span className="flex items-center gap-1.5 font-titulo text-lg font-extrabold text-noite"><CalendarCheck className="h-5 w-5" /> Missões da semana</span>
+        <span className="flex items-center gap-1.5 font-titulo text-lg font-extrabold text-titulo"><CalendarCheck className="h-5 w-5" /> Missões da semana</span>
         <span className="text-[0.6875rem] font-bold text-tinta/70">{state.week.paid.length}/{ms.length}</span>
       </div>
       <div className="space-y-2">
@@ -542,10 +543,10 @@ function Missoes({ state }: { state: State }) {
             <div key={m.id} className="flex items-center gap-2.5">
               <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl text-base ${ok ? "bg-teal text-white" : "bg-ceu"}`}>{ok ? <Check className="h-4 w-4" /> : m.emoji}</span>
               <div className="min-w-0 flex-1">
-                <div className="flex justify-between gap-2 text-[0.8125rem] font-bold"><span className={ok ? "text-teal line-through decoration-2" : "text-tinta"}>{m.titulo}</span><span className="shrink-0 text-tinta/70">{v}/{m.meta}</span></div>
+                <div className="flex justify-between gap-2 text-[0.8125rem] font-bold"><span className={ok ? "text-teal-texto line-through decoration-2" : "text-tinta"}>{m.titulo}</span><span className="shrink-0 text-tinta/70">{v}/{m.meta}</span></div>
                 <div className="mt-1"><Barra pct={(v / m.meta) * 100} cor={ok ? "bg-teal" : "bg-azul"} /></div>
               </div>
-              <span className="w-12 text-right text-[0.6875rem] font-black text-laranja-escuro">+{m.xp} XP</span>
+              <span className="w-12 text-right text-[0.6875rem] font-black text-laranja-texto">+{m.xp} XP</span>
             </div>
           );
         })}
@@ -626,7 +627,7 @@ function Dominio({ state, onBack, onPick, onRevisao, onSimulado }: { state: Stat
         <div className="fixed inset-0 z-50 grid place-items-center bg-noite/60 p-6" role="dialog" aria-modal="true" aria-labelledby="dom-titulo" data-testid="dominio-celebra">
           <div className="anim-pop relative w-full max-w-sm overflow-hidden rounded-3xl bg-papel p-5 text-center shadow-xl">
             <Confete n={22} />
-            <div id="dom-titulo" className="relative font-titulo text-2xl font-extrabold text-noite">Subiu de nível! 🏅</div>
+            <div id="dom-titulo" className="relative font-titulo text-2xl font-extrabold text-titulo">Subiu de nível! 🏅</div>
             <ul className="relative mt-2 space-y-1 text-sm font-bold text-tinta">
               {subidas.map((s) => <li key={s.tema}>{s.emoji} {s.tema}: agora você está em <b>{s.nivel}</b></li>)}
             </ul>
@@ -637,7 +638,7 @@ function Dominio({ state, onBack, onPick, onRevisao, onSimulado }: { state: Stat
       <div className="flex items-center gap-3 rounded-3xl bg-noite p-3 text-white shadow-md" data-testid="proximo-passo">
         <img src={T + "busto.webp"} alt="" className="h-16 w-16 shrink-0 rounded-2xl object-cover ring-2 ring-white/60" />
         <div className="min-w-0 flex-1">
-          <div className="text-[0.6875rem] font-black uppercase tracking-wide text-laranja-claro">👉 Próximo passo</div>
+          <div className="text-[0.6875rem] font-black uppercase tracking-wide text-laranja-destaque">👉 Próximo passo</div>
           <div className="text-[0.8125rem] font-semibold leading-5">{passo.texto}</div>
           <button onClick={acao} className="mt-1.5 rounded-full bg-laranja px-3 py-1.5 text-[0.75rem] font-extrabold text-white">
             {passo.acao === "revisao" ? "Revisar agora" : passo.acao === "simulado" ? "Fazer mini-simulado" : `Treinar ${passo.tema}`}
@@ -645,7 +646,7 @@ function Dominio({ state, onBack, onPick, onRevisao, onSimulado }: { state: Stat
         </div>
       </div>
       <div className="rounded-3xl bg-papel p-3 text-[0.75rem] leading-4 text-tinta shadow-sm ring-1 ring-borda" data-testid="regras-nivel">
-        <div className="mb-1.5 font-extrabold text-noite">Como o nível de cada tema é calculado</div>
+        <div className="mb-1.5 font-extrabold text-titulo">Como o nível de cada tema é calculado</div>
         <p className="mb-2">Conta só as suas <b>últimas {DOMINIO.janelaTema} questões diferentes</b> de cada tema: responder mais não sobe o nível, acertar sim.</p>
         <ul className="space-y-1">
           {NIVEIS_DOMINIO.map((nv, k) => (
@@ -693,7 +694,7 @@ function Dominio({ state, onBack, onPick, onRevisao, onSimulado }: { state: Stat
                     </div>
                   );
                 })}
-                <button onClick={() => onPick(t.name)} className="mt-1 w-full rounded-full bg-ceu py-2 text-[0.75rem] font-bold text-noite">Praticar {t.name}</button>
+                <button onClick={() => onPick(t.name)} className="mt-1 w-full rounded-full bg-ceu py-2 text-[0.75rem] font-bold text-titulo">Praticar {t.name}</button>
               </div>
             )}
           </div>
@@ -757,14 +758,14 @@ function Figuras({ q, only, indices, pular }: { q: Question; only?: "alternativa
       {list.map(({ f, alt }) => (
         <button key={f.src} onClick={() => { setGrande(false); setZoom({ src: f.src, alt, w: f.width }); }} className="relative block w-full overflow-hidden rounded-xl bg-white ring-1 ring-borda" aria-label={"Ampliar: " + alt} data-testid="figura">
           <img src={f.src} alt={alt} width={f.width} height={f.height} loading="lazy" className="mx-auto block h-auto max-h-[75vh] w-full object-contain" />
-          <span className="flex items-center justify-end gap-1 border-t border-borda bg-ceu/60 px-2 py-0.5 text-[0.625rem] font-bold text-noite" data-testid="selo-ampliar"><ZoomIn className="h-3 w-3" /> toque pra ampliar</span>
+          <span className="flex items-center justify-end gap-1 border-t border-borda bg-ceu/60 px-2 py-0.5 text-[0.625rem] font-bold text-titulo" data-testid="selo-ampliar"><ZoomIn className="h-3 w-3" /> toque pra ampliar</span>
         </button>
       ))}
       {zoom && (
         <div className="fixed inset-0 z-50 flex flex-col bg-noite/95" role="dialog" aria-label="Figura ampliada" data-testid="zoom">
           <div className="flex items-center justify-between gap-2 p-2 text-[0.75rem] font-bold text-white">
             <span>{grande ? "Arraste pra ver o resto · toque pra reduzir" : "Toque na figura pra ampliar mais"}</span>
-            <button onClick={() => setZoom(null)} className="rounded-full bg-white p-2 text-noite" aria-label="Fechar"><X className="h-5 w-5" /></button>
+            <button onClick={() => setZoom(null)} className="rounded-full bg-papel p-2 text-titulo" aria-label="Fechar"><X className="h-5 w-5" /></button>
           </div>
           <div className="flex-1 overflow-auto p-2" style={{ touchAction: "pan-x pan-y pinch-zoom" }}>
             <img src={zoom.src} alt={zoom.alt} onClick={() => setGrande(!grande)}
@@ -783,14 +784,14 @@ function Confirmar(p: { titulo: string; texto: string; ok: string; cancelar?: st
       <div className="anim-pop w-full max-w-sm rounded-3xl bg-papel p-5 shadow-xl">
         <div className="flex items-center gap-3">
           <img src={T + "busto.webp"} alt="" className="h-16 w-16 rounded-2xl object-cover" />
-          <div className="font-titulo text-xl font-extrabold leading-6 text-noite">{p.titulo}</div>
+          <div className="font-titulo text-xl font-extrabold leading-6 text-titulo">{p.titulo}</div>
         </div>
         <p className="mt-3 text-sm text-tinta">{p.texto}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button onClick={p.onCancel} className="rounded-full bg-azul py-3 font-bold text-white">{p.cancelar ?? "Continuar"}</button>
           <button onClick={p.onOk} className="rounded-full bg-desligado py-3 font-bold text-tinta ring-1 ring-borda" data-testid="confirmar-ok">{p.ok}</button>
         </div>
-        {p.extra && <button onClick={p.extra.onClick} className="mt-2 w-full rounded-full bg-laranja-claro py-3 font-bold text-laranja-escuro ring-1 ring-laranja/40" data-testid="confirmar-extra">{p.extra.label}</button>}
+        {p.extra && <button onClick={p.extra.onClick} className="mt-2 w-full rounded-full bg-laranja-claro py-3 font-bold text-laranja-texto ring-1 ring-laranja/40" data-testid="confirmar-extra">{p.extra.label}</button>}
       </div>
     </div>
   );
@@ -1006,14 +1007,14 @@ function QuizView(p: Quiz & {
       <div className="mb-3 flex items-center gap-2">
         <button onClick={tentarSair} className="rounded-full bg-papel p-2 shadow-sm ring-1 ring-borda" aria-label="Sair"><X className="h-5 w-5" /></button>
         <div className="flex-1">
-          <div className="flex justify-between text-xs font-bold text-noite"><span className="truncate">{titulo}</span><span data-testid="contador">{i + 1}/{questions.length}</span></div>
+          <div className="flex justify-between text-xs font-bold text-titulo"><span className="truncate">{titulo}</span><span data-testid="contador">{i + 1}/{questions.length}</span></div>
           <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-ceu">
             <div className="h-full rounded-full bg-azul transition-all" style={{ width: `${((i + (revealed ? 1 : 0)) / questions.length) * 100}%` }} />
           </div>
         </div>
         <BotaoSom />
         {sim && (
-          <div data-testid="cronometro" className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-black ${left < 300 ? "bg-vermelho text-white" : "bg-papel text-vermelho ring-1 ring-borda"}`}>
+          <div data-testid="cronometro" className={`flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-black ${left < 300 ? "bg-vermelho text-white" : "bg-papel text-vermelho-texto ring-1 ring-borda"}`}>
             <Clock className="h-4 w-4" /> {fmt(Math.max(0, left))}
           </div>
         )}
@@ -1023,7 +1024,7 @@ function QuizView(p: Quiz & {
         <div className="mb-2 flex flex-wrap gap-1.5 text-[0.6875rem] font-bold">
           <span className={`${t.corClara} rounded-full px-2 py-0.5 text-tinta`}>{t.emoji} {q.area}</span>
           <span className="rounded-full bg-ceu px-2 py-0.5 text-tinta/85">ENEM {q.year} · Q{q.number}</span>
-          {(mode === "revisao" || ehRevisao(q.id)) && <span className="rounded-full bg-laranja-claro px-2 py-0.5 text-laranja-escuro">🔁 revisão</span>}
+          {(mode === "revisao" || ehRevisao(q.id)) && <span className="rounded-full bg-laranja-claro px-2 py-0.5 text-laranja-texto">🔁 revisão</span>}
         </div>
         <Enunciado q={q} className="text-[0.9375rem] leading-6" />
         <div className="mt-2 text-[0.6875rem] text-tinta/70" data-testid="fonte-questao">{fonteQuestao(q)}</div>
@@ -1031,7 +1032,7 @@ function QuizView(p: Quiz & {
 
       {!q.options && (
         <div className="mt-3 rounded-3xl bg-papel p-3 shadow-sm ring-1 ring-borda">
-          <div className="text-[0.75rem] font-bold text-noite">Alternativas (na figura da prova):</div>
+          <div className="text-[0.75rem] font-bold text-titulo">Alternativas (na figura da prova):</div>
           <Figuras q={q} only="alternativas" />
         </div>
       )}
@@ -1044,15 +1045,15 @@ function QuizView(p: Quiz & {
       {!revealed && ds.length > 0 && (
         <div className="mt-3 rounded-3xl bg-ouro-claro p-3 ring-1 ring-laranja/40" data-testid="dicas">
           {nDicas === 0 ? (
-            <button onClick={() => setNDicas(1)} className="flex w-full items-center gap-2 text-left text-[0.8125rem] font-bold text-laranja-escuro">
+            <button onClick={() => setNDicas(1)} className="flex w-full items-center gap-2 text-left text-[0.8125rem] font-bold text-laranja-texto">
               <Lightbulb className="h-5 w-5 shrink-0" /> Pedir uma Dica do Tigrão <span className="ml-auto text-[0.6875rem] font-semibold text-tinta/70">acerto vale {XP.acertoComDica[1]} XP</span>
             </button>
           ) : (
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-[0.8125rem] font-extrabold text-laranja-escuro"><Lightbulb className="h-5 w-5" /> Dica do Tigrão</div>
+              <div className="flex items-center gap-2 text-[0.8125rem] font-extrabold text-laranja-texto"><Lightbulb className="h-5 w-5" /> Dica do Tigrão</div>
               {ds.slice(0, nDicas).map((d, k) => <p key={k} className="text-[0.8125rem] leading-5">{inline(d)}</p>)}
               {nDicas < ds.length && (
-                <button onClick={() => setNDicas(nDicas + 1)} className="rounded-full bg-papel px-3 py-1.5 text-[0.75rem] font-bold text-laranja-escuro ring-1 ring-laranja/40">
+                <button onClick={() => setNDicas(nDicas + 1)} className="rounded-full bg-papel px-3 py-1.5 text-[0.75rem] font-bold text-laranja-texto ring-1 ring-laranja/40">
                   Mais uma dica (acerto vale {XP.acertoComDica[Math.min(nDicas + 1, 2)]} XP)
                 </button>
               )}
@@ -1082,7 +1083,7 @@ function QuizView(p: Quiz & {
           return (
             <button key={o.letter} onClick={() => choose(o.letter)} disabled={revealed} aria-label={`Alternativa ${o.letter}`}
               className={`${cls} flex w-full items-start gap-3 rounded-2xl p-3 text-left ring-2 transition active:scale-[.98] ${q.options ? "" : "justify-center"}`}>
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl font-black ${revealed && isAns ? "bg-teal text-white" : revealed && isChosen ? "bg-vermelho text-white" : isChosen ? "bg-azul text-white" : "bg-ceu text-noite"}`}>
+              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl font-black ${revealed && isAns ? "bg-teal text-white" : revealed && isChosen ? "bg-vermelho text-white" : isChosen ? "bg-azul text-white" : "bg-ceu text-titulo"}`}>
                 {o.letter}
               </span>
               {revealed && (isAns || isChosen) && (
@@ -1131,11 +1132,11 @@ function SeloResolucao({ q }: { q: Question }) {
   const ex = q.explanation!;
   const base = "mb-3 rounded-2xl px-3 py-2 text-[0.75rem] font-extrabold leading-4";
   if (ex.author === "IA")
-    return <div data-testid="selo" className={`${base} bg-ouro-claro text-noite ring-2 ring-laranja`}>🤖 Resolução gerada por IA · Resolução ainda não revisada pelo professor</div>;
+    return <div data-testid="selo" className={`${base} bg-ouro-claro text-titulo ring-2 ring-laranja`}>🤖 Resolução gerada por IA · Resolução ainda não revisada pelo professor</div>;
   if (ex.reviewed)
-    return <div data-testid="selo" className={`${base} bg-teal-claro text-teal ring-1 ring-teal`}>✅ Revisada pelo Prof. Silas</div>;
+    return <div data-testid="selo" className={`${base} bg-teal-claro text-teal-texto ring-1 ring-teal`}>✅ Revisada pelo Prof. Silas</div>;
   return (
-    <div data-testid="selo" className={`${base} bg-ouro-claro text-noite ring-2 ring-laranja`}>
+    <div data-testid="selo" className={`${base} bg-ouro-claro text-titulo ring-2 ring-laranja`}>
       🤖 Explicação gerada por IA ({ex.author.replace(/^IA \((.*)\)$/, "$1")}) · Aguardando revisão do professor
       {ex.lowConfidence && " · ⚠️ Confiança baixa: confira com atenção."}
     </div>
@@ -1145,7 +1146,7 @@ function SeloResolucao({ q }: { q: Question }) {
 function Secao({ titulo, children, testid }: { titulo: string; children: React.ReactNode; testid?: string }) {
   return (
     <div data-testid={testid}>
-      <div className="mb-1 text-[0.75rem] font-black uppercase tracking-wide text-azul">{titulo}</div>
+      <div className="mb-1 text-[0.75rem] font-black uppercase tracking-wide text-azul-texto">{titulo}</div>
       {children}
     </div>
   );
@@ -1164,7 +1165,7 @@ function ResolucaoTopicos({ q }: { q: Question }) {
       {r.passos.length > 0 && <Secao titulo="🧭 Como resolver" testid="sec-como"><Lista itens={r.passos} /></Secao>}
       {r.outras.length > 0 && <Secao titulo="🚫 Por que as outras estão erradas" testid="sec-outras"><Lista itens={r.outras} /></Secao>}
       {q.explanation!.commonMistake && <Secao titulo="⚠️ Erro comum"><Lista itens={[q.explanation!.commonMistake]} /></Secao>}
-      <div className="rounded-2xl bg-teal-claro px-3 py-2 font-bold text-noite" data-testid="sec-resposta">
+      <div className="rounded-2xl bg-teal-claro px-3 py-2 font-bold text-titulo" data-testid="sec-resposta">
         ✅ Resposta: {r.resposta}{r.porQue ? <span className="font-semibold"> · {inline(r.porQue)}</span> : null}
       </div>
     </div>
@@ -1177,7 +1178,7 @@ function Resolucao({ q }: { q: Question }) {
     <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
       <div className="mb-2 flex items-center gap-2">
         <img src={T + "avatar.webp"} className="h-8 w-8 rounded-full object-cover" alt="" />
-        <span className="font-titulo text-lg font-extrabold text-azul">Resolução comentada</span>
+        <span className="font-titulo text-lg font-extrabold text-azul-texto">Resolução comentada</span>
       </div>
       <div className="mb-3 rounded-2xl bg-teal-claro px-3 py-2 text-[0.8125rem] font-bold text-tinta">✅ Gabarito oficial (Inep): letra {q.answer}{q.options ? <> — <OpcaoResumo q={q} letter={q.answer} /></> : ""}</div>
       {ex ? (
@@ -1190,7 +1191,7 @@ function Resolucao({ q }: { q: Question }) {
       )}
       <div className="mt-3 border-t border-borda pt-2 text-[0.6875rem] leading-4 text-tinta/75">
         {fonteQuestao(q)}.{" "}
-        <a className="inline-flex items-center gap-0.5 font-bold text-azul underline" href={INEP} target="_blank" rel="noreferrer">provas e gabaritos <ExternalLink className="h-3 w-3" /></a>
+        <a className="inline-flex items-center gap-0.5 font-bold text-azul-texto underline" href={INEP} target="_blank" rel="noreferrer">provas e gabaritos <ExternalLink className="h-3 w-3" /></a>
       </div>
     </div>
   );
@@ -1265,23 +1266,23 @@ function ReacaoTigrao({ q, correct, gain, sorte, titulo, nDicas, marco }: { q: Q
           {correct && nDicas > 0 && <div className="text-xs font-bold">💡 Com {plural(nDicas, "dica", "dicas")}: acerto vale {XP.acertoComDica[Math.min(nDicas, 2)]} XP.</div>}
         </div>
       </div>
-      <div className={`relative mt-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold leading-5 ${correct ? "bg-white/95 text-tinta" : "bg-papel text-tinta"}`} data-testid="fala-tigrao">
+      <div className={`relative mt-2 rounded-2xl px-3 py-2 text-[0.8125rem] font-semibold leading-5 ${correct ? "bg-papel/95 text-tinta" : "bg-papel text-tinta"}`} data-testid="fala-tigrao">
         🐾 {f.fala}
       </div>
       <div className="relative mt-2 flex flex-wrap gap-1.5 text-[0.75rem] font-extrabold">
-        {marco && <span className={`anim-pop rounded-full px-2.5 py-1 ${marco.nivel === 3 ? "bg-noite text-ouro-claro ring-2 ring-laranja text-sm" : marco.nivel === 2 ? "bg-laranja text-white ring-2 ring-ouro-claro" : "bg-laranja-claro text-laranja-escuro"}`} data-testid="combo" data-nivel={marco.nivel}>{marco.texto}</span>}
-        {gain?.superado && <span className="anim-sobe rounded-full bg-white px-2.5 py-1 text-noite ring-2 ring-teal" data-testid="chip-superado">💪 Erro superado!</span>}
-        {gain?.recuperou && <span className="anim-sobe rounded-full bg-white px-2.5 py-1 text-teal ring-2 ring-teal" data-testid="chip-recuperou">🔁 Erro recuperado! +{XP.revisao} XP de revisão</span>}
-        {!!gain?.surpresa && <span className="anim-sobe rounded-full bg-ouro-claro px-2.5 py-1 text-noite ring-2 ring-laranja" data-testid="bonus-surpresa">🎁 Bônus surpresa: +{gain.surpresa} XP</span>}
-        {!!gain?.sequencia && gain.sequencia >= 2 && <span className="anim-sobe rounded-full bg-laranja-claro px-2.5 py-1 text-laranja-escuro">🔥 {gain.sequencia} dias seguidos</span>}
+        {marco && <span className={`anim-pop rounded-full px-2.5 py-1 ${marco.nivel === 3 ? "bg-noite text-ouro-destaque ring-2 ring-laranja text-sm" : marco.nivel === 2 ? "bg-laranja text-white ring-2 ring-ouro-claro" : "bg-laranja-claro text-laranja-texto"}`} data-testid="combo" data-nivel={marco.nivel}>{marco.texto}</span>}
+        {gain?.superado && <span className="anim-sobe rounded-full bg-papel px-2.5 py-1 text-titulo ring-2 ring-teal" data-testid="chip-superado">💪 Erro superado!</span>}
+        {gain?.recuperou && <span className="anim-sobe rounded-full bg-papel px-2.5 py-1 text-teal-texto ring-2 ring-teal" data-testid="chip-recuperou">🔁 Erro recuperado! +{XP.revisao} XP de revisão</span>}
+        {!!gain?.surpresa && <span className="anim-sobe rounded-full bg-ouro-claro px-2.5 py-1 text-titulo ring-2 ring-laranja" data-testid="bonus-surpresa">🎁 Bônus surpresa: +{gain.surpresa} XP</span>}
+        {!!gain?.sequencia && gain.sequencia >= 2 && <span className="anim-sobe rounded-full bg-laranja-claro px-2.5 py-1 text-laranja-texto">🔥 {gain.sequencia} dias seguidos</span>}
         {!correct && <span className="rounded-full bg-papel px-2.5 py-1 text-tinta ring-1 ring-borda">🔁 Ela volta na sua revisão de erros.</span>}
-        {gain?.metaBatida && <span className="anim-sobe rounded-full bg-ouro-claro px-2.5 py-1 text-noite">🎯 Meta do dia batida! +{XP.metaDiaria} XP</span>}
+        {gain?.metaBatida && <span className="anim-sobe rounded-full bg-ouro-claro px-2.5 py-1 text-titulo">🎯 Meta do dia batida! +{XP.metaDiaria} XP</span>}
         {gain?.missoes.map((m) => <span key={m} className="rounded-full bg-papel px-2.5 py-1 text-tinta">🗓️ Missão cumprida: {m}</span>)}
         {gain?.levelUp && <span className="rounded-full bg-papel px-2.5 py-1 text-tinta">⬆️ Subiu de nível: {gain.levelUp}!</span>}
         {gain?.newBadges.map((b) => <span key={b} className="rounded-full bg-papel px-2.5 py-1 text-tinta">🏅 Nova medalha: {badgeLabel(b).nome}</span>)}
       </div>
       {gain?.dominioUp && (
-        <div role="status" className="anim-pop relative mt-2 rounded-2xl bg-ouro-claro px-3 py-2 text-[0.8125rem] font-extrabold text-noite ring-2 ring-laranja" data-testid="dominio-up">
+        <div role="status" className="anim-pop relative mt-2 rounded-2xl bg-ouro-claro px-3 py-2 text-[0.8125rem] font-extrabold text-titulo ring-2 ring-laranja" data-testid="dominio-up">
           🏅 Subiu de nível em {gain.dominioUp.tema}: agora você está em <b>{gain.dominioUp.nivel}</b>!
         </div>
       )}
@@ -1340,21 +1341,21 @@ function Resultado(p: {
       </div>
 
       {p.missaoOk && (
-        <div role="status" className="anim-pop relative overflow-hidden rounded-3xl bg-teal-claro p-4 text-center text-noite ring-2 ring-teal" data-testid="missao-concluida">
+        <div role="status" className="anim-pop relative overflow-hidden rounded-3xl bg-teal-claro p-4 text-center text-titulo ring-2 ring-teal" data-testid="missao-concluida">
           <Confete n={20} />
           <div className="relative font-titulo text-xl font-extrabold">🎯 Missão de hoje cumprida!</div>
           <div className="relative text-[0.8125rem] font-semibold">{p.state.daily.count >= META_DIARIA ? "Meta do dia batida" : "Dia contado"} e sequência em {plural(p.state.streak.count, "dia", "dias")} 🔥. Amanhã tem outra.</div>
         </div>
       )}
       <div className="grid grid-cols-3 gap-2 text-center">
-        <Stat v={`+${p.xp}`} l="XP ganhos" cor="text-azul" />
-        <Stat v={`${p.state.streak.count}🔥`} l={p.state.streak.count === 1 ? "dia seguido" : "dias seguidos"} cor="text-laranja-escuro" />
-        <Stat v={levelOf(xpTotal(p.state)).cur.emoji} l={levelOf(xpTotal(p.state)).cur.title} cor="text-teal" />
+        <Stat v={`+${p.xp}`} l="XP ganhos" cor="text-azul-texto" />
+        <Stat v={`${p.state.streak.count}🔥`} l={p.state.streak.count === 1 ? "dia seguido" : "dias seguidos"} cor="text-laranja-texto" />
+        <Stat v={levelOf(xpTotal(p.state)).cur.emoji} l={levelOf(xpTotal(p.state)).cur.title} cor="text-teal-texto" />
       </div>
 
       {sim && (
         <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda" data-testid="relatorio-tema">
-          <div className="mb-2 font-titulo text-lg font-extrabold text-noite">Relatório por tema</div>
+          <div className="mb-2 font-titulo text-lg font-extrabold text-titulo">Relatório por tema</div>
           <div className="space-y-2">
             {porTema.map(({ t, n, ok }) => {
               const pt = Math.round((ok / n) * 100);
@@ -1382,7 +1383,7 @@ function Resultado(p: {
       )}
 
       <div className="rounded-3xl bg-papel p-3 shadow-sm ring-1 ring-borda">
-        <div className="mb-2 px-1 font-titulo text-lg font-extrabold text-noite">{sim ? "Gabarito e resoluções" : "Revisão das questões"}</div>
+        <div className="mb-2 px-1 font-titulo text-lg font-extrabold text-titulo">{sim ? "Gabarito e resoluções" : "Revisão das questões"}</div>
         <div className="space-y-2">
           {p.items.map((it, k) => {
             const ok = it.chosen === it.q.answer;
@@ -1426,7 +1427,7 @@ function Resultado(p: {
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <button onClick={p.onHome} className="rounded-full bg-papel py-3 font-bold text-noite shadow-sm ring-1 ring-borda">Início</button>
+        <button onClick={p.onHome} className="rounded-full bg-papel py-3 font-bold text-titulo shadow-sm ring-1 ring-borda">Início</button>
         <button onClick={p.onAgain} className="rounded-full bg-vermelho py-3 font-bold text-white shadow-md">Jogar de novo</button>
       </div>
     </div>
@@ -1447,11 +1448,11 @@ function ErrosSuperados() {
   const e = useExtras();
   return (
     <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda" data-testid="erros-superados">
-      <div className="font-titulo text-lg font-extrabold text-noite">💪 Erros superados: {e.superados}</div>
+      <div className="font-titulo text-lg font-extrabold text-titulo">💪 Erros superados: {e.superados}</div>
       <p className="mb-2 text-[0.75rem] text-tinta/80">Errou, revisou e acertou depois? Esse erro foi superado. Os erros voltam na revisão em 1, 3 e 7 dias.</p>
       <ol className="flex flex-wrap gap-1.5">
         {NIVEIS_SUPERADO.map((n) => (
-          <li key={n.min} className={`rounded-full px-2.5 py-1 text-[0.75rem] font-bold ${e.superados >= n.min ? "bg-teal-claro text-noite" : "bg-desligado text-tinta/70"}`} data-ok={e.superados >= n.min}>
+          <li key={n.min} className={`rounded-full px-2.5 py-1 text-[0.75rem] font-bold ${e.superados >= n.min ? "bg-teal-claro text-titulo" : "bg-desligado text-tinta/70"}`} data-ok={e.superados >= n.min}>
             {e.superados >= n.min ? n.emoji : "🔒"} {n.nome} ({n.min})
           </li>
         ))}
@@ -1479,7 +1480,7 @@ function Conquistas({ state, onBack }: { state: State; onBack: () => void }) {
 
       <ErrosSuperados />
       <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
-        <div className="mb-2 font-titulo text-lg font-extrabold text-noite">Níveis</div>
+        <div className="mb-2 font-titulo text-lg font-extrabold text-titulo">Níveis</div>
         <ol className="space-y-1.5" data-testid="niveis">
           {LEVELS.map((l, k) => {
             const done = total >= l.min;
@@ -1494,7 +1495,7 @@ function Conquistas({ state, onBack }: { state: State; onBack: () => void }) {
       </div>
 
       <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
-        <div className="mb-2 font-titulo text-lg font-extrabold text-noite">Medalhas ({state.badges.length}/{todas.length})</div>
+        <div className="mb-2 font-titulo text-lg font-extrabold text-titulo">Medalhas ({state.badges.length}/{todas.length})</div>
         <div className="grid grid-cols-3 gap-2">
           {todas.map((id) => {
             const l = badgeLabel(id);
@@ -1530,14 +1531,14 @@ function AjustesSom() {
   const amostras: { s: Som; n: string }[] = [{ s: "acerto", n: "Acerto" }, { s: "erro", n: "Erro" }, { s: "combo", n: "Sequência" }, { s: "meta", n: "Meta" }, { s: "nivel", n: "Nível" }, { s: "abertura", n: "Tigrão" }];
   return (
     <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda" data-testid="ajustes-som">
-      <div className="mb-2 font-titulo text-lg font-extrabold text-noite">Som e vibração</div>
+      <div className="mb-2 font-titulo text-lg font-extrabold text-titulo">Som e vibração</div>
       <div className="flex items-center gap-3">
-        {som.ligado ? <Volume2 className="h-5 w-5 text-azul" /> : <VolumeX className="h-5 w-5 text-vermelho" />}
+        {som.ligado ? <Volume2 className="h-5 w-5 text-azul-texto" /> : <VolumeX className="h-5 w-5 text-vermelho-texto" />}
         <div className="flex-1 text-sm font-bold">Efeitos sonoros<div className="text-[0.6875rem] font-semibold text-tinta/75">{som.ligado ? "Ligados" : "Desligados (modo silencioso)"}</div></div>
         <Chave ligado={som.ligado} rotulo="Som" testid="chave-som" onChange={(v) => { setSomPrefs({ ligado: v, volume: v && som.volume === 0 ? SOM_PADRAO.volume : som.volume }); if (v) setTimeout(() => tocar("acerto"), 0); }} />
       </div>
       <label className={`mt-3 flex items-center gap-3 ${som.ligado ? "" : "opacity-50"}`}>
-        <Volume1 className="h-5 w-5 shrink-0 text-azul" />
+        <Volume1 className="h-5 w-5 shrink-0 text-azul-texto" />
         <span className="sr-only">Volume</span>
         <input type="range" min={0} max={100} step={5} value={Math.round(som.volume * 100)} disabled={!som.ligado} aria-label="Volume" data-testid="volume"
           onChange={(e) => setSomPrefs({ volume: +e.target.value / 100 })} onPointerUp={() => tocar("acerto")} onKeyUp={() => tocar("toque")}
@@ -1547,12 +1548,12 @@ function AjustesSom() {
       {som.ligado && (
         <div className="mt-3 flex flex-wrap gap-1.5" data-som="off">
           {amostras.map((a) => (
-            <button key={a.s} onClick={() => tocar(a.s)} className="rounded-full bg-ceu px-2.5 py-1 text-[0.75rem] font-bold text-noite">▶ {a.n}</button>
+            <button key={a.s} onClick={() => tocar(a.s)} className="rounded-full bg-ceu px-2.5 py-1 text-[0.75rem] font-bold text-titulo">▶ {a.n}</button>
           ))}
         </div>
       )}
       <div className="mt-4 flex items-center gap-3 border-t border-borda pt-3">
-        <Vibrate className="h-5 w-5 text-azul" />
+        <Vibrate className="h-5 w-5 text-azul-texto" />
         <div className="flex-1 text-sm font-bold">Vibrar no acerto e nas comemorações
           <div className="text-[0.6875rem] font-semibold text-tinta/75">
             {!vibraOk ? "Este aparelho/navegador não vibra (ex.: iPhone)." : reduced ? "Desligada enquanto o sistema pede menos movimento." : som.vibrar ? "Ligada" : "Desligada"}
@@ -1570,9 +1571,9 @@ function AjustesLembrete() {
   const [feito, setFeito] = useState(false);
   return (
     <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda" data-testid="ajustes-lembrete">
-      <div className="mb-2 font-titulo text-lg font-extrabold text-noite">Lembrete diário</div>
+      <div className="mb-2 font-titulo text-lg font-extrabold text-titulo">Lembrete diário</div>
       <div className="flex items-center gap-3">
-        <Bell className="h-5 w-5 text-azul" />
+        <Bell className="h-5 w-5 text-azul-texto" />
         <div className="flex-1 text-sm font-bold">Lembrar de estudar
           <div className="text-[0.6875rem] font-semibold text-tinta/75">{lb.ligado ? `Todo dia às ${lb.hora}, pelo calendário do celular` : "Desligado"}</div>
         </div>
@@ -1581,20 +1582,47 @@ function AjustesLembrete() {
       {lb.ligado && (
         <>
           <label className="mt-3 flex items-center gap-3 text-sm font-bold">
-            <Clock className="h-5 w-5 text-azul" />
+            <Clock className="h-5 w-5 text-azul-texto" />
             <span className="flex-1">Horário</span>
             <input type="time" value={lb.hora} data-testid="hora-lembrete" onChange={(e) => { if (e.target.value) { setLembrete({ hora: e.target.value }); setFeito(false); } }}
-              className="rounded-xl bg-ceu px-3 py-1.5 font-black text-noite" />
+              className="rounded-xl bg-ceu px-3 py-1.5 font-black text-titulo" />
           </label>
           <button onClick={() => { baixarIcs(lb.hora); setFeito(true); }} data-testid="baixar-ics"
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-laranja px-4 py-3 font-black text-white shadow active:scale-[.98]">
             <CalendarPlus className="h-5 w-5" /> Adicionar lembrete ao calendário
           </button>
-          {feito && <p className="mt-2 text-[0.75rem] font-bold text-noite" role="status">Pronto! Abra o arquivo baixado e toque em “Adicionar” no seu calendário.</p>}
+          {feito && <p className="mt-2 text-[0.75rem] font-bold text-titulo" role="status">Pronto! Abra o arquivo baixado e toque em “Adicionar” no seu calendário.</p>}
         </>
       )}
       <p className="mt-3 text-[0.6875rem] leading-4 text-tinta/75">O site não manda notificações: cria um evento que se repete todo dia, com alerta, no calendário do seu celular (Google Agenda, Calendário do iPhone). Mudou o horário? Baixe de novo e apague o antigo. Nada é enviado pra lugar nenhum.</p>
     </div>
+  );
+}
+
+const TEMAS: { id: Tema; nome: string }[] = [
+  { id: "claro", nome: "Claro" },
+  { id: "escuro", nome: "Escuro" },
+  { id: "sistema", nome: "Seguir o sistema" },
+];
+
+function AjustesTema() {
+  const tema = useTema();
+  return (
+    <fieldset className="min-w-0 rounded-3xl bg-papel p-4 text-tinta shadow-sm ring-1 ring-borda" data-testid="ajustes-tema">
+      <legend className="sr-only">Aparência</legend>
+      <div aria-hidden="true" className="mb-2 font-titulo text-lg font-extrabold text-titulo">Aparência</div>
+      <div className="grid grid-cols-3 gap-2">
+        {TEMAS.map(({ id, nome }) => (
+          <label key={id} className="relative flex min-h-11 cursor-pointer items-center justify-center text-center">
+            <input type="radio" name="aparencia" value={id} checked={tema === id} onChange={() => definirTema(id)} className="peer sr-only" />
+            <span className="flex h-full w-full items-center justify-center rounded-xl bg-ceu px-1.5 py-2 text-sm font-bold leading-tight text-titulo peer-checked:bg-azul peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-azul-texto">
+              {nome}
+            </span>
+          </label>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-tinta/75">A aparência fica salva neste navegador.</p>
+    </fieldset>
   );
 }
 
@@ -1627,23 +1655,24 @@ function Ajustes({ state, setState, onBack }: { state: State; setState: (s: Stat
           onOk={() => { setState(pendente); setPendente(null); setColado(""); setMsg({ ok: true, t: `Progresso importado: ${pendente.xp} XP. Bora continuar!` }); }} />
       )}
 
+      <AjustesTema />
       <AjustesSom />
       <AjustesLembrete />
       <div className="rounded-3xl bg-papel p-4 text-[0.8125rem] leading-5 text-tinta shadow-sm ring-1 ring-borda" data-testid="sobre-app">
-        <div className="mb-1 font-titulo text-lg font-extrabold text-noite">Sobre o app</div>
+        <div className="mb-1 font-titulo text-lg font-extrabold text-titulo">Sobre o app</div>
         <p>As questões são das provas oficiais do ENEM, publicadas pelo Inep, com o gabarito oficial.</p>
         <p className="mt-1">O Tigrão ENEM é independente e não tem vínculo com o Inep nem com o MEC.</p>
         <p className="mt-1">É gratuito e sem anúncios. Classificação indicativa: Livre. Seu progresso fica só neste aparelho.</p>
-        <p className="mt-1"><a className="font-bold text-azul underline" href="https://tigrao-enem.vercel.app/privacidade" target="_blank" rel="noopener">Política de privacidade</a> · Contato: <a className="font-bold text-azul underline" href="mailto:profsilasped@gmail.com">profsilasped@gmail.com</a></p>
+        <p className="mt-1"><a className="font-bold text-azul-texto underline" href="https://tigrao-enem.vercel.app/privacidade" target="_blank" rel="noopener">Política de privacidade</a> · Contato: <a className="font-bold text-azul-texto underline" href="mailto:profsilasped@gmail.com">profsilasped@gmail.com</a></p>
       </div>
       <AjustesPomodoro state={state} setState={setState} />
 
       <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
-        <div className="mb-2 font-titulo text-lg font-extrabold text-noite">Tamanho da letra</div>
+        <div className="mb-2 font-titulo text-lg font-extrabold text-titulo">Tamanho da letra</div>
         <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Tamanho da letra">
           {["Normal", "Grande", "Maior"].map((n, k) => (
             <button key={n} role="radio" aria-checked={state.prefs.fonte === k} onClick={() => setState({ ...state, prefs: { ...state.prefs, fonte: k as 0 | 1 | 2 } })}
-              className={`rounded-2xl py-2.5 font-bold ${state.prefs.fonte === k ? "bg-azul text-white" : "bg-ceu text-noite"}`} style={{ fontSize: `${0.875 + k * 0.125}rem` }}>
+              className={`rounded-2xl py-2.5 font-bold ${state.prefs.fonte === k ? "bg-azul text-white" : "bg-ceu text-titulo"}`} style={{ fontSize: `${0.875 + k * 0.125}rem` }}>
               {n}
             </button>
           ))}
@@ -1651,37 +1680,37 @@ function Ajustes({ state, setState, onBack }: { state: State; setState: (s: Stat
       </div>
 
       <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda">
-        <div className="font-titulo text-lg font-extrabold text-noite">Backup do progresso</div>
+        <div className="font-titulo text-lg font-extrabold text-titulo">Backup do progresso</div>
         <p className="mt-1 text-[0.75rem] leading-4 text-tinta/80">Vai trocar de celular? Gere um código (ou arquivo) aqui e importe no aparelho novo. Sem login, sem servidor: o código fica com você.</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button onClick={gerar} className="flex items-center justify-center gap-1.5 rounded-full bg-azul py-2.5 text-sm font-bold text-white"><Upload className="h-4 w-4" /> Gerar código</button>
-          <button onClick={baixar} className="flex items-center justify-center gap-1.5 rounded-full bg-ceu py-2.5 text-sm font-bold text-noite"><Download className="h-4 w-4" /> Baixar arquivo</button>
+          <button onClick={baixar} className="flex items-center justify-center gap-1.5 rounded-full bg-ceu py-2.5 text-sm font-bold text-titulo"><Download className="h-4 w-4" /> Baixar arquivo</button>
         </div>
         {codigo && <textarea readOnly value={codigo} data-testid="codigo-export" onFocus={(e) => e.currentTarget.select()} aria-label="Código de backup"
           className="mt-2 h-20 w-full break-all rounded-2xl bg-ceu p-2 font-mono text-[0.6875rem]" />}
 
-        <div className="mt-4 border-t border-borda pt-3 text-sm font-bold text-noite">Importar</div>
+        <div className="mt-4 border-t border-borda pt-3 text-sm font-bold text-titulo">Importar</div>
         <textarea value={colado} onChange={(e) => setColado(e.target.value)} placeholder="Cole aqui o código TGR1..." aria-label="Colar código de backup"
-          className="mt-1 h-20 w-full rounded-2xl bg-white p-2 font-mono text-[0.6875rem] ring-1 ring-borda" data-testid="codigo-import" />
+          className="mt-1 h-20 w-full rounded-2xl bg-fundo p-2 font-mono text-[0.6875rem] ring-1 ring-borda" data-testid="codigo-import" />
         <div className="mt-2 grid grid-cols-2 gap-2">
           <button disabled={!colado.trim()} onClick={() => preparar(colado)} className="rounded-full bg-teal py-2.5 text-sm font-bold text-white disabled:opacity-50">Importar código</button>
-          <label className="flex cursor-pointer items-center justify-center rounded-full bg-ceu py-2.5 text-sm font-bold text-noite">
+          <label className="flex cursor-pointer items-center justify-center rounded-full bg-ceu py-2.5 text-sm font-bold text-titulo">
             Abrir arquivo
             <input type="file" accept=".txt,.json,text/plain,application/json" className="sr-only"
               onChange={async (e) => { const f = e.target.files?.[0]; if (f) await preparar(await f.text()); e.target.value = ""; }} />
           </label>
         </div>
-        {msg && <p role="status" className={`mt-2 rounded-2xl px-3 py-2 text-[0.75rem] font-bold ${msg.ok ? "bg-teal-claro text-teal" : "bg-vermelho-claro text-vermelho"}`}>{msg.t}</p>}
+        {msg && <p role="status" className={`mt-2 rounded-2xl px-3 py-2 text-[0.75rem] font-bold ${msg.ok ? "bg-teal-claro text-teal-texto" : "bg-vermelho-claro text-vermelho-texto"}`}>{msg.t}</p>}
       </div>
 
       <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda text-[0.75rem] leading-5 text-tinta/85">
-        <div className="mb-1 font-titulo text-lg font-extrabold text-noite">Sobre</div>
+        <div className="mb-1 font-titulo text-lg font-extrabold text-titulo">Sobre</div>
         <p><b>{AVISO}</b></p>
         <p className="mt-1">{QUESTIONS.length} questões de {MATERIA.nome} com gabarito oficial. {notaResolucoes()}</p>
         {MATERIA.id === "matematica" && <p className="mt-1">Questões de Matemática do 2º dia (caderno azul) com tema escolhido por classificação automática (revisão do professor pendente). Algumas foram transcritas do PDF oficial do Inep; questões com texto incompleto, notação perdida ou figura não recuperada ficaram de fora.</p>}
         {MATERIA.id !== "fisica" && MATERIA.id !== "matematica" && <p className="mt-1">Questões de {MATERIA.nome} separadas do caderno de {MATERIA.area} por classificação automática (revisão do professor pendente). Algumas foram transcritas do PDF oficial do Inep; questões com texto incompleto ou figura não recuperada ficaram de fora.</p>}
         <p className="mt-1" data-testid="regras-jogo"><b>Como o jogo funciona:</b> acerto vale +{XP.acerto} XP; erro recuperado na revisão, +{XP.revisao} XP; meta de {META_DIARIA} questões no dia, +{XP.metaDiaria} XP. Em treinos (nunca em simulados), cerca de {Math.round(CHANCE_SURPRESA * 100)}% dos acertos ganham um bônus surpresa de +{XP.surpresa} XP. A sequência conta o dia com pelo menos 1 questão respondida, e você tem 1 dia de folga automático por semana.</p>
-        <p className="mt-1">Provas originais: <a className="font-bold text-azul underline" href={INEP} target="_blank" rel="noreferrer">gov.br/inep</a>.</p>
+        <p className="mt-1">Provas originais: <a className="font-bold text-azul-texto underline" href={INEP} target="_blank" rel="noreferrer">gov.br/inep</a>.</p>
       </div>
     </div>
   );
@@ -1730,7 +1759,7 @@ function Descanso(p: { pomo: Pomo; agora: number; ganho: Gain | null; cfg: PomoC
   const noCiclo = ((pomo.ciclos - 1) % 4) + 1;
   return (
     <div className="anim-pop rounded-3xl bg-noite p-5 text-center text-white shadow-md" data-testid="descanso" data-fase={pomo.fase}>
-      <div className="font-titulo text-sm font-extrabold uppercase tracking-wider text-ouro-claro">{longa ? "Pausa longa" : "Pausa"} · ciclo {noCiclo} de 4</div>
+      <div className="font-titulo text-sm font-extrabold uppercase tracking-wider text-ouro-destaque">{longa ? "Pausa longa" : "Pausa"} · ciclo {noCiclo} de 4</div>
       <img src={T + (longa ? "cena.webp" : "acena.webp")} alt="Tigrão descansando" className={`mx-auto mt-3 h-44 w-44 rounded-3xl object-cover ring-4 ring-white/20 ${reduced ? "" : "animate-pulse [animation-duration:4s]"}`} />
       <div className="mt-3 font-titulo text-5xl font-extrabold tabular-nums" data-testid="descanso-tempo">{mmss(restante(pomo, p.agora))}</div>
       <p className="mt-2 text-sm">{pomo.fim ? "Pausa acabou! Bora pro próximo foco?" : longa ? "4 ciclos! Levanta, bebe água, alonga. O Tigrão tá orgulhoso." : "Respira, olha pra longe da tela e bebe água. Já já a gente volta."}</p>
@@ -1755,11 +1784,11 @@ function AjustesPomodoro({ state, setState }: { state: State; setState: (s: Stat
   };
   return (
     <div className="rounded-3xl bg-papel p-4 shadow-sm ring-1 ring-borda" data-testid="ajustes-pomodoro">
-      <div className="mb-1 font-titulo text-lg font-extrabold text-noite">🍅 Pomodoro</div>
+      <div className="mb-1 font-titulo text-lg font-extrabold text-titulo">🍅 Pomodoro</div>
       <p className="mb-2 text-[0.75rem] text-tinta/80">Pausa longa a cada 4 ciclos. Cada foco completo vale {XP.pomodoro} XP. Vale para o próximo foco ou pausa.</p>
       <div className="grid grid-cols-3 gap-2">
         {campos.map(({ k, n }) => (
-          <label key={k} className="text-[0.75rem] font-bold text-noite">{n} (min)
+          <label key={k} className="text-[0.75rem] font-bold text-titulo">{n} (min)
             <input type="number" inputMode="numeric" min={POMO_LIMITES[k][0]} max={POMO_LIMITES[k][1]} value={rasc[k] ?? String(c[k])} data-testid={"pomo-" + k}
               onChange={(e) => setRasc({ ...rasc, [k]: e.target.value })} onBlur={() => gravar(k)} onKeyDown={(e) => e.key === "Enter" && gravar(k)}
               className="mt-1 w-full rounded-xl bg-ceu px-2 py-2 text-base font-bold" />

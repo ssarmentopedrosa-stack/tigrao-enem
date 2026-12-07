@@ -39,12 +39,12 @@ export type MateriaInfo = {
 };
 
 const C = {
-  azul: { cor: "bg-azul", corClara: "bg-azul-claro", texto: "text-azul" },
-  laranja: { cor: "bg-laranja", corClara: "bg-laranja-claro", texto: "text-laranja-escuro" },
-  teal: { cor: "bg-teal", corClara: "bg-teal-claro", texto: "text-teal" },
-  vermelho: { cor: "bg-vermelho", corClara: "bg-vermelho-claro", texto: "text-vermelho" },
-  roxo: { cor: "bg-roxo", corClara: "bg-roxo-claro", texto: "text-roxo" },
-  noite: { cor: "bg-noite", corClara: "bg-ceu", texto: "text-noite" },
+  azul: { cor: "bg-azul", corClara: "bg-azul-claro", texto: "text-azul-texto" },
+  laranja: { cor: "bg-laranja", corClara: "bg-laranja-claro", texto: "text-laranja-texto" },
+  teal: { cor: "bg-teal", corClara: "bg-teal-claro", texto: "text-teal-texto" },
+  vermelho: { cor: "bg-vermelho", corClara: "bg-vermelho-claro", texto: "text-vermelho-texto" },
+  roxo: { cor: "bg-roxo", corClara: "bg-roxo-claro", texto: "text-roxo-texto" },
+  noite: { cor: "bg-noite", corClara: "bg-ceu", texto: "text-titulo" },
 };
 const t = (name: string, emoji: string, badge: string, c: keyof typeof C): TopicInfo => ({ name, emoji, badge, ...C[c] });
 
