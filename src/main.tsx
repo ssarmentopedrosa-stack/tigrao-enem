@@ -76,7 +76,7 @@ function Escolha({ onPick }: { onPick: (id: MateriaId) => void }) {
           const xp = xpSalvo(m.key);
           return (
             <button key={m.id} onClick={() => onPick(m.id)} data-testid={"materia-" + m.id}
-              className={`${m.id === "natureza" ? "col-span-2 bg-gradient-to-r from-azul to-teal text-white" : "bg-papel text-noite ring-1 ring-borda"} flex flex-col items-start rounded-3xl p-4 text-left shadow-sm active:scale-95`}>
+              className={`${m.id === "natureza" ? "col-span-2 bg-gradient-to-r from-azul to-teal text-white" : "bg-papel text-titulo ring-1 ring-borda"} flex flex-col items-start rounded-3xl p-4 text-left shadow-sm active:scale-95`}>
               <span className="text-3xl">{m.emoji}</span>
               <span className="mt-1 font-titulo text-lg font-extrabold leading-5">{m.nome}</span>
               <span className={`mt-1 text-[0.6875rem] ${m.id === "natureza" ? "text-white/90" : "text-tinta/75"}`}>
@@ -119,8 +119,8 @@ function Root() {
     setMat(null);
   };
   if (!materia) return <Escolha onPick={setMat} />;
-  if (erro) return <div className="p-6 text-center">Não consegui carregar as questões. <button className="font-bold text-azul underline" onClick={trocar}>Voltar</button></div>;
-  if (pronta !== materia) return <div className="grid min-h-screen place-items-center text-sm font-bold text-noite">Carregando {materiaInfo(materia).nome}… 🐾</div>;
+  if (erro) return <div className="p-6 text-center">Não consegui carregar as questões. <button className="font-bold text-azul-texto underline" onClick={trocar}>Voltar</button></div>;
+  if (pronta !== materia) return <div className="grid min-h-screen place-items-center text-sm font-bold text-titulo">Carregando {materiaInfo(materia).nome}… 🐾</div>;
   return <App key={materia} onTrocar={trocar} />;
 }
 

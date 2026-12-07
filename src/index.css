@@ -25,8 +25,40 @@
   --color-ouro-claro: #fff4d6;
   --color-ambar: #c98a00;
   --color-ambar-claro: #fff0c4;
+  --color-titulo: #13294b;
+  --color-azul-texto: #2453a6;
+  --color-teal-texto: #1f7a6d;
+  --color-vermelho-texto: #c2412f;
+  --color-roxo-texto: #6a4fb3;
+  --color-laranja-texto: #b35a0f;
+  --color-laranja-destaque: #fde9d4;
+  --color-ouro-destaque: #fff4d6;
   --font-sans: "Nunito Variable", system-ui, sans-serif;
   --font-titulo: "Baloo 2", "Nunito Variable", system-ui, sans-serif;
+}
+
+html { color-scheme: light; }
+html[data-tema="escuro"] {
+  color-scheme: dark;
+  --color-fundo: #0f1728;
+  --color-papel: #182338;
+  --color-borda: #384865;
+  --color-ceu: #22324d;
+  --color-desligado: #32425d;
+  --color-tinta: #edf2ff;
+  --color-titulo: #f4f7ff;
+  --color-azul-texto: #a7c8ff;
+  --color-azul-claro: #233b64;
+  --color-teal-texto: #8ce3cf;
+  --color-teal-claro: #193f3b;
+  --color-vermelho-texto: #ffb4aa;
+  --color-vermelho-claro: #482a32;
+  --color-roxo-texto: #d9c5ff;
+  --color-roxo-claro: #3b2f5c;
+  --color-laranja-texto: #ffc08a;
+  --color-laranja-claro: #4b3328;
+  --color-ouro-claro: #483920;
+  --color-ambar-claro: #4a381d;
 }
 
 html, body, #root { min-height: 100%; }
@@ -62,7 +94,7 @@ body {
 .anim-pensa { animation: pensa 2.4s ease-in-out infinite; filter: saturate(.85); }
 .confete { position: absolute; width: 8px; height: 12px; border-radius: 2px; animation: confetti 1.4s ease-in forwards; }
 .balao { position: relative; }
-.balao::after { content: ""; position: absolute; left: -9px; top: 22px; border: 9px solid transparent; border-right-color: #fffdf8; border-left: 0; }
+.balao::after { content: ""; position: absolute; left: -9px; top: 22px; border: 9px solid transparent; border-right-color: var(--color-papel); border-left: 0; }
 .balao.sem-rabo::after { display: none; }
 @keyframes brilho { 0%,100% { box-shadow: 0 0 0 0 rgba(255,209,102,.0) } 50% { box-shadow: 0 0 0 8px rgba(255,209,102,.55) } }
 @keyframes giro { 0% { transform: rotate(0) scale(1) } 40% { transform: rotate(-8deg) scale(1.08) } 70% { transform: rotate(6deg) scale(1.04) } 100% { transform: rotate(0) scale(1) } }
