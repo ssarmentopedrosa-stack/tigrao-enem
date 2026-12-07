@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
+import { lerLinkAula } from "./aula";
 import { FISICA_RAW, MATERIAS, juntarNatureza, materiaInfo, setMateria, type MateriaId, type Raw } from "./data";
 import { configurarJogo, resumoGlobal, addDays, today } from "./game";
 import { instalarSom } from "./som";
@@ -94,9 +95,19 @@ function Escolha({ onPick }: { onPick: (id: MateriaId) => void }) {
 }
 
 function Root() {
-  const [materia, setMat] = useState<MateriaId | null>(inicial);
+  const [convite, setConvite] = useState(() => lerLinkAula(window.location.hash));
+  const [materia, setMat] = useState<MateriaId | null>(() => convite ? convite.materia : inicial());
   const [pronta, setPronta] = useState<MateriaId | null>(null);
   const [erro, setErro] = useState(false);
+  useEffect(() => {
+    const mudou = () => {
+      const novo = lerLinkAula(window.location.hash);
+      setConvite(novo);
+      if (novo) setMat(novo.materia);
+    };
+    window.addEventListener("hashchange", mudou);
+    return () => window.removeEventListener("hashchange", mudou);
+  }, []);
   useEffect(() => {
     if (!materia) return;
     let vivo = true;
@@ -113,15 +124,21 @@ function Root() {
       .catch(() => vivo && setErro(true));
     return () => { vivo = false; };
   }, [materia]);
+  const retirarConvite = () => {
+    if (convite !== undefined) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    setConvite(undefined);
+  };
   const trocar = () => {
+    retirarConvite();
     try { localStorage.removeItem(ESCOLHA); } catch { /* ok */ }
     setPronta(null);
     setMat(null);
   };
+  if (convite === null) return <div className="max-w-md p-6 text-center mx-auto">Este link da missão está incompleto ou não é válido. <button onClick={trocar} className="font-bold text-azul-texto underline">Voltar ao jogo</button></div>;
   if (!materia) return <Escolha onPick={setMat} />;
   if (erro) return <div className="p-6 text-center">Não consegui carregar as questões. <button className="font-bold text-azul-texto underline" onClick={trocar}>Voltar</button></div>;
   if (pronta !== materia) return <div className="grid min-h-screen place-items-center text-sm font-bold text-titulo">Carregando {materiaInfo(materia).nome}… 🐾</div>;
-  return <App key={materia} onTrocar={trocar} />;
+  return <App key={materia + (convite ? ":" + convite.ids.join(",") : "")} onTrocar={trocar} convite={convite} />;
 }
 
 createRoot(document.getElementById("root")!).render(
